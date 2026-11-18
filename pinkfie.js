@@ -1,7 +1,3 @@
-/*
- * PinkFie A Flash Player Emulator in javscript(ES6)
- */
-
 var PinkFie = (function() {
   var audioContext = new AudioContext();
   var hasTouchEvents = "ontouchstart" in window;
@@ -185,7 +181,7 @@ var PinkFie = (function() {
         return this.data.length - this.byte_offset;
       }
     }
-  })
+  });
   ByteStream.prototype.readString = function(length) {
     var str = "";
     var count = length;
@@ -200,6 +196,12 @@ var PinkFie = (function() {
     this.byteAlign();
     var bytes = this.data.subarray(this.byte_offset, this.byte_offset + length);
     this.byte_offset += length;
+    return bytes;
+  }
+  ByteStream.prototype.readBytesToEnd = function() {
+    this.byteAlign();
+    var bytes = this.data.subarray(this.byte_offset, this.data.length);
+    this.byte_offset = this.data.length;
     return bytes;
   }
   ByteStream.prototype.readBytesNullTerminated = function() {
@@ -302,10 +304,9 @@ var PinkFie = (function() {
     var i = 0;
     while (i < 35) {
       var byte = this.readUint8();
-      val |= (byte & 0b01111111) << i;
-      if ((byte & 0b10000000) == 0) {
+      val |= (byte & 0x7f) << i;
+      if ((byte & 0x80) == 0) 
         break;
-      }
       i += 7;
     }
     return val >>> 0;
@@ -349,7508 +350,33 @@ var PinkFie = (function() {
 
 var pako = (function(e,t){var _={};"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t(_);return _}(this,(function(e){var t=function(e,t,i,n){for(var a=65535&e|0,r=e>>>16&65535|0,o=0;0!==i;){i-=o=i>2e3?2e3:i;do{r=r+(a=a+t[n++]|0)|0}while(--o);a%=65521,r%=65521}return a|r<<16|0},i=new Uint32Array(function(){for(var e,t=[],i=0;i<256;i++){e=i;for(var n=0;n<8;n++)e=1&e?3988292384^e>>>1:e>>>1;t[i]=e}return t}()),n=function(e,t,n,a){var r=i,o=a+n;e^=-1;for(var s=a;s<o;s++)e=e>>>8^r[255&(e^t[s])];return-1^e},a=16209,r=function(e,t){var i,n,r,o,s,l,f,d,h,c,u,w,b,m,k,_,v,g,p,y,x,E,R,A,Z=e.state;i=e.next_in,R=e.input,n=i+(e.avail_in-5),r=e.next_out,A=e.output,o=r-(t-e.avail_out),s=r+(e.avail_out-257),l=Z.dmax,f=Z.wsize,d=Z.whave,h=Z.wnext,c=Z.window,u=Z.hold,w=Z.bits,b=Z.lencode,m=Z.distcode,k=(1<<Z.lenbits)-1,_=(1<<Z.distbits)-1;e:do{w<15&&(u+=R[i++]<<w,w+=8,u+=R[i++]<<w,w+=8),v=b[u&k];t:for(;;){if(u>>>=g=v>>>24,w-=g,0===(g=v>>>16&255))A[r++]=65535&v;else{if(!(16&g)){if(0==(64&g)){v=b[(65535&v)+(u&(1<<g)-1)];continue t}if(32&g){Z.mode=16191;break e}e.msg="invalid literal/length code",Z.mode=a;break e}p=65535&v,(g&=15)&&(w<g&&(u+=R[i++]<<w,w+=8),p+=u&(1<<g)-1,u>>>=g,w-=g),w<15&&(u+=R[i++]<<w,w+=8,u+=R[i++]<<w,w+=8),v=m[u&_];i:for(;;){if(u>>>=g=v>>>24,w-=g,!(16&(g=v>>>16&255))){if(0==(64&g)){v=m[(65535&v)+(u&(1<<g)-1)];continue i}e.msg="invalid distance code",Z.mode=a;break e}if(y=65535&v,w<(g&=15)&&(u+=R[i++]<<w,(w+=8)<g&&(u+=R[i++]<<w,w+=8)),(y+=u&(1<<g)-1)>l){e.msg="invalid distance too far back",Z.mode=a;break e}if(u>>>=g,w-=g,y>(g=r-o)){if((g=y-g)>d&&Z.sane){e.msg="invalid distance too far back",Z.mode=a;break e}if(x=0,E=c,0===h){if(x+=f-g,g<p){p-=g;do{A[r++]=c[x++]}while(--g);x=r-y,E=A}}else if(h<g){if(x+=f+h-g,(g-=h)<p){p-=g;do{A[r++]=c[x++]}while(--g);if(x=0,h<p){p-=g=h;do{A[r++]=c[x++]}while(--g);x=r-y,E=A}}}else if(x+=h-g,g<p){p-=g;do{A[r++]=c[x++]}while(--g);x=r-y,E=A}for(;p>2;)A[r++]=E[x++],A[r++]=E[x++],A[r++]=E[x++],p-=3;p&&(A[r++]=E[x++],p>1&&(A[r++]=E[x++]))}else{x=r-y;do{A[r++]=A[x++],A[r++]=A[x++],A[r++]=A[x++],p-=3}while(p>2);p&&(A[r++]=A[x++],p>1&&(A[r++]=A[x++]))}break}}break}}while(i<n&&r<s);i-=p=w>>3,u&=(1<<(w-=p<<3))-1,e.next_in=i,e.next_out=r,e.avail_in=i<n?n-i+5:5-(i-n),e.avail_out=r<s?s-r+257:257-(r-s),Z.hold=u,Z.bits=w},o=15,s=new Uint16Array([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0]),l=new Uint8Array([16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78]),f=new Uint16Array([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0]),d=new Uint8Array([16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64]),h=function(e,t,i,n,a,r,h,c){var u,w,b,m,k,_,v,g,p,y=c.bits,x=0,E=0,R=0,A=0,Z=0,S=0,T=0,O=0,U=0,D=0,I=null,B=new Uint16Array(16),N=new Uint16Array(16),C=null;for(x=0;x<=o;x++)B[x]=0;for(E=0;E<n;E++)B[t[i+E]]++;for(Z=y,A=o;A>=1&&0===B[A];A--);if(Z>A&&(Z=A),0===A)return a[r++]=20971520,a[r++]=20971520,c.bits=1,0;for(R=1;R<A&&0===B[R];R++);for(Z<R&&(Z=R),O=1,x=1;x<=o;x++)if(O<<=1,(O-=B[x])<0)return-1;if(O>0&&(0===e||1!==A))return-1;for(N[1]=0,x=1;x<o;x++)N[x+1]=N[x]+B[x];for(E=0;E<n;E++)0!==t[i+E]&&(h[N[t[i+E]]++]=E);if(0===e?(I=C=h,_=20):1===e?(I=s,C=l,_=257):(I=f,C=d,_=0),D=0,E=0,x=R,k=r,S=Z,T=0,b=-1,m=(U=1<<Z)-1,1===e&&U>852||2===e&&U>592)return 1;for(;;){v=x-T,h[E]+1<_?(g=0,p=h[E]):h[E]>=_?(g=C[h[E]-_],p=I[h[E]-_]):(g=96,p=0),u=1<<x-T,R=w=1<<S;do{a[k+(D>>T)+(w-=u)]=v<<24|g<<16|p|0}while(0!==w);for(u=1<<x-1;D&u;)u>>=1;if(0!==u?(D&=u-1,D+=u):D=0,E++,0==--B[x]){if(x===A)break;x=t[i+h[E]]}if(x>Z&&(D&m)!==b){for(0===T&&(T=Z),k+=R,O=1<<(S=x-T);S+T<A&&!((O-=B[S+T])<=0);)S++,O<<=1;if(U+=1<<S,1===e&&U>852||2===e&&U>592)return 1;a[b=D&m]=Z<<24|S<<16|k-r|0}}return 0!==D&&(a[k+D]=x-T<<24|64<<16|0),c.bits=Z,0},c={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_MEM_ERROR:-4,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8},u=c.Z_FINISH,w=c.Z_BLOCK,b=c.Z_TREES,m=c.Z_OK,k=c.Z_STREAM_END,_=c.Z_NEED_DICT,v=c.Z_STREAM_ERROR,g=c.Z_DATA_ERROR,p=c.Z_MEM_ERROR,y=c.Z_BUF_ERROR,x=c.Z_DEFLATED,E=16180,R=16190,A=16191,Z=16192,S=16194,T=16199,O=16200,U=16206,D=16209,I=function(e){return(e>>>24&255)+(e>>>8&65280)+((65280&e)<<8)+((255&e)<<24)};function B(){this.strm=null,this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new Uint16Array(320),this.work=new Uint16Array(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}var N,C,z=function(e){if(!e)return 1;var t=e.state;return!t||t.strm!==e||t.mode<E||t.mode>16211?1:0},F=function(e){if(z(e))return v;var t=e.state;return e.total_in=e.total_out=t.total=0,e.msg="",t.wrap&&(e.adler=1&t.wrap),t.mode=E,t.last=0,t.havedict=0,t.flags=-1,t.dmax=32768,t.head=null,t.hold=0,t.bits=0,t.lencode=t.lendyn=new Int32Array(852),t.distcode=t.distdyn=new Int32Array(592),t.sane=1,t.back=-1,m},L=function(e){if(z(e))return v;var t=e.state;return t.wsize=0,t.whave=0,t.wnext=0,F(e)},M=function(e,t){var i;if(z(e))return v;var n=e.state;return t<0?(i=0,t=-t):(i=5+(t>>4),t<48&&(t&=15)),t&&(t<8||t>15)?v:(null!==n.window&&n.wbits!==t&&(n.window=null),n.wrap=i,n.wbits=t,L(e))},H=function(e,t){if(!e)return v;var i=new B;e.state=i,i.strm=e,i.window=null,i.mode=E;var n=M(e,t);return n!==m&&(e.state=null),n},j=!0,K=function(e){if(j){N=new Int32Array(512),C=new Int32Array(32);for(var t=0;t<144;)e.lens[t++]=8;for(;t<256;)e.lens[t++]=9;for(;t<280;)e.lens[t++]=7;for(;t<288;)e.lens[t++]=8;for(h(1,e.lens,0,288,N,0,e.work,{bits:9}),t=0;t<32;)e.lens[t++]=5;h(2,e.lens,0,32,C,0,e.work,{bits:5}),j=!1}e.lencode=N,e.lenbits=9,e.distcode=C,e.distbits=5},P=function(e,t,i,n){var a,r=e.state;return null===r.window&&(r.wsize=1<<r.wbits,r.wnext=0,r.whave=0,r.window=new Uint8Array(r.wsize)),n>=r.wsize?(r.window.set(t.subarray(i-r.wsize,i),0),r.wnext=0,r.whave=r.wsize):((a=r.wsize-r.wnext)>n&&(a=n),r.window.set(t.subarray(i-n,i-n+a),r.wnext),(n-=a)?(r.window.set(t.subarray(i-n,i),0),r.wnext=n,r.whave=r.wsize):(r.wnext+=a,r.wnext===r.wsize&&(r.wnext=0),r.whave<r.wsize&&(r.whave+=a))),0},Y={inflateReset:L,inflateReset2:M,inflateResetKeep:F,inflateInit:function(e){return H(e,15)},inflateInit2:H,inflate:function(e,i){var a,o,s,l,f,d,c,B,N,C,F,L,M,H,j,Y,G,X,W,q,J,Q,V,$,ee=0,te=new Uint8Array(4),ie=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);if(z(e)||!e.output||!e.input&&0!==e.avail_in)return v;(a=e.state).mode===A&&(a.mode=Z),f=e.next_out,s=e.output,c=e.avail_out,l=e.next_in,o=e.input,d=e.avail_in,B=a.hold,N=a.bits,C=d,F=c,Q=m;e:for(;;)switch(a.mode){case E:if(0===a.wrap){a.mode=Z;break}for(;N<16;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(2&a.wrap&&35615===B){0===a.wbits&&(a.wbits=15),a.check=0,te[0]=255&B,te[1]=B>>>8&255,a.check=n(a.check,te,2,0),B=0,N=0,a.mode=16181;break}if(a.head&&(a.head.done=!1),!(1&a.wrap)||(((255&B)<<8)+(B>>8))%31){e.msg="incorrect header check",a.mode=D;break}if((15&B)!==x){e.msg="unknown compression method",a.mode=D;break}if(N-=4,J=8+(15&(B>>>=4)),0===a.wbits&&(a.wbits=J),J>15||J>a.wbits){e.msg="invalid window size",a.mode=D;break}a.dmax=1<<a.wbits,a.flags=0,e.adler=a.check=1,a.mode=512&B?16189:A,B=0,N=0;break;case 16181:for(;N<16;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(a.flags=B,(255&a.flags)!==x){e.msg="unknown compression method",a.mode=D;break}if(57344&a.flags){e.msg="unknown header flags set",a.mode=D;break}a.head&&(a.head.text=B>>8&1),512&a.flags&&4&a.wrap&&(te[0]=255&B,te[1]=B>>>8&255,a.check=n(a.check,te,2,0)),B=0,N=0,a.mode=16182;case 16182:for(;N<32;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}a.head&&(a.head.time=B),512&a.flags&&4&a.wrap&&(te[0]=255&B,te[1]=B>>>8&255,te[2]=B>>>16&255,te[3]=B>>>24&255,a.check=n(a.check,te,4,0)),B=0,N=0,a.mode=16183;case 16183:for(;N<16;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}a.head&&(a.head.xflags=255&B,a.head.os=B>>8),512&a.flags&&4&a.wrap&&(te[0]=255&B,te[1]=B>>>8&255,a.check=n(a.check,te,2,0)),B=0,N=0,a.mode=16184;case 16184:if(1024&a.flags){for(;N<16;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}a.length=B,a.head&&(a.head.extra_len=B),512&a.flags&&4&a.wrap&&(te[0]=255&B,te[1]=B>>>8&255,a.check=n(a.check,te,2,0)),B=0,N=0}else a.head&&(a.head.extra=null);a.mode=16185;case 16185:if(1024&a.flags&&((L=a.length)>d&&(L=d),L&&(a.head&&(J=a.head.extra_len-a.length,a.head.extra||(a.head.extra=new Uint8Array(a.head.extra_len)),a.head.extra.set(o.subarray(l,l+L),J)),512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),d-=L,l+=L,a.length-=L),a.length))break e;a.length=0,a.mode=16186;case 16186:if(2048&a.flags){if(0===d)break e;L=0;do{J=o[l+L++],a.head&&J&&a.length<65536&&(a.head.name+=String.fromCharCode(J))}while(J&&L<d);if(512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),d-=L,l+=L,J)break e}else a.head&&(a.head.name=null);a.length=0,a.mode=16187;case 16187:if(4096&a.flags){if(0===d)break e;L=0;do{J=o[l+L++],a.head&&J&&a.length<65536&&(a.head.comment+=String.fromCharCode(J))}while(J&&L<d);if(512&a.flags&&4&a.wrap&&(a.check=n(a.check,o,L,l)),d-=L,l+=L,J)break e}else a.head&&(a.head.comment=null);a.mode=16188;case 16188:if(512&a.flags){for(;N<16;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(4&a.wrap&&B!==(65535&a.check)){e.msg="header crc mismatch",a.mode=D;break}B=0,N=0}a.head&&(a.head.hcrc=a.flags>>9&1,a.head.done=!0),e.adler=a.check=0,a.mode=A;break;case 16189:for(;N<32;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}e.adler=a.check=I(B),B=0,N=0,a.mode=R;case R:if(0===a.havedict)return e.next_out=f,e.avail_out=c,e.next_in=l,e.avail_in=d,a.hold=B,a.bits=N,_;e.adler=a.check=1,a.mode=A;case A:if(i===w||i===b)break e;case Z:if(a.last){B>>>=7&N,N-=7&N,a.mode=U;break}for(;N<3;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}switch(a.last=1&B,N-=1,3&(B>>>=1)){case 0:a.mode=16193;break;case 1:if(K(a),a.mode=T,i===b){B>>>=2,N-=2;break e}break;case 2:a.mode=16196;break;case 3:e.msg="invalid block type",a.mode=D}B>>>=2,N-=2;break;case 16193:for(B>>>=7&N,N-=7&N;N<32;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if((65535&B)!=(B>>>16^65535)){e.msg="invalid stored block lengths",a.mode=D;break}if(a.length=65535&B,B=0,N=0,a.mode=S,i===b)break e;case S:a.mode=16195;case 16195:if(L=a.length){if(L>d&&(L=d),L>c&&(L=c),0===L)break e;s.set(o.subarray(l,l+L),f),d-=L,l+=L,c-=L,f+=L,a.length-=L;break}a.mode=A;break;case 16196:for(;N<14;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(a.nlen=257+(31&B),B>>>=5,N-=5,a.ndist=1+(31&B),B>>>=5,N-=5,a.ncode=4+(15&B),B>>>=4,N-=4,a.nlen>286||a.ndist>30){e.msg="too many length or distance symbols",a.mode=D;break}a.have=0,a.mode=16197;case 16197:for(;a.have<a.ncode;){for(;N<3;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}a.lens[ie[a.have++]]=7&B,B>>>=3,N-=3}for(;a.have<19;)a.lens[ie[a.have++]]=0;if(a.lencode=a.lendyn,a.lenbits=7,V={bits:a.lenbits},Q=h(0,a.lens,0,19,a.lencode,0,a.work,V),a.lenbits=V.bits,Q){e.msg="invalid code lengths set",a.mode=D;break}a.have=0,a.mode=16198;case 16198:for(;a.have<a.nlen+a.ndist;){for(;Y=(ee=a.lencode[B&(1<<a.lenbits)-1])>>>16&255,G=65535&ee,!((j=ee>>>24)<=N);){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(G<16)B>>>=j,N-=j,a.lens[a.have++]=G;else{if(16===G){for($=j+2;N<$;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(B>>>=j,N-=j,0===a.have){e.msg="invalid bit length repeat",a.mode=D;break}J=a.lens[a.have-1],L=3+(3&B),B>>>=2,N-=2}else if(17===G){for($=j+3;N<$;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}N-=j,J=0,L=3+(7&(B>>>=j)),B>>>=3,N-=3}else{for($=j+7;N<$;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}N-=j,J=0,L=11+(127&(B>>>=j)),B>>>=7,N-=7}if(a.have+L>a.nlen+a.ndist){e.msg="invalid bit length repeat",a.mode=D;break}for(;L--;)a.lens[a.have++]=J}}if(a.mode===D)break;if(0===a.lens[256]){e.msg="invalid code -- missing end-of-block",a.mode=D;break}if(a.lenbits=9,V={bits:a.lenbits},Q=h(1,a.lens,0,a.nlen,a.lencode,0,a.work,V),a.lenbits=V.bits,Q){e.msg="invalid literal/lengths set",a.mode=D;break}if(a.distbits=6,a.distcode=a.distdyn,V={bits:a.distbits},Q=h(2,a.lens,a.nlen,a.ndist,a.distcode,0,a.work,V),a.distbits=V.bits,Q){e.msg="invalid distances set",a.mode=D;break}if(a.mode=T,i===b)break e;case T:a.mode=O;case O:if(d>=6&&c>=258){e.next_out=f,e.avail_out=c,e.next_in=l,e.avail_in=d,a.hold=B,a.bits=N,r(e,F),f=e.next_out,s=e.output,c=e.avail_out,l=e.next_in,o=e.input,d=e.avail_in,B=a.hold,N=a.bits,a.mode===A&&(a.back=-1);break}for(a.back=0;Y=(ee=a.lencode[B&(1<<a.lenbits)-1])>>>16&255,G=65535&ee,!((j=ee>>>24)<=N);){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(Y&&0==(240&Y)){for(X=j,W=Y,q=G;Y=(ee=a.lencode[q+((B&(1<<X+W)-1)>>X)])>>>16&255,G=65535&ee,!(X+(j=ee>>>24)<=N);){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}B>>>=X,N-=X,a.back+=X}if(B>>>=j,N-=j,a.back+=j,a.length=G,0===Y){a.mode=16205;break}if(32&Y){a.back=-1,a.mode=A;break}if(64&Y){e.msg="invalid literal/length code",a.mode=D;break}a.extra=15&Y,a.mode=16201;case 16201:if(a.extra){for($=a.extra;N<$;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}a.length+=B&(1<<a.extra)-1,B>>>=a.extra,N-=a.extra,a.back+=a.extra}a.was=a.length,a.mode=16202;case 16202:for(;Y=(ee=a.distcode[B&(1<<a.distbits)-1])>>>16&255,G=65535&ee,!((j=ee>>>24)<=N);){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(0==(240&Y)){for(X=j,W=Y,q=G;Y=(ee=a.distcode[q+((B&(1<<X+W)-1)>>X)])>>>16&255,G=65535&ee,!(X+(j=ee>>>24)<=N);){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}B>>>=X,N-=X,a.back+=X}if(B>>>=j,N-=j,a.back+=j,64&Y){e.msg="invalid distance code",a.mode=D;break}a.offset=G,a.extra=15&Y,a.mode=16203;case 16203:if(a.extra){for($=a.extra;N<$;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}a.offset+=B&(1<<a.extra)-1,B>>>=a.extra,N-=a.extra,a.back+=a.extra}if(a.offset>a.dmax){e.msg="invalid distance too far back",a.mode=D;break}a.mode=16204;case 16204:if(0===c)break e;if(L=F-c,a.offset>L){if((L=a.offset-L)>a.whave&&a.sane){e.msg="invalid distance too far back",a.mode=D;break}L>a.wnext?(L-=a.wnext,M=a.wsize-L):M=a.wnext-L,L>a.length&&(L=a.length),H=a.window}else H=s,M=f-a.offset,L=a.length;L>c&&(L=c),c-=L,a.length-=L;do{s[f++]=H[M++]}while(--L);0===a.length&&(a.mode=O);break;case 16205:if(0===c)break e;s[f++]=a.length,c--,a.mode=O;break;case U:if(a.wrap){for(;N<32;){if(0===d)break e;d--,B|=o[l++]<<N,N+=8}if(F-=c,e.total_out+=F,a.total+=F,4&a.wrap&&F&&(e.adler=a.check=a.flags?n(a.check,s,F,f-F):t(a.check,s,F,f-F)),F=c,4&a.wrap&&(a.flags?B:I(B))!==a.check){e.msg="incorrect data check",a.mode=D;break}B=0,N=0}a.mode=16207;case 16207:if(a.wrap&&a.flags){for(;N<32;){if(0===d)break e;d--,B+=o[l++]<<N,N+=8}if(4&a.wrap&&B!==(4294967295&a.total)){e.msg="incorrect length check",a.mode=D;break}B=0,N=0}a.mode=16208;case 16208:Q=k;break e;case D:Q=g;break e;case 16210:return p;default:return v}return e.next_out=f,e.avail_out=c,e.next_in=l,e.avail_in=d,a.hold=B,a.bits=N,(a.wsize||F!==e.avail_out&&a.mode<D&&(a.mode<U||i!==u))&&P(e,e.output,e.next_out,F-e.avail_out),C-=e.avail_in,F-=e.avail_out,e.total_in+=C,e.total_out+=F,a.total+=F,4&a.wrap&&F&&(e.adler=a.check=a.flags?n(a.check,s,F,e.next_out-F):t(a.check,s,F,e.next_out-F)),e.data_type=a.bits+(a.last?64:0)+(a.mode===A?128:0)+(a.mode===T||a.mode===S?256:0),(0===C&&0===F||i===u)&&Q===m&&(Q=y),Q},inflateEnd:function(e){if(z(e))return v;var t=e.state;return t.window&&(t.window=null),e.state=null,m},inflateGetHeader:function(e,t){if(z(e))return v;var i=e.state;return 0==(2&i.wrap)?v:(i.head=t,t.done=!1,m)},inflateSetDictionary:function(e,i){var n,a=i.length;return z(e)||0!==(n=e.state).wrap&&n.mode!==R?v:n.mode===R&&t(1,i,a,0)!==n.check?g:P(e,i,a,a)?(n.mode=16210,p):(n.havedict=1,m)},inflateInfo:"pako inflate (from Nodeca project)"};function G(e){return G="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},G(e)}var X=function(e,t){return Object.prototype.hasOwnProperty.call(e,t)},W=function(e){for(var t=Array.prototype.slice.call(arguments,1);t.length;){var i=t.shift();if(i){if("object"!==G(i))throw new TypeError(i+"must be non-object");for(var n in i)X(i,n)&&(e[n]=i[n])}}return e},q=function(e){for(var t=0,i=0,n=e.length;i<n;i++)t+=e[i].length;for(var a=new Uint8Array(t),r=0,o=0,s=e.length;r<s;r++){var l=e[r];a.set(l,o),o+=l.length}return a},J=!0;try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(e){J=!1}for(var Q=new Uint8Array(256),V=0;V<256;V++)Q[V]=V>=252?6:V>=248?5:V>=240?4:V>=224?3:V>=192?2:1;Q[254]=Q[254]=1;var $=function(e){if("function"==typeof TextEncoder&&TextEncoder.prototype.encode)return(new TextEncoder).encode(e);var t,i,n,a,r,o=e.length,s=0;for(a=0;a<o;a++)55296==(64512&(i=e.charCodeAt(a)))&&a+1<o&&56320==(64512&(n=e.charCodeAt(a+1)))&&(i=65536+(i-55296<<10)+(n-56320),a++),s+=i<128?1:i<2048?2:i<65536?3:4;for(t=new Uint8Array(s),r=0,a=0;r<s;a++)55296==(64512&(i=e.charCodeAt(a)))&&a+1<o&&56320==(64512&(n=e.charCodeAt(a+1)))&&(i=65536+(i-55296<<10)+(n-56320),a++),i<128?t[r++]=i:i<2048?(t[r++]=192|i>>>6,t[r++]=128|63&i):i<65536?(t[r++]=224|i>>>12,t[r++]=128|i>>>6&63,t[r++]=128|63&i):(t[r++]=240|i>>>18,t[r++]=128|i>>>12&63,t[r++]=128|i>>>6&63,t[r++]=128|63&i);return t},ee=function(e,t){var i,n,a=t||e.length;if("function"==typeof TextDecoder&&TextDecoder.prototype.decode)return(new TextDecoder).decode(e.subarray(0,t));var r=new Array(2*a);for(n=0,i=0;i<a;){var o=e[i++];if(o<128)r[n++]=o;else{var s=Q[o];if(s>4)r[n++]=65533,i+=s-1;else{for(o&=2===s?31:3===s?15:7;s>1&&i<a;)o=o<<6|63&e[i++],s--;s>1?r[n++]=65533:o<65536?r[n++]=o:(o-=65536,r[n++]=55296|o>>10&1023,r[n++]=56320|1023&o)}}}return function(e,t){if(t<65534&&e.subarray&&J)return String.fromCharCode.apply(null,e.length===t?e:e.subarray(0,t));for(var i="",n=0;n<t;n++)i+=String.fromCharCode(e[n]);return i}(r,n)},te=function(e,t){(t=t||e.length)>e.length&&(t=e.length);for(var i=t-1;i>=0&&128==(192&e[i]);)i--;return i<0||0===i?t:i+Q[e[i]]>t?i:t},ie={2:"need dictionary",1:"stream end",0:"","-1":"file error","-2":"stream error","-3":"data error","-4":"insufficient memory","-5":"buffer error","-6":"incompatible version"};var ne=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg="",this.state=null,this.data_type=2,this.adler=0};var ae=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name="",this.comment="",this.hcrc=0,this.done=!1},re=Object.prototype.toString,oe=c.Z_NO_FLUSH,se=c.Z_FINISH,le=c.Z_OK,fe=c.Z_STREAM_END,de=c.Z_NEED_DICT,he=c.Z_STREAM_ERROR,ce=c.Z_DATA_ERROR,ue=c.Z_MEM_ERROR;function we(e){this.options=W({chunkSize:65536,windowBits:15,to:""},e||{});var t=this.options;t.raw&&t.windowBits>=0&&t.windowBits<16&&(t.windowBits=-t.windowBits,0===t.windowBits&&(t.windowBits=-15)),!(t.windowBits>=0&&t.windowBits<16)||e&&e.windowBits||(t.windowBits+=32),t.windowBits>15&&t.windowBits<48&&0==(15&t.windowBits)&&(t.windowBits|=15),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new ne,this.strm.avail_out=0;var i=Y.inflateInit2(this.strm,t.windowBits);if(i!==le)throw new Error(ie[i]);if(this.header=new ae,Y.inflateGetHeader(this.strm,this.header),t.dictionary&&("string"==typeof t.dictionary?t.dictionary=$(t.dictionary):"[object ArrayBuffer]"===re.call(t.dictionary)&&(t.dictionary=new Uint8Array(t.dictionary)),t.raw&&(i=Y.inflateSetDictionary(this.strm,t.dictionary))!==le))throw new Error(ie[i])}function be(e,t){var i=new we(t);if(i.push(e),i.err)throw i.msg||ie[i.err];return i.result}we.prototype.push=function(e,t){var i,n,a,r=this.strm,o=this.options.chunkSize,s=this.options.dictionary;if(this.ended)return!1;for(n=t===~~t?t:!0===t?se:oe,"[object ArrayBuffer]"===re.call(e)?r.input=new Uint8Array(e):r.input=e,r.next_in=0,r.avail_in=r.input.length;;){for(0===r.avail_out&&(r.output=new Uint8Array(o),r.next_out=0,r.avail_out=o),(i=Y.inflate(r,n))===de&&s&&((i=Y.inflateSetDictionary(r,s))===le?i=Y.inflate(r,n):i===ce&&(i=de));r.avail_in>0&&i===fe&&r.state.wrap>0&&0!==e[r.next_in];)Y.inflateReset(r),i=Y.inflate(r,n);switch(i){case he:case ce:case de:case ue:return this.onEnd(i),this.ended=!0,!1}if(a=r.avail_out,r.next_out&&(0===r.avail_out||i===fe))if("string"===this.options.to){var l=te(r.output,r.next_out),f=r.next_out-l,d=ee(r.output,l);r.next_out=f,r.avail_out=o-f,f&&r.output.set(r.output.subarray(l,l+f),0),this.onData(d)}else this.onData(r.output.length===r.next_out?r.output:r.output.subarray(0,r.next_out));if(i!==le||0!==a){if(i===fe)return i=Y.inflateEnd(this.strm),this.onEnd(i),this.ended=!0,!0;if(0===r.avail_in)break}}return!0},we.prototype.onData=function(e){this.chunks.push(e)},we.prototype.onEnd=function(e){e===le&&("string"===this.options.to?this.result=this.chunks.join(""):this.result=q(this.chunks)),this.chunks=[],this.err=e,this.msg=this.strm.msg};var me=we,ke=be,_e=function(e,t){return(t=t||{}).raw=!0,be(e,t)},ve=be,ge=c,pe={Inflate:me,inflate:ke,inflateRaw:_e,ungzip:ve,constants:ge};e.Inflate=me,e.constants=ge,e.default=pe,e.inflate=ke,e.inflateRaw=_e,e.ungzip=ve,Object.defineProperty(e,"__esModule",{value:!0})})));
 
+var libtess = (function(){var n;function t(a,b){return a.b===b.b&&a.a===b.a}function u(a,b){return a.b<b.b||a.b===b.b&&a.a<=b.a}function v(a,b,c){var d=b.b-a.b,e=c.b-b.b;return 0<d+e?d<e?b.a-a.a+d/(d+e)*(a.a-c.a):b.a-c.a+e/(d+e)*(c.a-a.a):0}function x(a,b,c){var d=b.b-a.b,e=c.b-b.b;return 0<d+e?(b.a-c.a)*d+(b.a-a.a)*e:0}function z(a,b){return a.a<b.a||a.a===b.a&&a.b<=b.b}function aa(a,b,c){var d=b.a-a.a,e=c.a-b.a;return 0<d+e?d<e?b.b-a.b+d/(d+e)*(a.b-c.b):b.b-c.b+e/(d+e)*(c.b-a.b):0}function ba(a,b,c){var d=b.a-a.a,e=c.a-b.a;return 0<d+e?(b.b-c.b)*d+(b.b-a.b)*e:0}function ca(a){return u(a.b.a,a.a)}function da(a){return u(a.a,a.b.a)}function A(a,b,c,d){a=0>a?0:a;c=0>c?0:c;return a<=c?0===c?(b+d)/2:b+a/(a+c)*(d-b):d+c/(a+c)*(b-d)};function ea(a){var b=B(a.b);C(b,a.c);C(b.b,a.c);D(b,a.a);return b}function E(a,b){var c=!1,d=!1;a!==b&&(b.a!==a.a&&(d=!0,F(b.a,a.a)),b.d!==a.d&&(c=!0,G(b.d,a.d)),H(b,a),d||(C(b,a.a),a.a.c=a),c||(D(b,a.d),a.d.a=a))}function I(a){var b=a.b,c=!1;a.d!==a.b.d&&(c=!0,G(a.d,a.b.d));a.c===a?F(a.a,null):(a.b.d.a=J(a),a.a.c=a.c,H(a,J(a)),c||D(a,a.d));b.c===b?(F(b.a,null),G(b.d,null)):(a.d.a=J(b),b.a.c=b.c,H(b,J(b)));fa(a)}function K(a){var b=B(a),c=b.b;H(b,a.e);b.a=a.b.a;C(c,b.a);b.d=c.d=a.d;b=b.b;H(a.b,J(a.b));H(a.b,b);a.b.a=b.a;b.b.a.c=b.b;b.b.d=a.b.d;b.f=a.f;b.b.f=a.b.f;return b}function L(a,b){var c=!1,d=B(a),e=d.b;b.d!==a.d&&(c=!0,G(b.d,a.d));H(d,a.e);H(e,b);d.a=a.b.a;e.a=b.a;d.d=e.d=a.d;a.d.a=e;c||D(d,a.d);return d}function B(a){var b=new M,c=new M,d=a.b.h;c.h=d;d.b.h=b;b.h=a;a.b.h=c;b.b=c;b.c=b;b.e=c;c.b=b;c.c=c;return c.e=b}function H(a,b){var c=a.c,d=b.c;c.b.e=b;d.b.e=a;a.c=d;b.c=c}function C(a,b){var c=b.f,d=new N(b,c);c.e=d;b.f=d;c=d.c=a;do c.a=d,c=c.c;while(c!==a)}function D(a,b){var c=b.d,d=new ga(b,c);c.b=d;b.d=d;d.a=a;d.c=b.c;c=a;do c.d=d,c=c.e;while(c!==a)}function fa(a){var b=a.h;a=a.b.h;b.b.h=a;a.b.h=b}function F(a,b){var c=a.c,d=c;do d.a=b,d=d.c;while(d!==c);c=a.f;d=a.e;d.f=c;c.e=d}function G(a,b){var c=a.a,d=c;do d.d=b,d=d.e;while(d!==c);c=a.d;d=a.b;d.d=c;c.b=d};function ha(a){var b=0;Math.abs(a[1])>Math.abs(a[0])&&(b=1);Math.abs(a[2])>Math.abs(a[b])&&(b=2);return b};var O=4*1E150;function P(a,b){a.f+=b.f;a.b.f+=b.b.f}function ia(a,b,c){a=a.a;b=b.a;c=c.a;if(b.b.a===a)return c.b.a===a?u(b.a,c.a)?0>=x(c.b.a,b.a,c.a):0<=x(b.b.a,c.a,b.a):0>=x(c.b.a,a,c.a);if(c.b.a===a)return 0<=x(b.b.a,a,b.a);b=v(b.b.a,a,b.a);a=v(c.b.a,a,c.a);return b>=a}function Q(a){a.a.i=null;var b=a.e;b.a.c=b.c;b.c.a=b.a;a.e=null}function ja(a,b){I(a.a);a.c=!1;a.a=b;b.i=a}function ka(a){var b=a.a.a;do a=R(a);while(a.a.a===b);a.c&&(b=L(S(a).a.b,a.a.e),ja(a,b),a=R(a));return a}function la(a,b,c){var d=new ma;d.a=c;d.e=na(a.f,b.e,d);return c.i=d}function oa(a,b){switch(a.s){case 100130:return 0!==(b&1);case 100131:return 0!==b;case 100132:return 0<b;case 100133:return 0>b;case 100134:return 2<=b||-2>=b}return!1}function pa(a){var b=a.a,c=b.d;c.c=a.d;c.a=b;Q(a)}function T(a,b,c){a=b;for(b=b.a;a!==c;){a.c=!1;var d=S(a),e=d.a;if(e.a!==b.a){if(!d.c){pa(a);break}e=L(b.c.b,e.b);ja(d,e)}b.c!==e&&(E(J(e),e),E(b,e));pa(a);b=d.a;a=d}return b}function U(a,b,c,d,e,f){var g=!0;do la(a,b,c.b),c=c.c;while(c!==d);for(null===e&&(e=S(b).a.b.c);;){d=S(b);c=d.a.b;if(c.a!==e.a)break;c.c!==e&&(E(J(c),c),E(J(e),c));d.f=b.f-c.f;d.d=oa(a,d.f);b.b=!0;!g&&qa(a,b)&&(P(c,e),Q(b),I(e));g=!1;b=d;e=c}b.b=!0;f&&ra(a,b)}function sa(a,b,c,d,e){var f=[b.g[0],b.g[1],b.g[2]];b.d=null;b.d=a.o?a.o(f,c,d,a.c)||null:null;null===b.d&&(e?a.n||(V(a,100156),a.n=!0):b.d=c[0])}function ta(a,b,c){var d=[null,null,null,null];d[0]=b.a.d;d[1]=c.a.d;sa(a,b.a,d,[.5,.5,0,0],!1);E(b,c)}function ua(a,b,c,d,e){var f=Math.abs(b.b-a.b)+Math.abs(b.a-a.a),g=Math.abs(c.b-a.b)+Math.abs(c.a-a.a),h=e+1;d[e]=.5*g/(f+g);d[h]=.5*f/(f+g);a.g[0]+=d[e]*b.g[0]+d[h]*c.g[0];a.g[1]+=d[e]*b.g[1]+d[h]*c.g[1];a.g[2]+=d[e]*b.g[2]+d[h]*c.g[2]}function qa(a,b){var c=S(b),d=b.a,e=c.a;if(u(d.a,e.a)){if(0<x(e.b.a,d.a,e.a))return!1;if(!t(d.a,e.a))K(e.b),E(d,J(e)),b.b=c.b=!0;else if(d.a!==e.a){var c=a.e,f=d.a.h;if(0<=f){var c=c.b,g=c.d,h=c.e,k=c.c,l=k[f];g[l]=g[c.a];k[g[l]]=l;l<=--c.a&&(1>=l?W(c,l):u(h[g[l>>1]],h[g[l]])?W(c,l):va(c,l));h[f]=null;k[f]=c.b;c.b=f}else for(c.c[-(f+1)]=null;0<c.a&&null===c.c[c.d[c.a-1]];)--c.a;ta(a,J(e),d)}}else{if(0>x(d.b.a,e.a,d.a))return!1;R(b).b=b.b=!0;K(d.b);E(J(e),d)}return!0}function wa(a,b){var c=S(b),d=b.a,e=c.a,f=d.a,g=e.a,h=d.b.a,k=e.b.a,l=new N;x(h,a.a,f);x(k,a.a,g);if(f===g||Math.min(f.a,h.a)>Math.max(g.a,k.a))return!1;if(u(f,g)){if(0<x(k,f,g))return!1}else if(0>x(h,g,f))return!1;var r=h,p=f,q=k,y=g,m,w;u(r,p)||(m=r,r=p,p=m);u(q,y)||(m=q,q=y,y=m);u(r,q)||(m=r,r=q,q=m,m=p,p=y,y=m);u(q,p)?u(p,y)?(m=v(r,q,p),w=v(q,p,y),0>m+w&&(m=-m,w=-w),l.b=A(m,q.b,w,p.b)):(m=x(r,q,p),w=-x(r,y,p),0>m+w&&(m=-m,w=-w),l.b=A(m,q.b,w,y.b)):l.b=(q.b+p.b)/2;z(r,p)||(m=r,r=p,p=m);z(q,y)||(m=q,q=y,y=m);z(r,q)||(m=r,r=q,q=m,m=p,p=y,y=m);z(q,p)?z(p,y)?(m=aa(r,q,p),w=aa(q,p,y),0>m+w&&(m=-m,w=-w),l.a=A(m,q.a,w,p.a)):(m=ba(r,q,p),w=-ba(r,y,p),0>m+w&&(m=-m,w=-w),l.a=A(m,q.a,w,y.a)):l.a=(q.a+p.a)/2;u(l,a.a)&&(l.b=a.a.b,l.a=a.a.a);r=u(f,g)?f:g;u(r,l)&&(l.b=r.b,l.a=r.a);if(t(l,f)||t(l,g))return qa(a,b),!1;if(!t(h,a.a)&&0<=x(h,a.a,l)||!t(k,a.a)&&0>=x(k,a.a,l)){if(k===a.a)return K(d.b),E(e.b,d),b=ka(b),d=S(b).a,T(a,S(b),c),U(a,b,J(d),d,d,!0),!0;if(h===a.a){K(e.b);E(d.e,J(e));f=c=b;g=f.a.b.a;do f=R(f);while(f.a.b.a===g);b=f;f=S(b).a.b.c;c.a=J(e);e=T(a,c,null);U(a,b,e.c,d.b.c,f,!0);return!0}0<=x(h,a.a,l)&&(R(b).b=b.b=!0,K(d.b),d.a.b=a.a.b,d.a.a=a.a.a);0>=x(k,a.a,l)&&(b.b=c.b=!0,K(e.b),e.a.b=a.a.b,e.a.a=a.a.a);return!1}K(d.b);K(e.b);E(J(e),d);d.a.b=l.b;d.a.a=l.a;d.a.h=xa(a.e,d.a);d=d.a;e=[0,0,0,0];l=[f.d,h.d,g.d,k.d];d.g[0]=d.g[1]=d.g[2]=0;ua(d,f,h,e,0);ua(d,g,k,e,2);sa(a,d,l,e,!0);R(b).b=b.b=c.b=!0;return!1}function ra(a,b){for(var c=S(b);;){for(;c.b;)b=c,c=S(c);if(!b.b&&(c=b,b=R(b),null===b||!b.b))break;b.b=!1;var d=b.a,e=c.a,f;if(f=d.b.a!==e.b.a)a:{f=b;var g=S(f),h=f.a,k=g.a,l=void 0;if(u(h.b.a,k.b.a)){if(0>x(h.b.a,k.b.a,h.a)){f=!1;break a}R(f).b=f.b=!0;l=K(h);E(k.b,l);l.d.c=f.d}else{if(0<x(k.b.a,h.b.a,k.a)){f=!1;break a}f.b=g.b=!0;l=K(k);E(h.e,k.b);l.b.d.c=f.d}f=!0}f&&(c.c?(Q(c),I(e),c=S(b),e=c.a):b.c&&(Q(b),I(d),b=R(c),d=b.a));if(d.a!==e.a)if(d.b.a===e.b.a||b.c||c.c||d.b.a!==a.a&&e.b.a!==a.a)qa(a,b);else if(wa(a,b))break;d.a===e.a&&d.b.a===e.b.a&&(P(e,d),Q(b),I(d),b=R(c))}}function ya(a,b){a.a=b;for(var c=b.c;null===c.i;)if(c=c.c,c===b.c){var c=a,d=b,e=new ma;e.a=d.c.b;var f=c.f,g=f.a;do g=g.a;while(null!==g.b&&!f.c(f.b,e,g.b));var f=g.b,h=S(f),e=f.a,g=h.a;if(0===x(e.b.a,d,e.a))e=f.a,t(e.a,d)||t(e.b.a,d)||(K(e.b),f.c&&(I(e.c),f.c=!1),E(d.c,e),ya(c,d));else{var k=u(g.b.a,e.b.a)?f:h,h=void 0;f.d||k.c?(k===f?h=L(d.c.b,e.e):h=L(g.b.c.b,d.c).b,k.c?ja(k,h):(e=c,f=la(c,f,h),f.f=R(f).f+f.a.f,f.d=oa(e,f.f)),ya(c,d)):U(c,f,d.c,d.c,null,!0)}return}c=ka(c.i);e=S(c);f=e.a;e=T(a,e,null);if(e.c===f){var f=e,e=f.c,g=S(c),h=c.a,k=g.a,l=!1;h.b.a!==k.b.a&&wa(a,c);t(h.a,a.a)&&(E(J(e),h),c=ka(c),e=S(c).a,T(a,S(c),g),l=!0);t(k.a,a.a)&&(E(f,J(k)),f=T(a,g,null),l=!0);l?U(a,c,f.c,e,e,!0):(u(k.a,h.a)?d=J(k):d=h,d=L(f.c.b,d),U(a,c,d,d.c,d.c,!1),d.b.i.c=!0,ra(a,c))}else U(a,c,e.c,f,f,!0)}function za(a,b){var c=new ma,d=ea(a.b);d.a.b=O;d.a.a=b;d.b.a.b=-O;d.b.a.a=b;a.a=d.b.a;c.a=d;c.f=0;c.d=!1;c.c=!1;c.h=!0;c.b=!1;d=a.f;d=na(d,d.a,c);c.e=d};function Aa(a){this.a=new Ba;this.b=a;this.c=ia}function na(a,b,c){do b=b.c;while(null!==b.b&&!a.c(a.b,b.b,c));a=new Ba(c,b.a,b);b.a.c=a;return b.a=a};function Ba(a,b,c){this.b=a||null;this.a=b||this;this.c=c||this};function X(){this.d=Y;this.p=this.b=this.q=null;this.j=[0,0,0];this.s=100130;this.n=!1;this.o=this.a=this.e=this.f=null;this.m=!1;this.c=this.r=this.i=this.k=this.l=this.h=null}var Y=0;n=X.prototype;n.x=function(){Z(this,Y)};n.B=function(a,b){switch(a){case 100142:return;case 100140:switch(b){case 100130:case 100131:case 100132:case 100133:case 100134:this.s=b;return}break;case 100141:this.m=!!b;return;default:V(this,100900);return}V(this,100901)};n.y=function(a){switch(a){case 100142:return 0;case 100140:return this.s;case 100141:return this.m;default:V(this,100900)}return!1};n.A=function(a,b,c){this.j[0]=a;this.j[1]=b;this.j[2]=c};n.z=function(a,b){var c=b?b:null;switch(a){case 100100:case 100106:this.h=c;break;case 100104:case 100110:this.l=c;break;case 100101:case 100107:this.k=c;break;case 100102:case 100108:this.i=c;break;case 100103:case 100109:this.p=c;break;case 100105:case 100111:this.o=c;break;case 100112:this.r=c;break;default:V(this,100900)}};n.C=function(a,b){var c=!1,d=[0,0,0];Z(this,2);for(var e=0;3>e;++e){var f=a[e];-1E150>f&&(f=-1E150,c=!0);1E150<f&&(f=1E150,c=!0);d[e]=f}c&&V(this,100155);c=this.q;null===c?(c=ea(this.b),E(c,c.b)):(K(c),c=c.e);c.a.d=b;c.a.g[0]=d[0];c.a.g[1]=d[1];c.a.g[2]=d[2];c.f=1;c.b.f=-1;this.q=c};n.u=function(a){Z(this,Y);this.d=1;this.b=new Ca;this.c=a};n.t=function(){Z(this,1);this.d=2;this.q=null};n.v=function(){Z(this,2);this.d=1};n.w=function(){Z(this,1);this.d=Y;var a=this.j[0],b=this.j[1],c=this.j[2],d=!1,e=[a,b,c];if(0===a&&0===b&&0===c){for(var b=[-2*1E150,-2*1E150,-2*1E150],f=[2*1E150,2*1E150,2*1E150],c=[],g=[],d=this.b.c,a=d.e;a!==d;a=a.e)for(var h=0;3>h;++h){var k=a.g[h];k<f[h]&&(f[h]=k,g[h]=a);k>b[h]&&(b[h]=k,c[h]=a)}a=0;b[1]-f[1]>b[0]-f[0]&&(a=1);b[2]-f[2]>b[a]-f[a]&&(a=2);if(f[a]>=b[a])e[0]=0,e[1]=0,e[2]=1;else{b=0;f=g[a];c=c[a];g=[0,0,0];f=[f.g[0]-c.g[0],f.g[1]-c.g[1],f.g[2]-c.g[2]];h=[0,0,0];for(a=d.e;a!==d;a=a.e)h[0]=a.g[0]-c.g[0],h[1]=a.g[1]-c.g[1],h[2]=a.g[2]-c.g[2],g[0]=f[1]*h[2]-f[2]*h[1],g[1]=f[2]*h[0]-f[0]*h[2],g[2]=f[0]*h[1]-f[1]*h[0],k=g[0]*g[0]+g[1]*g[1]+g[2]*g[2],k>b&&(b=k,e[0]=g[0],e[1]=g[1],e[2]=g[2]);0>=b&&(e[0]=e[1]=e[2]=0,e[ha(f)]=1)}d=!0}g=ha(e);a=this.b.c;b=(g+1)%3;c=(g+2)%3;g=0<e[g]?1:-1;for(e=a.e;e!==a;e=e.e)e.b=e.g[b],e.a=g*e.g[c];if(d){e=0;d=this.b.a;for(a=d.b;a!==d;a=a.b)if(b=a.a,!(0>=b.f)){do e+=(b.a.b-b.b.a.b)*(b.a.a+b.b.a.a),b=b.e;while(b!==a.a)}if(0>e)for(e=this.b.c,d=e.e;d!==e;d=d.e)d.a=-d.a}this.n=!1;e=this.b.b;for(a=e.h;a!==e;a=d)if(d=a.h,b=a.e,t(a.a,a.b.a)&&a.e.e!==a&&(ta(this,b,a),I(a),a=b,b=a.e),b.e===a){if(b!==a){if(b===d||b===d.b)d=d.h;I(b)}if(a===d||a===d.b)d=d.h;I(a)}this.e=e=new Da;d=this.b.c;for(a=d.e;a!==d;a=a.e)a.h=xa(e,a);Ea(e);this.f=new Aa(this);za(this,-O);for(za(this,O);null!==(e=Fa(this.e));){for(;;){a:if(a=this.e,0===a.a)d=Ga(a.b);else if(d=a.c[a.d[a.a-1]],0!==a.b.a&&(a=Ga(a.b),u(a,d))){d=a;break a}if(null===d||!t(d,e))break;d=Fa(this.e);ta(this,e.c,d.c)}ya(this,e)}this.a=this.f.a.a.b.a.a;for(e=0;null!==(d=this.f.a.a.b);)d.h||++e,Q(d);this.f=null;e=this.e;e.b=null;e.d=null;this.e=e.c=null;e=this.b;for(a=e.a.b;a!==e.a;a=d)d=a.b,a=a.a,a.e.e===a&&(P(a.c,a),I(a));if(!this.n){e=this.b;if(this.m)for(a=e.b.h;a!==e.b;a=d)d=a.h,a.b.d.c!==a.d.c?a.f=a.d.c?1:-1:I(a);else for(a=e.a.b;a!==e.a;a=d)if(d=a.b,a.c){for(a=a.a;u(a.b.a,a.a);a=a.c.b);for(;u(a.a,a.b.a);a=a.e);b=a.c.b;for(c=void 0;a.e!==b;)if(u(a.b.a,b.a)){for(;b.e!==a&&(ca(b.e)||0>=x(b.a,b.b.a,b.e.b.a));)c=L(b.e,b),b=c.b;b=b.c.b}else{for(;b.e!==a&&(da(a.c.b)||0<=x(a.b.a,a.a,a.c.b.a));)c=L(a,a.c.b),a=c.b;a=a.e}for(;b.e.e!==a;)c=L(b.e,b),b=c.b}if(this.h||this.i||this.k||this.l)if(this.m)for(e=this.b,d=e.a.b;d!==e.a;d=d.b){if(d.c){this.h&&this.h(2,this.c);a=d.a;do this.k&&this.k(a.a.d,this.c),a=a.e;while(a!==d.a);this.i&&this.i(this.c)}}else{e=this.b;d=!!this.l;a=!1;b=-1;for(c=e.a.d;c!==e.a;c=c.d)if(c.c){a||(this.h&&this.h(4,this.c),a=!0);g=c.a;do d&&(f=g.b.d.c?0:1,b!==f&&(b=f,this.l&&this.l(!!b,this.c))),this.k&&this.k(g.a.d,this.c),g=g.e;while(g!==c.a)}a&&this.i&&this.i(this.c)}if(this.r){e=this.b;for(a=e.a.b;a!==e.a;a=d)if(d=a.b,!a.c){b=a.a;c=b.e;g=void 0;do g=c,c=g.e,g.d=null,null===g.b.d&&(g.c===g?F(g.a,null):(g.a.c=g.c,H(g,J(g))),f=g.b,f.c===f?F(f.a,null):(f.a.c=f.c,H(f,J(f))),fa(g));while(g!==b);b=a.d;a=a.b;a.d=b;b.b=a}this.r(this.b);this.c=this.b=null;return}}this.b=this.c=null};function Z(a,b){if(a.d!==b)for(;a.d!==b;)if(a.d<b)switch(a.d){case Y:V(a,100151);a.u(null);break;case 1:V(a,100152),a.t()}else switch(a.d){case 2:V(a,100154);a.v();break;case 1:V(a,100153),a.w()}}function V(a,b){a.p&&a.p(b,a.c)};function ga(a,b){this.b=a||this;this.d=b||this;this.a=null;this.c=!1};function M(){this.h=this;this.i=this.d=this.a=this.e=this.c=this.b=null;this.f=0}function J(a){return a.b.e};function Ca(){this.c=new N;this.a=new ga;this.b=new M;this.d=new M;this.b.b=this.d;this.d.b=this.b};function N(a,b){this.e=a||this;this.f=b||this;this.d=this.c=null;this.g=[0,0,0];this.h=this.a=this.b=0};function Da(){this.c=[];this.d=null;this.a=0;this.e=!1;this.b=new Ha}function Ea(a){a.d=[];for(var b=0;b<a.a;b++)a.d[b]=b;a.d.sort(function(a){return function(b,e){return u(a[b],a[e])?1:-1}}(a.c));a.e=!0;Ia(a.b)}function xa(a,b){if(a.e){var c=a.b,d=++c.a;2*d>c.f&&(c.f*=2,c.c=Ja(c.c,c.f+1));var e;0===c.b?e=d:(e=c.b,c.b=c.c[c.b]);c.e[e]=b;c.c[e]=d;c.d[d]=e;c.h&&va(c,d);return e}c=a.a++;a.c[c]=b;return-(c+1)}function Fa(a){if(0===a.a)return Ka(a.b);var b=a.c[a.d[a.a-1]];if(0!==a.b.a&&u(Ga(a.b),b))return Ka(a.b);do--a.a;while(0<a.a&&null===a.c[a.d[a.a-1]]);return b};function Ha(){this.d=Ja([0],33);this.e=[null,null];this.c=[0,0];this.a=0;this.f=32;this.b=0;this.h=!1;this.d[1]=1}function Ja(a,b){for(var c=Array(b),d=0;d<a.length;d++)c[d]=a[d];for(;d<b;d++)c[d]=0;return c}function Ia(a){for(var b=a.a;1<=b;--b)W(a,b);a.h=!0}function Ga(a){return a.e[a.d[1]]}function Ka(a){var b=a.d,c=a.e,d=a.c,e=b[1],f=c[e];0<a.a&&(b[1]=b[a.a],d[b[1]]=1,c[e]=null,d[e]=a.b,a.b=e,0<--a.a&&W(a,1));return f}function W(a,b){for(var c=a.d,d=a.e,e=a.c,f=b,g=c[f];;){var h=f<<1;h<a.a&&u(d[c[h+1]],d[c[h]])&&(h+=1);var k=c[h];if(h>a.a||u(d[g],d[k])){c[f]=g;e[g]=f;break}c[f]=k;e[k]=f;f=h}}function va(a,b){for(var c=a.d,d=a.e,e=a.c,f=b,g=c[f];;){var h=f>>1,k=c[h];if(0===h||u(d[k],d[g])){c[f]=g;e[g]=f;break}c[f]=k;e[k]=f;f=h}};function ma(){this.e=this.a=null;this.f=0;this.c=this.b=this.h=this.d=!1}function S(a){return a.e.c.b}function R(a){return a.e.a.b};var _={GluTesselator:X,windingRule:{GLU_TESS_WINDING_ODD:100130,GLU_TESS_WINDING_NONZERO:100131,GLU_TESS_WINDING_POSITIVE:100132,GLU_TESS_WINDING_NEGATIVE:100133,GLU_TESS_WINDING_ABS_GEQ_TWO:100134},primitiveType:{GL_LINE_LOOP:2,GL_TRIANGLES:4,GL_TRIANGLE_STRIP:5,GL_TRIANGLE_FAN:6},errorType:{GLU_TESS_MISSING_BEGIN_POLYGON:100151,GLU_TESS_MISSING_END_POLYGON:100153,GLU_TESS_MISSING_BEGIN_CONTOUR:100152,GLU_TESS_MISSING_END_CONTOUR:100154,GLU_TESS_COORD_TOO_LARGE:100155,GLU_TESS_NEED_COMBINE_CALLBACK:100156},gluEnum:{GLU_TESS_MESH:100112,GLU_TESS_TOLERANCE:100142,GLU_TESS_WINDING_RULE:100140,GLU_TESS_BOUNDARY_ONLY:100141,GLU_INVALID_ENUM:100900,GLU_INVALID_VALUE:100901,GLU_TESS_BEGIN:100100,GLU_TESS_VERTEX:100101,GLU_TESS_END:100102,GLU_TESS_ERROR:100103,GLU_TESS_EDGE_FLAG:100104,GLU_TESS_COMBINE:100105,GLU_TESS_BEGIN_DATA:100106,GLU_TESS_VERTEX_DATA:100107,GLU_TESS_END_DATA:100108,GLU_TESS_ERROR_DATA:100109,GLU_TESS_EDGE_FLAG_DATA:100110,GLU_TESS_COMBINE_DATA:100111}};X.prototype.gluDeleteTess=X.prototype.x;X.prototype.gluTessProperty=X.prototype.B;X.prototype.gluGetTessProperty=X.prototype.y;X.prototype.gluTessNormal=X.prototype.A;X.prototype.gluTessCallback=X.prototype.z;X.prototype.gluTessVertex=X.prototype.C;X.prototype.gluTessBeginPolygon=X.prototype.u;X.prototype.gluTessBeginContour=X.prototype.t;X.prototype.gluTessEndContour=X.prototype.v;X.prototype.gluTessEndPolygon=X.prototype.w;return _}());
+  
+/*
+ * EAAQ2007
+ *
+ * MP3 IN JAVASCRIPT ES5
+ */
+var AT_MP3=(function(){function fn0(d,a,e,b,c){var _=0;for(var i=b;i<c;i++)e[i]=d[a+_],_++};var A=function(){this._end=0,this.viewUint8=null,this.bitPos=0,this.bytePos=0};A.prototype.get_bits=function(_){if(_===0)return 0;if(this._end<=this.bytePos)return 0;var a=0;while(_--){a<<=1;var v=0;if(this.bytePos<this._end){v=(this.viewUint8[this.bytePos]>>(7-(this.bitPos++)))&1;if(this.bitPos>7)this.bitPos=0,this.bytePos++}a|=v}return a};A.prototype.setData=function(_){this._end=_.length,this.viewUint8=_,this.bitPos=0,this.bytePos=0};var B=function(){this.h_layer=0,this.h_protection_bit=0,this.h_bitrate_index=0,this.h_padding_bit=0,this.h_mode_extension=0,this.h_version=0,this.h_mode=0,this.h_sample_frequency=0,this.h_number_of_subbands=0,this.h_intensity_stereo_bound=0,this.h_copyright=false,this.h_original=false,this.h_crc=0,this.framesize=0,this.nSlots=0,this.checksum=0};B.versionTable=[2,1,2.5,-1],B.layerTable=[-1,3,2,1],B.frequencies=[[22050,24000,16000],[44100,48000,32000],[11025,12000,8000]],B.MPEG2_LSF=0,B.MPEG25_LSF=2,B.MPEG1=1,B.STEREO=0,B.JOINT_STEREO=1,B.DUAL_CHANNEL=2,B.SINGLE_CHANNEL=3,B.FOURTYFOUR_POINT_ONE=0,B.FOURTYEIGHT=1,B.THIRTYTWO=2,B.bitrates=[[[0,32000,48000,56000,64000,80000,96000,112000,128000,144000,160000,176000,192000,224000,256000,0],[0,8000,16000,24000,32000,40000,48000,56000,64000,80000,96000,112000,128000,144000,160000,0],[0,8000,16000,24000,32000,40000,48000,56000,64000,80000,96000,112000,128000,144000,160000,0]],[[0,32000,64000,96000,128000,160000,192000,224000,256000,288000,320000,352000,384000,416000,448000,0],[0,32000,48000,56000,64000,80000,96000,112000,128000,160000,192000,224000,256000,320000,384000,0],[0,32000,40000,48000,56000,64000,80000,96000,112000,128000,160000,192000,224000,256000,320000,0]],[[0,32000,48000,56000,64000,80000,96000,112000,128000,144000,160000,176000,192000,224000,256000,0],[0,8000,16000,24000,32000,40000,48000,56000,64000,80000,96000,112000,128000,144000,160000,0],[0,8000,16000,24000,32000,40000,48000,56000,64000,80000,96000,112000,128000,144000,160000,0]]];B.prototype.parseHeader=function(_){this.h_crc=((_&0x00010000)>>>16)>>>0;var a=0;this.h_sample_frequency=((_>>>10)&3),this.h_version=((_>>>19)&1);if(((_>>>20)&1)==0)if(this.h_version==B.MPEG2_LSF)this.h_version=B.MPEG25_LSF;else throw new Error("UNKNOWN_ERROR");this.h_layer=4-(_>>>17)&3,this.h_protection_bit=(_>>>16)&1,this.h_bitrate_index=(_>>>12)&0xF,this.h_padding_bit=(_>>>9)&1,this.h_mode=((_>>>6)&3),this.h_mode_extension=(_>>>4)&3;if(this.h_mode==B.JOINT_STEREO)this.h_intensity_stereo_bound=(this.h_mode_extension<<2)+4;else this.h_intensity_stereo_bound=0;if(((_>>>3)&1)==1)this.h_copyright=true;if(((_>>>2)&1)==1)this.h_original=true;if(this.h_layer==1)this.h_number_of_subbands=32;else{a=this.h_bitrate_index;if(this.h_mode!=B.SINGLE_CHANNEL)if(a==4)a=1;else a-=4;if((a==1)||(a==2))if(this.h_sample_frequency==B.THIRTYTWO)this.h_number_of_subbands=12;else this.h_number_of_subbands=8;else if((this.h_sample_frequency==B.FOURTYEIGHT)||((a>=3)&&(a<=5)))this.h_number_of_subbands=27;else this.h_number_of_subbands=30}if(this.h_intensity_stereo_bound>this.h_number_of_subbands)this.h_intensity_stereo_bound=this.h_number_of_subbands;this.calculate_framesize()};B.prototype.frequency=function(){return B.frequencies[this.h_version][this.h_sample_frequency]};B.prototype.sample_frequency=function(){return this.h_sample_frequency};B.prototype.version=function(){return this.h_version};B.prototype.layer=function(){return this.h_layer};B.prototype.mode=function(){return this.h_mode};B.prototype.checksums=function(){return this.h_protection_bit==0};B.prototype.copyright=function(){return this.h_copyright};B.prototype.crc=function(){return this.h_crc};B.prototype.original=function(){return this.h_original};B.prototype.padding=function(){return this.h_padding_bit!=0};B.prototype.slots=function(){return this.nSlots};B.prototype.mode_extension=function(){return this.h_mode_extension};B.prototype.calculate_framesize=function(){if(this.h_layer==1){this.framesize=((12*B.bitrates[this.h_version][0][this.h_bitrate_index])/B.frequencies[this.h_version][this.h_sample_frequency])|0;if(this.h_padding_bit!=0)this.framesize++;this.framesize<<=2,this.nSlots=0}else{this.framesize=((144*B.bitrates[this.h_version][this.h_layer-1][this.h_bitrate_index])/B.frequencies[this.h_version][this.h_sample_frequency])|0;if(this.h_version==B.MPEG2_LSF||this.h_version==B.MPEG25_LSF)this.framesize>>=1;if(this.h_padding_bit!=0)this.framesize++;if(this.h_layer==3){if(this.h_version==B.MPEG1)this.nSlots=this.framesize-((this.h_mode==B.SINGLE_CHANNEL)?17:32)-((this.h_protection_bit!=0)?0:2)-4;else this.nSlots=this.framesize-((this.h_mode==B.SINGLE_CHANNEL)?9:17)-((this.h_protection_bit!=0)?0:2)-4}else this.nSlots=0}return this.framesize-=4,this.framesize};B.prototype.layer_string=function(){switch(this.h_layer){case 1:return"I";case 2:return"II";case 3:return"III"}return null};B.bitrate_str=[[["free format","32 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","144 kbit/s","160 kbit/s","176 kbit/s","192 kbit/s","224 kbit/s","256 kbit/s","forbidden"],["free format","8 kbit/s","16 kbit/s","24 kbit/s","32 kbit/s","40 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","144 kbit/s","160 kbit/s","forbidden"],["free format","8 kbit/s","16 kbit/s","24 kbit/s","32 kbit/s","40 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","144 kbit/s","160 kbit/s","forbidden"]],[["free format","32 kbit/s","64 kbit/s","96 kbit/s","128 kbit/s","160 kbit/s","192 kbit/s","224 kbit/s","256 kbit/s","288 kbit/s","320 kbit/s","352 kbit/s","384 kbit/s","416 kbit/s","448 kbit/s","forbidden"],["free format","32 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","160 kbit/s","192 kbit/s","224 kbit/s","256 kbit/s","320 kbit/s","384 kbit/s","forbidden"],["free format","32 kbit/s","40 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","160 kbit/s","192 kbit/s","224 kbit/s","256 kbit/s","320 kbit/s","forbidden"]],[["free format","32 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","144 kbit/s","160 kbit/s","176 kbit/s","192 kbit/s","224 kbit/s","256 kbit/s","forbidden"],["free format","8 kbit/s","16 kbit/s","24 kbit/s","32 kbit/s","40 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","144 kbit/s","160 kbit/s","forbidden"],["free format","8 kbit/s","16 kbit/s","24 kbit/s","32 kbit/s","40 kbit/s","48 kbit/s","56 kbit/s","64 kbit/s","80 kbit/s","96 kbit/s","112 kbit/s","128 kbit/s","144 kbit/s","160 kbit/s","forbidden"]]];B.prototype.bitrate_string=function(){return B.bitrate_str[this.h_version][this.h_layer-1][this.h_bitrate_index]};B.prototype.sample_frequency_string=function(){switch(this.h_sample_frequency){case B.THIRTYTWO:if(this.h_version==B.MPEG1)return"32 kHz";else if(this.h_version==B.MPEG2_LSF)return"16 kHz";else return"8 kHz";case B.FOURTYFOUR_POINT_ONE:if(this.h_version==B.MPEG1)return"44.1 kHz";else if(this.h_version==B.MPEG2_LSF)return"22.05 kHz";else return"11.025 kHz";case B.FOURTYEIGHT:if(this.h_version==B.MPEG1)return"48 kHz";else if(this.h_version==B.MPEG2_LSF)return"24 kHz";else return"12 kHz"}return null};B.isValidHeader=function(h){return(((h>>>24)==0xFF)&&(((h>>21)&2047)==2047)&&((((h&0x00180000)>>>19)>>>0)!=1)&&((((h&0x00060000)>>>17)>>>0)!=0)&&((((h&0x0000f000)>>>12)>>>0)!=0)&&((((h&0x0000f000)>>>12)>>>0)!=15)&&((((h&0x00000c00)>>>10)>>>0)!=3)&&(((h&0x00000003)>>>0)!=2))};var C=function(){this.offset=0,this.totbit=0,this.buf_byte_idx=0,this.buf=new Int32Array(C.BUFSIZE)};C.BUFSIZE=4096*8,C.BUFSIZE_MASK=C.BUFSIZE-1;C.prototype.hputbuf=function(_){var a=this.offset;this.buf[a++]=_&0x80,this.buf[a++]=_&0x40,this.buf[a++]=_&0x20,this.buf[a++]=_&0x10,this.buf[a++]=_&0x08,this.buf[a++]=_&0x04,this.buf[a++]=_&0x02,this.buf[a++]=_&0x01;if(a==C.BUFSIZE)this.offset=0;else this.offset=a};C.prototype.hsstell=function(){return this.totbit};C.prototype.hgetbits=function(_){this.totbit+=_;var a=0,b=this.buf_byte_idx;if(b+_<C.BUFSIZE)while(_-->0)a<<=1,a|=((this.buf[b++]!=0)?1:0);else while(_-->0)a<<=1,a|=((this.buf[b]!=0)?1:0),b=(b+1)&C.BUFSIZE_MASK;return this.buf_byte_idx=b,a};C.prototype.hget1bit=function(){this.totbit++;var _=this.buf[this.buf_byte_idx];this.buf_byte_idx=(this.buf_byte_idx+1)&C.BUFSIZE_MASK;return _};C.prototype.rewindNbits=function(_){this.totbit-=_,this.buf_byte_idx-=_;if(this.buf_byte_idx<0)this.buf_byte_idx+=C.BUFSIZE};C.prototype.rewindNbytes=function(_){var a=_<<3;this.totbit-=a,this.buf_byte_idx-=a;if(this.buf_byte_idx<0)this.buf_byte_idx+=C.BUFSIZE};var D=function(_,a,b,c,d,e,f,g){this.tablename0=_.charAt(0),this.tablename1=_.charAt(1),this.tablename2=_.charAt(2),this.xlen=a,this.ylen=b,this.linbits=c,this.linmax=d,this.ref=e,this.val=f,this.treelen=g};D.MXOFF=250,D.ValTab0=[[0,0]],D.ValTab1=[[2,1],[0,0],[2,1],[0,16],[2,1],[0,1],[0,17]],D.ValTab2=[[2,1],[0,0],[4,1],[2,1],[0,16],[0,1],[2,1],[0,17],[4,1],[2,1],[0,32],[0,33],[2,1],[0,18],[2,1],[0,2],[0,34]],D.ValTab3=[[4,1],[2,1],[0,0],[0,1],[2,1],[0,17],[2,1],[0,16],[4,1],[2,1],[0,32],[0,33],[2,1],[0,18],[2,1],[0,2],[0,34]],D.ValTab4=[[0,0]],D.ValTab5=[[2,1],[0,0],[4,1],[2,1],[0,16],[0,1],[2,1],[0,17],[8,1],[4,1],[2,1],[0,32],[0,2],[2,1],[0,33],[0,18],[8,1],[4,1],[2,1],[0,34],[0,48],[2,1],[0,3],[0,19],[2,1],[0,49],[2,1],[0,50],[2,1],[0,35],[0,51]],D.ValTab6=[[6,1],[4,1],[2,1],[0,0],[0,16],[0,17],[6,1],[2,1],[0,1],[2,1],[0,32],[0,33],[6,1],[2,1],[0,18],[2,1],[0,2],[0,34],[4,1],[2,1],[0,49],[0,19],[4,1],[2,1],[0,48],[0,50],[2,1],[0,35],[2,1],[0,3],[0,51]],D.ValTab7=[[2,1],[0,0],[4,1],[2,1],[0,16],[0,1],[8,1],[2,1],[0,17],[4,1],[2,1],[0,32],[0,2],[0,33],[18,1],[6,1],[2,1],[0,18],[2,1],[0,34],[0,48],[4,1],[2,1],[0,49],[0,19],[4,1],[2,1],[0,3],[0,50],[2,1],[0,35],[0,4],[10,1],[4,1],[2,1],[0,64],[0,65],[2,1],[0,20],[2,1],[0,66],[0,36],[12,1],[6,1],[4,1],[2,1],[0,51],[0,67],[0,80],[4,1],[2,1],[0,52],[0,5],[0,81],[6,1],[2,1],[0,21],[2,1],[0,82],[0,37],[4,1],[2,1],[0,68],[0,53],[4,1],[2,1],[0,83],[0,84],[2,1],[0,69],[0,85]],D.ValTab8=[[6,1],[2,1],[0,0],[2,1],[0,16],[0,1],[2,1],[0,17],[4,1],[2,1],[0,33],[0,18],[14,1],[4,1],[2,1],[0,32],[0,2],[2,1],[0,34],[4,1],[2,1],[0,48],[0,3],[2,1],[0,49],[0,19],[14,1],[8,1],[4,1],[2,1],[0,50],[0,35],[2,1],[0,64],[0,4],[2,1],[0,65],[2,1],[0,20],[0,66],[12,1],[6,1],[2,1],[0,36],[2,1],[0,51],[0,80],[4,1],[2,1],[0,67],[0,52],[0,81],[6,1],[2,1],[0,21],[2,1],[0,5],[0,82],[6,1],[2,1],[0,37],[2,1],[0,68],[0,53],[2,1],[0,83],[2,1],[0,69],[2,1],[0,84],[0,85]],D.ValTab9=[[8,1],[4,1],[2,1],[0,0],[0,16],[2,1],[0,1],[0,17],[10,1],[4,1],[2,1],[0,32],[0,33],[2,1],[0,18],[2,1],[0,2],[0,34],[12,1],[6,1],[4,1],[2,1],[0,48],[0,3],[0,49],[2,1],[0,19],[2,1],[0,50],[0,35],[12,1],[4,1],[2,1],[0,65],[0,20],[4,1],[2,1],[0,64],[0,51],[2,1],[0,66],[0,36],[10,1],[6,1],[4,1],[2,1],[0,4],[0,80],[0,67],[2,1],[0,52],[0,81],[8,1],[4,1],[2,1],[0,21],[0,82],[2,1],[0,37],[0,68],[6,1],[4,1],[2,1],[0,5],[0,84],[0,83],[2,1],[0,53],[2,1],[0,69],[0,85]],D.ValTab10=[[2,1],[0,0],[4,1],[2,1],[0,16],[0,1],[10,1],[2,1],[0,17],[4,1],[2,1],[0,32],[0,2],[2,1],[0,33],[0,18],[28,1],[8,1],[4,1],[2,1],[0,34],[0,48],[2,1],[0,49],[0,19],[8,1],[4,1],[2,1],[0,3],[0,50],[2,1],[0,35],[0,64],[4,1],[2,1],[0,65],[0,20],[4,1],[2,1],[0,4],[0,51],[2,1],[0,66],[0,36],[28,1],[10,1],[6,1],[4,1],[2,1],[0,80],[0,5],[0,96],[2,1],[0,97],[0,22],[12,1],[6,1],[4,1],[2,1],[0,67],[0,52],[0,81],[2,1],[0,21],[2,1],[0,82],[0,37],[4,1],[2,1],[0,38],[0,54],[0,113],[20,1],[8,1],[2,1],[0,23],[4,1],[2,1],[0,68],[0,83],[0,6],[6,1],[4,1],[2,1],[0,53],[0,69],[0,98],[2,1],[0,112],[2,1],[0,7],[0,100],[14,1],[4,1],[2,1],[0,114],[0,39],[6,1],[2,1],[0,99],[2,1],[0,84],[0,85],[2,1],[0,70],[0,115],[8,1],[4,1],[2,1],[0,55],[0,101],[2,1],[0,86],[0,116],[6,1],[2,1],[0,71],[2,1],[0,102],[0,117],[4,1],[2,1],[0,87],[0,118],[2,1],[0,103],[0,119]],D.ValTab11=[[6,1],[2,1],[0,0],[2,1],[0,16],[0,1],[8,1],[2,1],[0,17],[4,1],[2,1],[0,32],[0,2],[0,18],[24,1],[8,1],[2,1],[0,33],[2,1],[0,34],[2,1],[0,48],[0,3],[4,1],[2,1],[0,49],[0,19],[4,1],[2,1],[0,50],[0,35],[4,1],[2,1],[0,64],[0,4],[2,1],[0,65],[0,20],[30,1],[16,1],[10,1],[4,1],[2,1],[0,66],[0,36],[4,1],[2,1],[0,51],[0,67],[0,80],[4,1],[2,1],[0,52],[0,81],[0,97],[6,1],[2,1],[0,22],[2,1],[0,6],[0,38],[2,1],[0,98],[2,1],[0,21],[2,1],[0,5],[0,82],[16,1],[10,1],[6,1],[4,1],[2,1],[0,37],[0,68],[0,96],[2,1],[0,99],[0,54],[4,1],[2,1],[0,112],[0,23],[0,113],[16,1],[6,1],[4,1],[2,1],[0,7],[0,100],[0,114],[2,1],[0,39],[4,1],[2,1],[0,83],[0,53],[2,1],[0,84],[0,69],[10,1],[4,1],[2,1],[0,70],[0,115],[2,1],[0,55],[2,1],[0,101],[0,86],[10,1],[6,1],[4,1],[2,1],[0,85],[0,87],[0,116],[2,1],[0,71],[0,102],[4,1],[2,1],[0,117],[0,118],[2,1],[0,103],[0,119]],D.ValTab12=[[12,1],[4,1],[2,1],[0,16],[0,1],[2,1],[0,17],[2,1],[0,0],[2,1],[0,32],[0,2],[16,1],[4,1],[2,1],[0,33],[0,18],[4,1],[2,1],[0,34],[0,49],[2,1],[0,19],[2,1],[0,48],[2,1],[0,3],[0,64],[26,1],[8,1],[4,1],[2,1],[0,50],[0,35],[2,1],[0,65],[0,51],[10,1],[4,1],[2,1],[0,20],[0,66],[2,1],[0,36],[2,1],[0,4],[0,80],[4,1],[2,1],[0,67],[0,52],[2,1],[0,81],[0,21],[28,1],[14,1],[8,1],[4,1],[2,1],[0,82],[0,37],[2,1],[0,83],[0,53],[4,1],[2,1],[0,96],[0,22],[0,97],[4,1],[2,1],[0,98],[0,38],[6,1],[4,1],[2,1],[0,5],[0,6],[0,68],[2,1],[0,84],[0,69],[18,1],[10,1],[4,1],[2,1],[0,99],[0,54],[4,1],[2,1],[0,112],[0,7],[0,113],[4,1],[2,1],[0,23],[0,100],[2,1],[0,70],[0,114],[10,1],[6,1],[2,1],[0,39],[2,1],[0,85],[0,115],[2,1],[0,55],[0,86],[8,1],[4,1],[2,1],[0,101],[0,116],[2,1],[0,71],[0,102],[4,1],[2,1],[0,117],[0,87],[2,1],[0,118],[2,1],[0,103],[0,119]],D.ValTab13=[[2,1],[0,0],[6,1],[2,1],[0,16],[2,1],[0,1],[0,17],[28,1],[8,1],[4,1],[2,1],[0,32],[0,2],[2,1],[0,33],[0,18],[8,1],[4,1],[2,1],[0,34],[0,48],[2,1],[0,3],[0,49],[6,1],[2,1],[0,19],[2,1],[0,50],[0,35],[4,1],[2,1],[0,64],[0,4],[0,65],[70,1],[28,1],[14,1],[6,1],[2,1],[0,20],[2,1],[0,51],[0,66],[4,1],[2,1],[0,36],[0,80],[2,1],[0,67],[0,52],[4,1],[2,1],[0,81],[0,21],[4,1],[2,1],[0,5],[0,82],[2,1],[0,37],[2,1],[0,68],[0,83],[14,1],[8,1],[4,1],[2,1],[0,96],[0,6],[2,1],[0,97],[0,22],[4,1],[2,1],[0,128],[0,8],[0,129],[16,1],[8,1],[4,1],[2,1],[0,53],[0,98],[2,1],[0,38],[0,84],[4,1],[2,1],[0,69],[0,99],[2,1],[0,54],[0,112],[6,1],[4,1],[2,1],[0,7],[0,85],[0,113],[2,1],[0,23],[2,1],[0,39],[0,55],[72,1],[24,1],[12,1],[4,1],[2,1],[0,24],[0,130],[2,1],[0,40],[4,1],[2,1],[0,100],[0,70],[0,114],[8,1],[4,1],[2,1],[0,132],[0,72],[2,1],[0,144],[0,9],[2,1],[0,145],[0,25],[24,1],[14,1],[8,1],[4,1],[2,1],[0,115],[0,101],[2,1],[0,86],[0,116],[4,1],[2,1],[0,71],[0,102],[0,131],[6,1],[2,1],[0,56],[2,1],[0,117],[0,87],[2,1],[0,146],[0,41],[14,1],[8,1],[4,1],[2,1],[0,103],[0,133],[2,1],[0,88],[0,57],[2,1],[0,147],[2,1],[0,73],[0,134],[6,1],[2,1],[0,160],[2,1],[0,104],[0,10],[2,1],[0,161],[0,26],[68,1],[24,1],[12,1],[4,1],[2,1],[0,162],[0,42],[4,1],[2,1],[0,149],[0,89],[2,1],[0,163],[0,58],[8,1],[4,1],[2,1],[0,74],[0,150],[2,1],[0,176],[0,11],[2,1],[0,177],[0,27],[20,1],[8,1],[2,1],[0,178],[4,1],[2,1],[0,118],[0,119],[0,148],[6,1],[4,1],[2,1],[0,135],[0,120],[0,164],[4,1],[2,1],[0,105],[0,165],[0,43],[12,1],[6,1],[4,1],[2,1],[0,90],[0,136],[0,179],[2,1],[0,59],[2,1],[0,121],[0,166],[6,1],[4,1],[2,1],[0,106],[0,180],[0,192],[4,1],[2,1],[0,12],[0,152],[0,193],[60,1],[22,1],[10,1],[6,1],[2,1],[0,28],[2,1],[0,137],[0,181],[2,1],[0,91],[0,194],[4,1],[2,1],[0,44],[0,60],[4,1],[2,1],[0,182],[0,107],[2,1],[0,196],[0,76],[16,1],[8,1],[4,1],[2,1],[0,168],[0,138],[2,1],[0,208],[0,13],[2,1],[0,209],[2,1],[0,75],[2,1],[0,151],[0,167],[12,1],[6,1],[2,1],[0,195],[2,1],[0,122],[0,153],[4,1],[2,1],[0,197],[0,92],[0,183],[4,1],[2,1],[0,29],[0,210],[2,1],[0,45],[2,1],[0,123],[0,211],[52,1],[28,1],[12,1],[4,1],[2,1],[0,61],[0,198],[4,1],[2,1],[0,108],[0,169],[2,1],[0,154],[0,212],[8,1],[4,1],[2,1],[0,184],[0,139],[2,1],[0,77],[0,199],[4,1],[2,1],[0,124],[0,213],[2,1],[0,93],[0,224],[10,1],[4,1],[2,1],[0,225],[0,30],[4,1],[2,1],[0,14],[0,46],[0,226],[8,1],[4,1],[2,1],[0,227],[0,109],[2,1],[0,140],[0,228],[4,1],[2,1],[0,229],[0,186],[0,240],[38,1],[16,1],[4,1],[2,1],[0,241],[0,31],[6,1],[4,1],[2,1],[0,170],[0,155],[0,185],[2,1],[0,62],[2,1],[0,214],[0,200],[12,1],[6,1],[2,1],[0,78],[2,1],[0,215],[0,125],[2,1],[0,171],[2,1],[0,94],[0,201],[6,1],[2,1],[0,15],[2,1],[0,156],[0,110],[2,1],[0,242],[0,47],[32,1],[16,1],[6,1],[4,1],[2,1],[0,216],[0,141],[0,63],[6,1],[2,1],[0,243],[2,1],[0,230],[0,202],[2,1],[0,244],[0,79],[8,1],[4,1],[2,1],[0,187],[0,172],[2,1],[0,231],[0,245],[4,1],[2,1],[0,217],[0,157],[2,1],[0,95],[0,232],[30,1],[12,1],[6,1],[2,1],[0,111],[2,1],[0,246],[0,203],[4,1],[2,1],[0,188],[0,173],[0,218],[8,1],[2,1],[0,247],[4,1],[2,1],[0,126],[0,127],[0,142],[6,1],[4,1],[2,1],[0,158],[0,174],[0,204],[2,1],[0,248],[0,143],[18,1],[8,1],[4,1],[2,1],[0,219],[0,189],[2,1],[0,234],[0,249],[4,1],[2,1],[0,159],[0,235],[2,1],[0,190],[2,1],[0,205],[0,250],[14,1],[4,1],[2,1],[0,221],[0,236],[6,1],[4,1],[2,1],[0,233],[0,175],[0,220],[2,1],[0,206],[0,251],[8,1],[4,1],[2,1],[0,191],[0,222],[2,1],[0,207],[0,238],[4,1],[2,1],[0,223],[0,239],[2,1],[0,255],[2,1],[0,237],[2,1],[0,253],[2,1],[0,252],[0,254]],D.ValTab14=[[0,0]],D.ValTab15=[[16,1],[6,1],[2,1],[0,0],[2,1],[0,16],[0,1],[2,1],[0,17],[4,1],[2,1],[0,32],[0,2],[2,1],[0,33],[0,18],[50,1],[16,1],[6,1],[2,1],[0,34],[2,1],[0,48],[0,49],[6,1],[2,1],[0,19],[2,1],[0,3],[0,64],[2,1],[0,50],[0,35],[14,1],[6,1],[4,1],[2,1],[0,4],[0,20],[0,65],[4,1],[2,1],[0,51],[0,66],[2,1],[0,36],[0,67],[10,1],[6,1],[2,1],[0,52],[2,1],[0,80],[0,5],[2,1],[0,81],[0,21],[4,1],[2,1],[0,82],[0,37],[4,1],[2,1],[0,68],[0,83],[0,97],[90,1],[36,1],[18,1],[10,1],[6,1],[2,1],[0,53],[2,1],[0,96],[0,6],[2,1],[0,22],[0,98],[4,1],[2,1],[0,38],[0,84],[2,1],[0,69],[0,99],[10,1],[6,1],[2,1],[0,54],[2,1],[0,112],[0,7],[2,1],[0,113],[0,85],[4,1],[2,1],[0,23],[0,100],[2,1],[0,114],[0,39],[24,1],[16,1],[8,1],[4,1],[2,1],[0,70],[0,115],[2,1],[0,55],[0,101],[4,1],[2,1],[0,86],[0,128],[2,1],[0,8],[0,116],[4,1],[2,1],[0,129],[0,24],[2,1],[0,130],[0,40],[16,1],[8,1],[4,1],[2,1],[0,71],[0,102],[2,1],[0,131],[0,56],[4,1],[2,1],[0,117],[0,87],[2,1],[0,132],[0,72],[6,1],[4,1],[2,1],[0,144],[0,25],[0,145],[4,1],[2,1],[0,146],[0,118],[2,1],[0,103],[0,41],[92,1],[36,1],[18,1],[10,1],[4,1],[2,1],[0,133],[0,88],[4,1],[2,1],[0,9],[0,119],[0,147],[4,1],[2,1],[0,57],[0,148],[2,1],[0,73],[0,134],[10,1],[6,1],[2,1],[0,104],[2,1],[0,160],[0,10],[2,1],[0,161],[0,26],[4,1],[2,1],[0,162],[0,42],[2,1],[0,149],[0,89],[26,1],[14,1],[6,1],[2,1],[0,163],[2,1],[0,58],[0,135],[4,1],[2,1],[0,120],[0,164],[2,1],[0,74],[0,150],[6,1],[4,1],[2,1],[0,105],[0,176],[0,177],[4,1],[2,1],[0,27],[0,165],[0,178],[14,1],[8,1],[4,1],[2,1],[0,90],[0,43],[2,1],[0,136],[0,151],[2,1],[0,179],[2,1],[0,121],[0,59],[8,1],[4,1],[2,1],[0,106],[0,180],[2,1],[0,75],[0,193],[4,1],[2,1],[0,152],[0,137],[2,1],[0,28],[0,181],[80,1],[34,1],[16,1],[6,1],[4,1],[2,1],[0,91],[0,44],[0,194],[6,1],[4,1],[2,1],[0,11],[0,192],[0,166],[2,1],[0,167],[0,122],[10,1],[4,1],[2,1],[0,195],[0,60],[4,1],[2,1],[0,12],[0,153],[0,182],[4,1],[2,1],[0,107],[0,196],[2,1],[0,76],[0,168],[20,1],[10,1],[4,1],[2,1],[0,138],[0,197],[4,1],[2,1],[0,208],[0,92],[0,209],[4,1],[2,1],[0,183],[0,123],[2,1],[0,29],[2,1],[0,13],[0,45],[12,1],[4,1],[2,1],[0,210],[0,211],[4,1],[2,1],[0,61],[0,198],[2,1],[0,108],[0,169],[6,1],[4,1],[2,1],[0,154],[0,184],[0,212],[4,1],[2,1],[0,139],[0,77],[2,1],[0,199],[0,124],[68,1],[34,1],[18,1],[10,1],[4,1],[2,1],[0,213],[0,93],[4,1],[2,1],[0,224],[0,14],[0,225],[4,1],[2,1],[0,30],[0,226],[2,1],[0,170],[0,46],[8,1],[4,1],[2,1],[0,185],[0,155],[2,1],[0,227],[0,214],[4,1],[2,1],[0,109],[0,62],[2,1],[0,200],[0,140],[16,1],[8,1],[4,1],[2,1],[0,228],[0,78],[2,1],[0,215],[0,125],[4,1],[2,1],[0,229],[0,186],[2,1],[0,171],[0,94],[8,1],[4,1],[2,1],[0,201],[0,156],[2,1],[0,241],[0,31],[6,1],[4,1],[2,1],[0,240],[0,110],[0,242],[2,1],[0,47],[0,230],[38,1],[18,1],[8,1],[4,1],[2,1],[0,216],[0,243],[2,1],[0,63],[0,244],[6,1],[2,1],[0,79],[2,1],[0,141],[0,217],[2,1],[0,187],[0,202],[8,1],[4,1],[2,1],[0,172],[0,231],[2,1],[0,126],[0,245],[8,1],[4,1],[2,1],[0,157],[0,95],[2,1],[0,232],[0,142],[2,1],[0,246],[0,203],[34,1],[18,1],[10,1],[6,1],[4,1],[2,1],[0,15],[0,174],[0,111],[2,1],[0,188],[0,218],[4,1],[2,1],[0,173],[0,247],[2,1],[0,127],[0,233],[8,1],[4,1],[2,1],[0,158],[0,204],[2,1],[0,248],[0,143],[4,1],[2,1],[0,219],[0,189],[2,1],[0,234],[0,249],[16,1],[8,1],[4,1],[2,1],[0,159],[0,220],[2,1],[0,205],[0,235],[4,1],[2,1],[0,190],[0,250],[2,1],[0,175],[0,221],[14,1],[6,1],[4,1],[2,1],[0,236],[0,206],[0,251],[4,1],[2,1],[0,191],[0,237],[2,1],[0,222],[0,252],[6,1],[4,1],[2,1],[0,207],[0,253],[0,238],[4,1],[2,1],[0,223],[0,254],[2,1],[0,239],[0,255]],D.ValTab16=[[2,1],[0,0],[6,1],[2,1],[0,16],[2,1],[0,1],[0,17],[42,1],[8,1],[4,1],[2,1],[0,32],[0,2],[2,1],[0,33],[0,18],[10,1],[6,1],[2,1],[0,34],[2,1],[0,48],[0,3],[2,1],[0,49],[0,19],[10,1],[4,1],[2,1],[0,50],[0,35],[4,1],[2,1],[0,64],[0,4],[0,65],[6,1],[2,1],[0,20],[2,1],[0,51],[0,66],[4,1],[2,1],[0,36],[0,80],[2,1],[0,67],[0,52],[138,1],[40,1],[16,1],[6,1],[4,1],[2,1],[0,5],[0,21],[0,81],[4,1],[2,1],[0,82],[0,37],[4,1],[2,1],[0,68],[0,53],[0,83],[10,1],[6,1],[4,1],[2,1],[0,96],[0,6],[0,97],[2,1],[0,22],[0,98],[8,1],[4,1],[2,1],[0,38],[0,84],[2,1],[0,69],[0,99],[4,1],[2,1],[0,54],[0,112],[0,113],[40,1],[18,1],[8,1],[2,1],[0,23],[2,1],[0,7],[2,1],[0,85],[0,100],[4,1],[2,1],[0,114],[0,39],[4,1],[2,1],[0,70],[0,101],[0,115],[10,1],[6,1],[2,1],[0,55],[2,1],[0,86],[0,8],[2,1],[0,128],[0,129],[6,1],[2,1],[0,24],[2,1],[0,116],[0,71],[2,1],[0,130],[2,1],[0,40],[0,102],[24,1],[14,1],[8,1],[4,1],[2,1],[0,131],[0,56],[2,1],[0,117],[0,132],[4,1],[2,1],[0,72],[0,144],[0,145],[6,1],[2,1],[0,25],[2,1],[0,9],[0,118],[2,1],[0,146],[0,41],[14,1],[8,1],[4,1],[2,1],[0,133],[0,88],[2,1],[0,147],[0,57],[4,1],[2,1],[0,160],[0,10],[0,26],[8,1],[2,1],[0,162],[2,1],[0,103],[2,1],[0,87],[0,73],[6,1],[2,1],[0,148],[2,1],[0,119],[0,134],[2,1],[0,161],[2,1],[0,104],[0,149],[220,1],[126,1],[50,1],[26,1],[12,1],[6,1],[2,1],[0,42],[2,1],[0,89],[0,58],[2,1],[0,163],[2,1],[0,135],[0,120],[8,1],[4,1],[2,1],[0,164],[0,74],[2,1],[0,150],[0,105],[4,1],[2,1],[0,176],[0,11],[0,177],[10,1],[4,1],[2,1],[0,27],[0,178],[2,1],[0,43],[2,1],[0,165],[0,90],[6,1],[2,1],[0,179],[2,1],[0,166],[0,106],[4,1],[2,1],[0,180],[0,75],[2,1],[0,12],[0,193],[30,1],[14,1],[6,1],[4,1],[2,1],[0,181],[0,194],[0,44],[4,1],[2,1],[0,167],[0,195],[2,1],[0,107],[0,196],[8,1],[2,1],[0,29],[4,1],[2,1],[0,136],[0,151],[0,59],[4,1],[2,1],[0,209],[0,210],[2,1],[0,45],[0,211],[18,1],[6,1],[4,1],[2,1],[0,30],[0,46],[0,226],[6,1],[4,1],[2,1],[0,121],[0,152],[0,192],[2,1],[0,28],[2,1],[0,137],[0,91],[14,1],[6,1],[2,1],[0,60],[2,1],[0,122],[0,182],[4,1],[2,1],[0,76],[0,153],[2,1],[0,168],[0,138],[6,1],[2,1],[0,13],[2,1],[0,197],[0,92],[4,1],[2,1],[0,61],[0,198],[2,1],[0,108],[0,154],[88,1],[86,1],[36,1],[16,1],[8,1],[4,1],[2,1],[0,139],[0,77],[2,1],[0,199],[0,124],[4,1],[2,1],[0,213],[0,93],[2,1],[0,224],[0,14],[8,1],[2,1],[0,227],[4,1],[2,1],[0,208],[0,183],[0,123],[6,1],[4,1],[2,1],[0,169],[0,184],[0,212],[2,1],[0,225],[2,1],[0,170],[0,185],[24,1],[10,1],[6,1],[4,1],[2,1],[0,155],[0,214],[0,109],[2,1],[0,62],[0,200],[6,1],[4,1],[2,1],[0,140],[0,228],[0,78],[4,1],[2,1],[0,215],[0,229],[2,1],[0,186],[0,171],[12,1],[4,1],[2,1],[0,156],[0,230],[4,1],[2,1],[0,110],[0,216],[2,1],[0,141],[0,187],[8,1],[4,1],[2,1],[0,231],[0,157],[2,1],[0,232],[0,142],[4,1],[2,1],[0,203],[0,188],[0,158],[0,241],[2,1],[0,31],[2,1],[0,15],[0,47],[66,1],[56,1],[2,1],[0,242],[52,1],[50,1],[20,1],[8,1],[2,1],[0,189],[2,1],[0,94],[2,1],[0,125],[0,201],[6,1],[2,1],[0,202],[2,1],[0,172],[0,126],[4,1],[2,1],[0,218],[0,173],[0,204],[10,1],[6,1],[2,1],[0,174],[2,1],[0,219],[0,220],[2,1],[0,205],[0,190],[6,1],[4,1],[2,1],[0,235],[0,237],[0,238],[6,1],[4,1],[2,1],[0,217],[0,234],[0,233],[2,1],[0,222],[4,1],[2,1],[0,221],[0,236],[0,206],[0,63],[0,240],[4,1],[2,1],[0,243],[0,244],[2,1],[0,79],[2,1],[0,245],[0,95],[10,1],[2,1],[0,255],[4,1],[2,1],[0,246],[0,111],[2,1],[0,247],[0,127],[12,1],[6,1],[2,1],[0,143],[2,1],[0,248],[0,249],[4,1],[2,1],[0,159],[0,250],[0,175],[8,1],[4,1],[2,1],[0,251],[0,191],[2,1],[0,252],[0,207],[4,1],[2,1],[0,253],[0,223],[2,1],[0,254],[0,239]],D.ValTab24=[[60,1],[8,1],[4,1],[2,1],[0,0],[0,16],[2,1],[0,1],[0,17],[14,1],[6,1],[4,1],[2,1],[0,32],[0,2],[0,33],[2,1],[0,18],[2,1],[0,34],[2,1],[0,48],[0,3],[14,1],[4,1],[2,1],[0,49],[0,19],[4,1],[2,1],[0,50],[0,35],[4,1],[2,1],[0,64],[0,4],[0,65],[8,1],[4,1],[2,1],[0,20],[0,51],[2,1],[0,66],[0,36],[6,1],[4,1],[2,1],[0,67],[0,52],[0,81],[6,1],[4,1],[2,1],[0,80],[0,5],[0,21],[2,1],[0,82],[0,37],[250,1],[98,1],[34,1],[18,1],[10,1],[4,1],[2,1],[0,68],[0,83],[2,1],[0,53],[2,1],[0,96],[0,6],[4,1],[2,1],[0,97],[0,22],[2,1],[0,98],[0,38],[8,1],[4,1],[2,1],[0,84],[0,69],[2,1],[0,99],[0,54],[4,1],[2,1],[0,113],[0,85],[2,1],[0,100],[0,70],[32,1],[14,1],[6,1],[2,1],[0,114],[2,1],[0,39],[0,55],[2,1],[0,115],[4,1],[2,1],[0,112],[0,7],[0,23],[10,1],[4,1],[2,1],[0,101],[0,86],[4,1],[2,1],[0,128],[0,8],[0,129],[4,1],[2,1],[0,116],[0,71],[2,1],[0,24],[0,130],[16,1],[8,1],[4,1],[2,1],[0,40],[0,102],[2,1],[0,131],[0,56],[4,1],[2,1],[0,117],[0,87],[2,1],[0,132],[0,72],[8,1],[4,1],[2,1],[0,145],[0,25],[2,1],[0,146],[0,118],[4,1],[2,1],[0,103],[0,41],[2,1],[0,133],[0,88],[92,1],[34,1],[16,1],[8,1],[4,1],[2,1],[0,147],[0,57],[2,1],[0,148],[0,73],[4,1],[2,1],[0,119],[0,134],[2,1],[0,104],[0,161],[8,1],[4,1],[2,1],[0,162],[0,42],[2,1],[0,149],[0,89],[4,1],[2,1],[0,163],[0,58],[2,1],[0,135],[2,1],[0,120],[0,74],[22,1],[12,1],[4,1],[2,1],[0,164],[0,150],[4,1],[2,1],[0,105],[0,177],[2,1],[0,27],[0,165],[6,1],[2,1],[0,178],[2,1],[0,90],[0,43],[2,1],[0,136],[0,179],[16,1],[10,1],[6,1],[2,1],[0,144],[2,1],[0,9],[0,160],[2,1],[0,151],[0,121],[4,1],[2,1],[0,166],[0,106],[0,180],[12,1],[6,1],[2,1],[0,26],[2,1],[0,10],[0,176],[2,1],[0,59],[2,1],[0,11],[0,192],[4,1],[2,1],[0,75],[0,193],[2,1],[0,152],[0,137],[67,1],[34,1],[16,1],[8,1],[4,1],[2,1],[0,28],[0,181],[2,1],[0,91],[0,194],[4,1],[2,1],[0,44],[0,167],[2,1],[0,122],[0,195],[10,1],[6,1],[2,1],[0,60],[2,1],[0,12],[0,208],[2,1],[0,182],[0,107],[4,1],[2,1],[0,196],[0,76],[2,1],[0,153],[0,168],[16,1],[8,1],[4,1],[2,1],[0,138],[0,197],[2,1],[0,92],[0,209],[4,1],[2,1],[0,183],[0,123],[2,1],[0,29],[0,210],[9,1],[4,1],[2,1],[0,45],[0,211],[2,1],[0,61],[0,198],[85,250],[4,1],[2,1],[0,108],[0,169],[2,1],[0,154],[0,212],[32,1],[16,1],[8,1],[4,1],[2,1],[0,184],[0,139],[2,1],[0,77],[0,199],[4,1],[2,1],[0,124],[0,213],[2,1],[0,93],[0,225],[8,1],[4,1],[2,1],[0,30],[0,226],[2,1],[0,170],[0,185],[4,1],[2,1],[0,155],[0,227],[2,1],[0,214],[0,109],[20,1],[10,1],[6,1],[2,1],[0,62],[2,1],[0,46],[0,78],[2,1],[0,200],[0,140],[4,1],[2,1],[0,228],[0,215],[4,1],[2,1],[0,125],[0,171],[0,229],[10,1],[4,1],[2,1],[0,186],[0,94],[2,1],[0,201],[2,1],[0,156],[0,110],[8,1],[2,1],[0,230],[2,1],[0,13],[2,1],[0,224],[0,14],[4,1],[2,1],[0,216],[0,141],[2,1],[0,187],[0,202],[74,1],[2,1],[0,255],[64,1],[58,1],[32,1],[16,1],[8,1],[4,1],[2,1],[0,172],[0,231],[2,1],[0,126],[0,217],[4,1],[2,1],[0,157],[0,232],[2,1],[0,142],[0,203],[8,1],[4,1],[2,1],[0,188],[0,218],[2,1],[0,173],[0,233],[4,1],[2,1],[0,158],[0,204],[2,1],[0,219],[0,189],[16,1],[8,1],[4,1],[2,1],[0,234],[0,174],[2,1],[0,220],[0,205],[4,1],[2,1],[0,235],[0,190],[2,1],[0,221],[0,236],[8,1],[4,1],[2,1],[0,206],[0,237],[2,1],[0,222],[0,238],[0,15],[4,1],[2,1],[0,240],[0,31],[0,241],[4,1],[2,1],[0,242],[0,47],[2,1],[0,243],[0,63],[18,1],[8,1],[4,1],[2,1],[0,244],[0,79],[2,1],[0,245],[0,95],[4,1],[2,1],[0,246],[0,111],[2,1],[0,247],[2,1],[0,127],[0,143],[10,1],[4,1],[2,1],[0,248],[0,249],[4,1],[2,1],[0,159],[0,175],[0,250],[8,1],[4,1],[2,1],[0,251],[0,191],[2,1],[0,252],[0,207],[4,1],[2,1],[0,253],[0,223],[2,1],[0,254],[0,239]],D.ValTab32=[[2,1],[0,0],[8,1],[4,1],[2,1],[0,8],[0,4],[2,1],[0,1],[0,2],[8,1],[4,1],[2,1],[0,12],[0,10],[2,1],[0,3],[0,6],[6,1],[2,1],[0,9],[2,1],[0,5],[0,7],[4,1],[2,1],[0,14],[0,13],[2,1],[0,15],[0,11]],D.ValTab33=[[16,1],[8,1],[4,1],[2,1],[0,0],[0,1],[2,1],[0,2],[0,3],[4,1],[2,1],[0,4],[0,5],[2,1],[0,6],[0,7],[8,1],[4,1],[2,1],[0,8],[0,9],[2,1],[0,10],[0,11],[4,1],[2,1],[0,12],[0,13],[2,1],[0,14],[0,15]],D.ht=null;D.initHuff=function(){if(D.ht!=null)return;D.ht=[],D.ht[0]=new D("0  ",0,0,0,0,-1,D.ValTab0,0),D.ht[1]=new D("1  ",2,2,0,0,-1,D.ValTab1,7),D.ht[2]=new D("2  ",3,3,0,0,-1,D.ValTab2,17),D.ht[3]=new D("3  ",3,3,0,0,-1,D.ValTab3,17),D.ht[4]=new D("4  ",0,0,0,0,-1,D.ValTab4,0),D.ht[5]=new D("5  ",4,4,0,0,-1,D.ValTab5,31),D.ht[6]=new D("6  ",4,4,0,0,-1,D.ValTab6,31),D.ht[7]=new D("7  ",6,6,0,0,-1,D.ValTab7,71),D.ht[8]=new D("8  ",6,6,0,0,-1,D.ValTab8,71),D.ht[9]=new D("9  ",6,6,0,0,-1,D.ValTab9,71),D.ht[10]=new D("10 ",8,8,0,0,-1,D.ValTab10,127),D.ht[11]=new D("11 ",8,8,0,0,-1,D.ValTab11,127),D.ht[12]=new D("12 ",8,8,0,0,-1,D.ValTab12,127),D.ht[13]=new D("13 ",16,16,0,0,-1,D.ValTab13,511),D.ht[14]=new D("14 ",0,0,0,0,-1,D.ValTab14,0),D.ht[15]=new D("15 ",16,16,0,0,-1,D.ValTab15,511),D.ht[16]=new D("16 ",16,16,1,1,-1,D.ValTab16,511),D.ht[17]=new D("17 ",16,16,2,3,16,D.ValTab16,511),D.ht[18]=new D("18 ",16,16,3,7,16,D.ValTab16,511),D.ht[19]=new D("19 ",16,16,4,15,16,D.ValTab16,511),D.ht[20]=new D("20 ",16,16,6,63,16,D.ValTab16,511),D.ht[21]=new D("21 ",16,16,8,255,16,D.ValTab16,511),D.ht[22]=new D("22 ",16,16,10,1023,16,D.ValTab16,511),D.ht[23]=new D("23 ",16,16,13,8191,16,D.ValTab16,511),D.ht[24]=new D("24 ",16,16,4,15,-1,D.ValTab24,512),D.ht[25]=new D("25 ",16,16,5,31,24,D.ValTab24,512),D.ht[26]=new D("26 ",16,16,6,63,24,D.ValTab24,512),D.ht[27]=new D("27 ",16,16,7,127,24,D.ValTab24,512),D.ht[28]=new D("28 ",16,16,8,255,24,D.ValTab24,512),D.ht[29]=new D("29 ",16,16,9,511,24,D.ValTab24,512),D.ht[30]=new D("30 ",16,16,11,2047,24,D.ValTab24,512),D.ht[31]=new D("31 ",16,16,13,8191,24,D.ValTab24,512),D.ht[32]=new D("32 ",1,16,0,0,-1,D.ValTab32,31),D.ht[33]=new D("33 ",1,16,0,0,-1,D.ValTab33,31)};D.huffman_decoder=function(h,x,y,v,w,br){var a=1<<((4*8)-1),b,c=0,d=1;b=a;if(h.val==null)return 2;if(h.treelen==0){x[0]=y[0]=0;return 0};do{if(h.val[c][0]==0){x[0]=h.val[c][1]>>>4,y[0]=h.val[c][1]&0xf,d=0;break}if(br.hget1bit()!=0){while(h.val[c][1]>=D.MXOFF)c+=h.val[c][1];c+=h.val[c][1]}else{while(h.val[c][0]>=D.MXOFF)c+=h.val[c][0];c+=h.val[c][0]}b>>>=1}while((b!=0)||(c<0));if(h.tablename0=='3'&&(h.tablename1=='2'||h.tablename1=='3')){v[0]=(y[0]>>3)&1,w[0]=(y[0]>>2)&1,x[0]=(y[0]>>1)&1,y[0]=y[0]&1;if(v[0]!=0)if(br.hget1bit()!=0)v[0]=-v[0];if(w[0]!=0)if(br.hget1bit()!=0)w[0]=-w[0];if(x[0]!=0)if(br.hget1bit()!=0)x[0]=-x[0];if(y[0]!=0)if(br.hget1bit()!=0)y[0]=-y[0]}else{if(h.linbits!=0)if((h.xlen-1)==x[0])x[0]+=br.hgetbits(h.linbits);if(x[0]!=0)if(br.hget1bit()!=0)x[0]=-x[0];if(h.linbits!=0)if((h.ylen-1)==y[0])y[0]+=br.hgetbits(h.linbits);if(y[0]!=0)if(br.hget1bit()!=0)y[0]=-y[0]}return d};var E=function(a,b,c){if(E.d==null)E.d=E.load_d(),E.d16=E.splitArray(E.d,16);this.v1=new Float32Array(512),this.v2=new Float32Array(512),this._tmpOut=new Float32Array(32),this.samples=new Float32Array(32),this.channel=a,this.scalefactor=b,this.setEQ(c),this.reset()};E.d=null,E.d16=null;E.load_d=function(){return new Float32Array([0.000000000,-0.000442505,0.003250122,-0.007003784,0.031082153,-0.078628540,0.100311279,-0.572036743,1.144989014,0.572036743,0.100311279,0.078628540,0.031082153,0.007003784,0.003250122,0.000442505,-0.000015259,-0.000473022,0.003326416,-0.007919312,0.030517578,-0.084182739,0.090927124,-0.600219727,1.144287109,0.543823242,0.108856201,0.073059082,0.031478882,0.006118774,0.003173828,0.000396729,-0.000015259,-0.000534058,0.003387451,-0.008865356,0.029785156,-0.089706421,0.080688477,-0.628295898,1.142211914,0.515609741,0.116577148,0.067520142,0.031738281,0.005294800,0.003082275,0.000366211,-0.000015259,-0.000579834,0.003433228,-0.009841919,0.028884888,-0.095169067,0.069595337,-0.656219482,1.138763428,0.487472534,0.123474121,0.061996460,0.031845093,0.004486084,0.002990723,0.000320435,-0.000015259,-0.000625610,0.003463745,-0.010848999,0.027801514,-0.100540161,0.057617188,-0.683914185,1.133926392,0.459472656,0.129577637,0.056533813,0.031814575,0.003723145,0.002899170,0.000289917,-0.000015259,-0.000686646,0.003479004,-0.011886597,0.026535034,-0.105819702,0.044784546,-0.711318970,1.127746582,0.431655884,0.134887695,0.051132202,0.031661987,0.003005981,0.002792358,0.000259399,-0.000015259,-0.000747681,0.003479004,-0.012939453,0.025085449,-0.110946655,0.031082153,-0.738372803,1.120223999,0.404083252,0.139450073,0.045837402,0.031387329,0.002334595,0.002685547,0.000244141,-0.000030518,-0.000808716,0.003463745,-0.014022827,0.023422241,-0.115921021,0.016510010,-0.765029907,1.111373901,0.376800537,0.143264771,0.040634155,0.031005859,0.001693726,0.002578735,0.000213623,-0.000030518,-0.000885010,0.003417969,-0.015121460,0.021575928,-0.120697021,0.001068115,-0.791213989,1.101211548,0.349868774,0.146362305,0.035552979,0.030532837,0.001098633,0.002456665,0.000198364,-0.000030518,-0.000961304,0.003372192,-0.016235352,0.019531250,-0.125259399,-0.015228271,-0.816864014,1.089782715,0.323318481,0.148773193,0.030609131,0.029937744,0.000549316,0.002349854,0.000167847,-0.000030518,-0.001037598,0.003280640,-0.017349243,0.017257690,-0.129562378,-0.032379150,-0.841949463,1.077117920,0.297210693,0.150497437,0.025817871,0.029281616,0.000030518,0.002243042,0.000152588,-0.000045776,-0.001113892,0.003173828,-0.018463135,0.014801025,-0.133590698,-0.050354004,-0.866363525,1.063217163,0.271591187,0.151596069,0.021179199,0.028533936,-0.000442505,0.002120972,0.000137329,-0.000045776,-0.001205444,0.003051758,-0.019577026,0.012115479,-0.137298584,-0.069168091,-0.890090942,1.048156738,0.246505737,0.152069092,0.016708374,0.027725220,-0.000869751,0.002014160,0.000122070,-0.000061035,-0.001296997,0.002883911,-0.020690918,0.009231567,-0.140670776,-0.088775635,-0.913055420,1.031936646,0.221984863,0.151962280,0.012420654,0.026840210,-0.001266479,0.001907349,0.000106812,-0.000061035,-0.001388550,0.002700806,-0.021789551,0.006134033,-0.143676758,-0.109161377,-0.935195923,1.014617920,0.198059082,0.151306152,0.008316040,0.025909424,-0.001617432,0.001785278,0.000106812,-0.000076294,-0.001480103,0.002487183,-0.022857666,0.002822876,-0.146255493,-0.130310059,-0.956481934,0.996246338,0.174789429,0.150115967,0.004394531,0.024932861,-0.001937866,0.001693726,0.000091553,-0.000076294,-0.001586914,0.002227783,-0.023910522,-0.000686646,-0.148422241,-0.152206421,-0.976852417,0.976852417,0.152206421,0.148422241,0.000686646,0.023910522,-0.002227783,0.001586914,0.000076294,-0.000091553,-0.001693726,0.001937866,-0.024932861,-0.004394531,-0.150115967,-0.174789429,-0.996246338,0.956481934,0.130310059,0.146255493,-0.002822876,0.022857666,-0.002487183,0.001480103,0.000076294,-0.000106812,-0.001785278,0.001617432,-0.025909424,-0.008316040,-0.151306152,-0.198059082,-1.014617920,0.935195923,0.109161377,0.143676758,-0.006134033,0.021789551,-0.002700806,0.001388550,0.000061035,-0.000106812,-0.001907349,0.001266479,-0.026840210,-0.012420654,-0.151962280,-0.221984863,-1.031936646,0.913055420,0.088775635,0.140670776,-0.009231567,0.020690918,-0.002883911,0.001296997,0.000061035,-0.000122070,-0.002014160,0.000869751,-0.027725220,-0.016708374,-0.152069092,-0.246505737,-1.048156738,0.890090942,0.069168091,0.137298584,-0.012115479,0.019577026,-0.003051758,0.001205444,0.000045776,-0.000137329,-0.002120972,0.000442505,-0.028533936,-0.021179199,-0.151596069,-0.271591187,-1.063217163,0.866363525,0.050354004,0.133590698,-0.014801025,0.018463135,-0.003173828,0.001113892,0.000045776,-0.000152588,-0.002243042,-0.000030518,-0.029281616,-0.025817871,-0.150497437,-0.297210693,-1.077117920,0.841949463,0.032379150,0.129562378,-0.017257690,0.017349243,-0.003280640,0.001037598,0.000030518,-0.000167847,-0.002349854,-0.000549316,-0.029937744,-0.030609131,-0.148773193,-0.323318481,-1.089782715,0.816864014,0.015228271,0.125259399,-0.019531250,0.016235352,-0.003372192,0.000961304,0.000030518,-0.000198364,-0.002456665,-0.001098633,-0.030532837,-0.035552979,-0.146362305,-0.349868774,-1.101211548,0.791213989,-0.001068115,0.120697021,-0.021575928,0.015121460,-0.003417969,0.000885010,0.000030518,-0.000213623,-0.002578735,-0.001693726,-0.031005859,-0.040634155,-0.143264771,-0.376800537,-1.111373901,0.765029907,-0.016510010,0.115921021,-0.023422241,0.014022827,-0.003463745,0.000808716,0.000030518,-0.000244141,-0.002685547,-0.002334595,-0.031387329,-0.045837402,-0.139450073,-0.404083252,-1.120223999,0.738372803,-0.031082153,0.110946655,-0.025085449,0.012939453,-0.003479004,0.000747681,0.000015259,-0.000259399,-0.002792358,-0.003005981,-0.031661987,-0.051132202,-0.134887695,-0.431655884,-1.127746582,0.711318970,-0.044784546,0.105819702,-0.026535034,0.011886597,-0.003479004,0.000686646,0.000015259,-0.000289917,-0.002899170,-0.003723145,-0.031814575,-0.056533813,-0.129577637,-0.459472656,-1.133926392,0.683914185,-0.057617188,0.100540161,-0.027801514,0.010848999,-0.003463745,0.000625610,0.000015259,-0.000320435,-0.002990723,-0.004486084,-0.031845093,-0.061996460,-0.123474121,-0.487472534,-1.138763428,0.656219482,-0.069595337,0.095169067,-0.028884888,0.009841919,-0.003433228,0.000579834,0.000015259,-0.000366211,-0.003082275,-0.005294800,-0.031738281,-0.067520142,-0.116577148,-0.515609741,-1.142211914,0.628295898,-0.080688477,0.089706421,-0.029785156,0.008865356,-0.003387451,0.000534058,0.000015259,-0.000396729,-0.003173828,-0.006118774,-0.031478882,-0.073059082,-0.108856201,-0.543823242,-1.144287109,0.600219727,-0.090927124,0.084182739,-0.030517578,0.007919312,-0.003326416,0.000473022,0.000015259])};E.subArray=function(_,a,b){if(a+b>_.length)b=_.length-a;if(b<0)b=0;var c=new Float32Array(b);fn0(_,a+0,c,0,b);return c};E.splitArray=function(_,a){var b=(_.length/a)|0;var c=new Array(b);for(var i=0;i<b;i++)c[i]=E.subArray(_,i*a,a);return c};E.prototype.setEQ=function(_){this.eq=_;if(this.eq==null){this.eq=new Float32Array(32);for(var i=0;i<32;i++)this.eq[i]=1}if(this.eq.length<32)throw new Error("IllegalArgumentException(eq0)")};E.prototype.reset=function(){for(var p=0;p<512;p++)this.v1[p]=this.v2[p]=0.0;for(var p2=0;p2<32;p2++)this.samples[p2]=0.0;this.actual_v=this.v1,this.actual_write_pos=15};E.prototype.input_sample=function(){};E.prototype.input_samples=function(s){for(var i=31;i>=0;i--)this.samples[i]=s[i]*this.eq[i]};E.prototype.compute_new_v=function(){var a0=0,a1=0,a2=0,a3=0,a4=0,a5=0,a6=0,a7=0,a8=0,a9=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,b7=0,b8=0,b9=0,c0=0,c1=0,c2=0,c3=0,c4=0,c5=0,c6=0,c7=0,c8=0,c9=0,d0=0,d1=0;var s=this.samples;var s0=s[0],s1=s[1],s2=s[2],s3=s[3],s4=s[4],s5=s[5],s6=s[6],s7=s[7],s8=s[8],s9=s[9],f0=s[10],f1=s[11],f2=s[12],f3=s[13],f4=s[14],f5=s[15],f6=s[16],f7=s[17],f8=s[18],f9=s[19],g0=s[20],g1=s[21],g2=s[22],g3=s[23],g4=s[24],g5=s[25],g6=s[26],g7=s[27],g8=s[28],g9=s[29],h0=s[30],h1=s[31];var p0=s0+h1,p1=s1+h0,p2=s2+g9,p3=s3+g8,p4=s4+g7,p5=s5+g6,p6=s6+g5,p7=s7+g4,p8=s8+g3,p9=s9+g2,k0=f0+g1,k1=f1+g0,k2=f2+f9,k3=f3+f8,k4=f4+f7,k5=f5+f6;var j0=p0+k5,j1=p1+k4,j2=p2+k3,j3=p3+k2,j4=p4+k1,j5=p5+k0,j6=p6+p9,j7=p7+p8,j8=(p0-k5)*E.cos1_32,j9=(p1-k4)*E.cos3_32,e0=(p2-k3)*E.cos5_32,e1=(p3-k2)*E.cos7_32,e2=(p4-k1)*E.cos9_32,e3=(p5-k0)*E.cos11_32,e4=(p6-p9)*E.cos13_32,e5=(p7-p8)*E.cos15_32;p0=j0+j7,p1=j1+j6,p2=j2+j5,p3=j3+j4,p4=(j0-j7)*E.cos1_16,p5=(j1-j6)*E.cos3_16,p6=(j2-j5)*E.cos5_16,p7=(j3-j4)*E.cos7_16,p8=j8+e5,p9=j9+e4,k0=e0+e3,k1=e1+e2,k2=(j8-e5)*E.cos1_16,k3=(j9-e4)*E.cos3_16,k4=(e0-e3)*E.cos5_16,k5=(e1-e2)*E.cos7_16,j0=p0+p3,j1=p1+p2,j2=(p0-p3)*E.cos1_8,j3=(p1-p2)*E.cos3_8,j4=p4+p7,j5=p5+p6,j6=(p4-p7)*E.cos1_8,j7=(p5-p6)*E.cos3_8,j8=p8+k1,j9=p9+k0,e0=(p8-k1)*E.cos1_8,e1=(p9-k0)*E.cos3_8,e2=k2+k5,e3=k3+k4,e4=(k2-k5)*E.cos1_8,e5=(k3-k4)*E.cos3_8,p0=j0+j1,p1=(j0-j1)*E.cos1_4,p2=j2+j3,p3=(j2-j3)*E.cos1_4,p4=j4+j5,p5=(j4-j5)*E.cos1_4,p6=j6+j7,p7=(j6-j7)*E.cos1_4,p8=j8+j9,p9=(j8-j9)*E.cos1_4,k0=e0+e1,k1=(e0-e1)*E.cos1_4,k2=e2+e3,k3=(e2-e3)*E.cos1_4,k4=e4+e5,k5=(e4-e5)*E.cos1_4;var g;b9=-(a4=(b2=p7)+p5)-p6,c7=-p6-p7-p4,a6=(b0=(b4=k5)+k1)+k3,b7=-(a2=k5+k3+p9)-k4,c1=(g=-k4-k5-k0-k1)-k3,c9=-k4-k5-k2-p8,c5=g-k2,d1=-p0,a0=p1,c3=-(a8=p3)-p2,p0=(s0-h1)*E.cos1_64,p1=(s1-h0)*E.cos3_64,p2=(s2-g9)*E.cos5_64,p3=(s3-g8)*E.cos7_64,p4=(s4-g7)*E.cos9_64,p5=(s5-g6)*E.cos11_64,p6=(s6-g5)*E.cos13_64,p7=(s7-g4)*E.cos15_64,p8=(s8-g3)*E.cos17_64,p9=(s9-g2)*E.cos19_64,k0=(f0-g1)*E.cos21_64,k1=(f1-g0)*E.cos23_64,k2=(f2-f9)*E.cos25_64,k3=(f3-f8)*E.cos27_64,k4=(f4-f7)*E.cos29_64,k5=(f5-f6)*E.cos31_64,j0=p0+k5,j1=p1+k4,j2=p2+k3,j3=p3+k2,j4=p4+k1,j5=p5+k0,j6=p6+p9,j7=p7+p8,j8=(p0-k5)*E.cos1_32,j9=(p1-k4)*E.cos3_32,e0=(p2-k3)*E.cos5_32,e1=(p3-k2)*E.cos7_32,e2=(p4-k1)*E.cos9_32,e3=(p5-k0)*E.cos11_32,e4=(p6-p9)*E.cos13_32,e5=(p7-p8)*E.cos15_32,p0=j0+j7,p1=j1+j6,p2=j2+j5,p3=j3+j4,p4=(j0-j7)*E.cos1_16,p5=(j1-j6)*E.cos3_16,p6=(j2-j5)*E.cos5_16,p7=(j3-j4)*E.cos7_16,p8=j8+e5,p9=j9+e4,k0=e0+e3,k1=e1+e2,k2=(j8-e5)*E.cos1_16,k3=(j9-e4)*E.cos3_16,k4=(e0-e3)*E.cos5_16,k5=(e1-e2)*E.cos7_16,j0=p0+p3,j1=p1+p2,j2=(p0-p3)*E.cos1_8,j3=(p1-p2)*E.cos3_8,j4=p4+p7,j5=p5+p6,j6=(p4-p7)*E.cos1_8,j7=(p5-p6)*E.cos3_8,j8=p8+k1,j9=p9+k0,e0=(p8-k1)*E.cos1_8,e1=(p9-k0)*E.cos3_8,e2=k2+k5,e3=k3+k4,e4=(k2-k5)*E.cos1_8,e5=(k3-k4)*E.cos3_8,p0=j0+j1,p1=(j0-j1)*E.cos1_4,p2=j2+j3,p3=(j2-j3)*E.cos1_4,p4=j4+j5,p5=(j4-j5)*E.cos1_4,p6=j6+j7,p7=(j6-j7)*E.cos1_4,p8=j8+j9,p9=(j8-j9)*E.cos1_4,k0=e0+e1,k1=(e0-e1)*E.cos1_4,k2=e2+e3,k3=(e2-e3)*E.cos1_4,k4=e4+e5,k5=(e4-e5)*E.cos1_4;var h;a5=(b1=(b3=(b5=k5)+p7)+k1)+p5+k3,a7=(a9=k5+k1+p3)+k3,b6=-(a1=(g=k3+k5+p9)+p1)-k4,b8=-(a3=g+p5+p7)-p6-k4,c2=(g=-k0-k1-k4-k5)-k3-p2-p3,c0=g-k3-p5-p6-p7,c4=g-k2-p2-p3,c6=g-k2-(h=p4+p6+p7),d0=(g=-p8-k2-k4-k5)-p0,c8=g-h;var e=this.actual_v,f=this.actual_write_pos;e[0+f]=a0,e[16+f]=a1,e[32+f]=a2,e[48+f]=a3,e[64+f]=a4,e[80+f]=a5,e[96+f]=a6,e[112+f]=a7,e[128+f]=a8,e[144+f]=a9,e[160+f]=b0,e[176+f]=b1,e[192+f]=b2,e[208+f]=b3,e[224+f]=b4,e[240+f]=b5,e[256+f]=0.0,e[272+f]=-b5,e[288+f]=-b4,e[304+f]=-b3,e[320+f]=-b2,e[336+f]=-b1,e[352+f]=-b0,e[368+f]=-a9,e[384+f]=-a8,e[400+f]=-a7,e[416+f]=-a6,e[432+f]=-a5,e[448+f]=-a4,e[464+f]=-a3,e[480+f]=-a2,e[496+f]=-a1,e=(this.actual_v===this.v1)?this.v2:this.v1,e[0+f]=-a0,e[16+f]=b6,e[32+f]=b7,e[48+f]=b8,e[64+f]=b9,e[80+f]=c0,e[96+f]=c1,e[112+f]=c2,e[128+f]=c3,e[144+f]=c4,e[160+f]=c5,e[176+f]=c6,e[192+f]=c7,e[208+f]=c8,e[224+f]=c9,e[240+f]=d0,e[256+f]=d1,e[272+f]=d0,e[288+f]=c9,e[304+f]=c8,e[320+f]=c7,e[336+f]=c6,e[352+f]=c5,e[368+f]=c4,e[384+f]=c3,e[400+f]=c2,e[416+f]=c1,e[432+f]=c0,e[448+f]=b9,e[464+f]=b8,e[480+f]=b7,e[496+f]=b6};E.prototype.compute_pcm_samples0=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var b,e=E.d16[i];b=((c[0+d]*e[0])+(c[15+d]*e[1])+(c[14+d]*e[2])+(c[13+d]*e[3])+(c[12+d]*e[4])+(c[11+d]*e[5])+(c[10+d]*e[6])+(c[9+d]*e[7])+(c[8+d]*e[8])+(c[7+d]*e[9])+(c[6+d]*e[10])+(c[5+d]*e[11])+(c[4+d]*e[12])+(c[3+d]*e[13])+(c[2+d]*e[14])+(c[1+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples1=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[1+d]*e[0])+(c[0+d]*e[1])+(c[15+d]*e[2])+(c[14+d]*e[3])+(c[13+d]*e[4])+(c[12+d]*e[5])+(c[11+d]*e[6])+(c[10+d]*e[7])+(c[9+d]*e[8])+(c[8+d]*e[9])+(c[7+d]*e[10])+(c[6+d]*e[11])+(c[5+d]*e[12])+(c[4+d]*e[13])+(c[3+d]*e[14])+(c[2+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples2=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[2+d]*e[0])+(c[1+d]*e[1])+(c[0+d]*e[2])+(c[15+d]*e[3])+(c[14+d]*e[4])+(c[13+d]*e[5])+(c[12+d]*e[6])+(c[11+d]*e[7])+(c[10+d]*e[8])+(c[9+d]*e[9])+(c[8+d]*e[10])+(c[7+d]*e[11])+(c[6+d]*e[12])+(c[5+d]*e[13])+(c[4+d]*e[14])+(c[3+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples3=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[3+d]*e[0])+(c[2+d]*e[1])+(c[1+d]*e[2])+(c[0+d]*e[3])+(c[15+d]*e[4])+(c[14+d]*e[5])+(c[13+d]*e[6])+(c[12+d]*e[7])+(c[11+d]*e[8])+(c[10+d]*e[9])+(c[9+d]*e[10])+(c[8+d]*e[11])+(c[7+d]*e[12])+(c[6+d]*e[13])+(c[5+d]*e[14])+(c[4+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples4=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[4+d]*e[0])+(c[3+d]*e[1])+(c[2+d]*e[2])+(c[1+d]*e[3])+(c[0+d]*e[4])+(c[15+d]*e[5])+(c[14+d]*e[6])+(c[13+d]*e[7])+(c[12+d]*e[8])+(c[11+d]*e[9])+(c[10+d]*e[10])+(c[9+d]*e[11])+(c[8+d]*e[12])+(c[7+d]*e[13])+(c[6+d]*e[14])+(c[5+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples5=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[5+d]*e[0])+(c[4+d]*e[1])+(c[3+d]*e[2])+(c[2+d]*e[3])+(c[1+d]*e[4])+(c[0+d]*e[5])+(c[15+d]*e[6])+(c[14+d]*e[7])+(c[13+d]*e[8])+(c[12+d]*e[9])+(c[11+d]*e[10])+(c[10+d]*e[11])+(c[9+d]*e[12])+(c[8+d]*e[13])+(c[7+d]*e[14])+(c[6+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples6=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[6+d]*e[0])+(c[5+d]*e[1])+(c[4+d]*e[2])+(c[3+d]*e[3])+(c[2+d]*e[4])+(c[1+d]*e[5])+(c[0+d]*e[6])+(c[15+d]*e[7])+(c[14+d]*e[8])+(c[13+d]*e[9])+(c[12+d]*e[10])+(c[11+d]*e[11])+(c[10+d]*e[12])+(c[9+d]*e[13])+(c[8+d]*e[14])+(c[7+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples7=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[7+d]*e[0])+(c[6+d]*e[1])+(c[5+d]*e[2])+(c[4+d]*e[3])+(c[3+d]*e[4])+(c[2+d]*e[5])+(c[1+d]*e[6])+(c[0+d]*e[7])+(c[15+d]*e[8])+(c[14+d]*e[9])+(c[13+d]*e[10])+(c[12+d]*e[11])+(c[11+d]*e[12])+(c[10+d]*e[13])+(c[9+d]*e[14])+(c[8+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples8=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[8+d]*e[0])+(c[7+d]*e[1])+(c[6+d]*e[2])+(c[5+d]*e[3])+(c[4+d]*e[4])+(c[3+d]*e[5])+(c[2+d]*e[6])+(c[1+d]*e[7])+(c[0+d]*e[8])+(c[15+d]*e[9])+(c[14+d]*e[10])+(c[13+d]*e[11])+(c[12+d]*e[12])+(c[11+d]*e[13])+(c[10+d]*e[14])+(c[9+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples9=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[9+d]*e[0])+(c[8+d]*e[1])+(c[7+d]*e[2])+(c[6+d]*e[3])+(c[5+d]*e[4])+(c[4+d]*e[5])+(c[3+d]*e[6])+(c[2+d]*e[7])+(c[1+d]*e[8])+(c[0+d]*e[9])+(c[15+d]*e[10])+(c[14+d]*e[11])+(c[13+d]*e[12])+(c[12+d]*e[13])+(c[11+d]*e[14])+(c[10+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples10=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[10+d]*e[0])+(c[9+d]*e[1])+(c[8+d]*e[2])+(c[7+d]*e[3])+(c[6+d]*e[4])+(c[5+d]*e[5])+(c[4+d]*e[6])+(c[3+d]*e[7])+(c[2+d]*e[8])+(c[1+d]*e[9])+(c[0+d]*e[10])+(c[15+d]*e[11])+(c[14+d]*e[12])+(c[13+d]*e[13])+(c[12+d]*e[14])+(c[11+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples11=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[11+d]*e[0])+(c[10+d]*e[1])+(c[9+d]*e[2])+(c[8+d]*e[3])+(c[7+d]*e[4])+(c[6+d]*e[5])+(c[5+d]*e[6])+(c[4+d]*e[7])+(c[3+d]*e[8])+(c[2+d]*e[9])+(c[1+d]*e[10])+(c[0+d]*e[11])+(c[15+d]*e[12])+(c[14+d]*e[13])+(c[13+d]*e[14])+(c[12+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples12=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[12+d]*e[0])+(c[11+d]*e[1])+(c[10+d]*e[2])+(c[9+d]*e[3])+(c[8+d]*e[4])+(c[7+d]*e[5])+(c[6+d]*e[6])+(c[5+d]*e[7])+(c[4+d]*e[8])+(c[3+d]*e[9])+(c[2+d]*e[10])+(c[1+d]*e[11])+(c[0+d]*e[12])+(c[15+d]*e[13])+(c[14+d]*e[14])+(c[13+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples13=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[13+d]*e[0])+(c[12+d]*e[1])+(c[11+d]*e[2])+(c[10+d]*e[3])+(c[9+d]*e[4])+(c[8+d]*e[5])+(c[7+d]*e[6])+(c[6+d]*e[7])+(c[5+d]*e[8])+(c[4+d]*e[9])+(c[3+d]*e[10])+(c[2+d]*e[11])+(c[1+d]*e[12])+(c[0+d]*e[13])+(c[15+d]*e[14])+(c[14+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples14=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var e=E.d16[i],b;b=((c[14+d]*e[0])+(c[13+d]*e[1])+(c[12+d]*e[2])+(c[11+d]*e[3])+(c[10+d]*e[4])+(c[9+d]*e[5])+(c[8+d]*e[6])+(c[7+d]*e[7])+(c[6+d]*e[8])+(c[5+d]*e[9])+(c[4+d]*e[10])+(c[3+d]*e[11])+(c[2+d]*e[12])+(c[1+d]*e[13])+(c[0+d]*e[14])+(c[15+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples15=function(){var c=this.actual_v,a=this._tmpOut,d=0;for(var i=0;i<32;i++){var b,e=E.d16[i];b=((c[15+d]*e[0])+(c[14+d]*e[1])+(c[13+d]*e[2])+(c[12+d]*e[3])+(c[11+d]*e[4])+(c[10+d]*e[5])+(c[9+d]*e[6])+(c[8+d]*e[7])+(c[7+d]*e[8])+(c[6+d]*e[9])+(c[5+d]*e[10])+(c[4+d]*e[11])+(c[3+d]*e[12])+(c[2+d]*e[13])+(c[1+d]*e[14])+(c[0+d]*e[15]))*this.scalefactor,a[i]=b,d+=16}};E.prototype.compute_pcm_samples=function(_){switch(this.actual_write_pos){case 0:this.compute_pcm_samples0(_);break;case 1:this.compute_pcm_samples1(_);break;case 2:this.compute_pcm_samples2(_);break;case 3:this.compute_pcm_samples3(_);break;case 4:this.compute_pcm_samples4(_);break;case 5:this.compute_pcm_samples5(_);break;case 6:this.compute_pcm_samples6(_);break;case 7:this.compute_pcm_samples7(_);break;case 8:this.compute_pcm_samples8(_);break;case 9:this.compute_pcm_samples9(_);break;case 10:this.compute_pcm_samples10(_);break;case 11:this.compute_pcm_samples11(_);break;case 12:this.compute_pcm_samples12(_);break;case 13:this.compute_pcm_samples13(_);break;case 14:this.compute_pcm_samples14(_);break;case 15:this.compute_pcm_samples15(_);break}if(_!=null)_.appendSamples(this.channel,this._tmpOut)};E.prototype.calculate_pcm_samples=function(_){this.compute_new_v();this.compute_pcm_samples(_);this.actual_write_pos=(this.actual_write_pos+1)&0xf;this.actual_v=(this.actual_v===this.v1)?this.v2:this.v1;for(var p=0;p<32;p++)this.samples[p]=0.0};E.MY_PI=3.14159265358979323846,E.cos1_64=(1.0/(2.0*Math.cos(E.MY_PI/64.0))),E.cos3_64=(1.0/(2.0*Math.cos(E.MY_PI*3.0/64.0))),E.cos5_64=(1.0/(2.0*Math.cos(E.MY_PI*5.0/64.0))),E.cos7_64=(1.0/(2.0*Math.cos(E.MY_PI*7.0/64.0))),E.cos9_64=(1.0/(2.0*Math.cos(E.MY_PI*9.0/64.0))),E.cos11_64=(1.0/(2.0*Math.cos(E.MY_PI*11.0/64.0))),E.cos13_64=(1.0/(2.0*Math.cos(E.MY_PI*13.0/64.0))),E.cos15_64=(1.0/(2.0*Math.cos(E.MY_PI*15.0/64.0))),E.cos17_64=(1.0/(2.0*Math.cos(E.MY_PI*17.0/64.0))),E.cos19_64=(1.0/(2.0*Math.cos(E.MY_PI*19.0/64.0))),E.cos21_64=(1.0/(2.0*Math.cos(E.MY_PI*21.0/64.0))),E.cos23_64=(1.0/(2.0*Math.cos(E.MY_PI*23.0/64.0))),E.cos25_64=(1.0/(2.0*Math.cos(E.MY_PI*25.0/64.0))),E.cos27_64=(1.0/(2.0*Math.cos(E.MY_PI*27.0/64.0))),E.cos29_64=(1.0/(2.0*Math.cos(E.MY_PI*29.0/64.0))),E.cos31_64=(1.0/(2.0*Math.cos(E.MY_PI*31.0/64.0))),E.cos1_32=(1.0/(2.0*Math.cos(E.MY_PI/32.0))),E.cos3_32=(1.0/(2.0*Math.cos(E.MY_PI*3.0/32.0))),E.cos5_32=(1.0/(2.0*Math.cos(E.MY_PI*5.0/32.0))),E.cos7_32=(1.0/(2.0*Math.cos(E.MY_PI*7.0/32.0))),E.cos9_32=(1.0/(2.0*Math.cos(E.MY_PI*9.0/32.0))),E.cos11_32=(1.0/(2.0*Math.cos(E.MY_PI*11.0/32.0))),E.cos13_32=(1.0/(2.0*Math.cos(E.MY_PI*13.0/32.0))),E.cos15_32=(1.0/(2.0*Math.cos(E.MY_PI*15.0/32.0))),E.cos1_16=(1.0/(2.0*Math.cos(E.MY_PI/16.0))),E.cos3_16=(1.0/(2.0*Math.cos(E.MY_PI*3.0/16.0))),E.cos5_16=(1.0/(2.0*Math.cos(E.MY_PI*5.0/16.0))),E.cos7_16=(1.0/(2.0*Math.cos(E.MY_PI*7.0/16.0))),E.cos1_8=(1.0/(2.0*Math.cos(E.MY_PI/8.0))),E.cos3_8=(1.0/(2.0*Math.cos(E.MY_PI*3.0/8.0))),E.cos1_4=(1.0/(2.0*Math.cos(E.MY_PI/4.0)));var F=function(){this.part2_3_length=0,this.big_values=0,this.global_gain=0,this.scalefac_compress=0,this.window_switching_flag=0,this.block_type=0,this.mixed_block_flag=0,this.table_select=new Int32Array(3),this.subblock_gain=new Int32Array(3),this.region0_count=0,this.region1_count=0,this.preflag=0,this.scalefac_scale=0,this.count1table_select=0};var G=function(){this.scfsi=new Int32Array(4),this.gr=[new F(),new F()]};var H=function(){this.l=new Int32Array(23),this.s=[new Int32Array(13),new Int32Array(13),new Int32Array(13)]};var I=function(){this.main_data_begin=0,this.private_bits=0,this.ch=[new G(),new G()]};var J=function(a,b){this.l=a,this.s=b};var K=function(a,b){this.l=a,this.s=b};var L=function(a,b,c,d,e,f){D.initHuff();this.checkSumHuff=0,this.is_1d=new Int32Array(L.SBLIMIT*L.SSLIMIT+4),this.ro=new Array(2),this.lr=new Array(2),this.prevblck=new Array(2),this.k=new Array(2);for(var i=0;i<2;i++){this.ro[i]=new Array(L.SBLIMIT),this.lr[i]=new Array(L.SBLIMIT),this.prevblck[i]=new Float32Array(L.SBLIMIT*L.SSLIMIT),this.k[i]=new Float32Array(L.SBLIMIT*L.SSLIMIT);for(var j=0;j<L.SBLIMIT;j++)this.ro[i][j]=new Float32Array(L.SSLIMIT),this.lr[i][j]=new Float32Array(L.SSLIMIT)}this.out_1d=new Float32Array(L.SBLIMIT*L.SSLIMIT),this.nonzero=new Int32Array(2),this.III_scalefac_t=new Array(2),this.III_scalefac_t[0]=new H(),this.III_scalefac_t[1]=new H(),this.scalefac=this.III_scalefac_t,L.sfBandIndex=new Array(9);var l0=[0,6,12,18,24,30,36,44,54,66,80,96,116,140,168,200,238,284,336,396,464,522,576];var s0=[0,4,8,12,18,24,32,42,56,74,100,132,174,192];var l1=[0,6,12,18,24,30,36,44,54,66,80,96,114,136,162,194,232,278,330,394,464,540,576];var s1=[0,4,8,12,18,26,36,48,62,80,104,136,180,192];var l2=[0,6,12,18,24,30,36,44,54,66,80,96,116,140,168,200,238,284,336,396,464,522,576];var s2=[0,4,8,12,18,26,36,48,62,80,104,134,174,192];var l3=[0,4,8,12,16,20,24,30,36,44,52,62,74,90,110,134,162,196,238,288,342,418,576];var s3=[0,4,8,12,16,22,30,40,52,66,84,106,136,192];var l4=[0,4,8,12,16,20,24,30,36,42,50,60,72,88,106,128,156,190,230,276,330,384,576];var s4=[0,4,8,12,16,22,28,38,50,64,80,100,126,192];var l5=[0,4,8,12,16,20,24,30,36,44,54,66,82,102,126,156,194,240,296,364,448,550,576];var s5=[0,4,8,12,16,22,30,42,58,78,104,138,180,192];var l6=[0,6,12,18,24,30,36,44,54,66,80,96,116,140,168,200,238,284,336,396,464,522,576];var s6=[0,4,8,12,18,26,36,48,62,80,104,134,174,192];var l7=[0,6,12,18,24,30,36,44,54,66,80,96,116,140,168,200,238,284,336,396,464,522,576];var s7=[0,4,8,12,18,26,36,48,62,80,104,134,174,192];var l8=[0,12,24,36,48,60,72,88,108,132,160,192,232,280,336,400,476,566,568,570,572,574,576];var s8=[0,8,16,24,36,52,72,96,124,160,162,164,166,192];L.sfBandIndex[0]=new J(l0,s0),L.sfBandIndex[1]=new J(l1,s1),L.sfBandIndex[2]=new J(l2,s2),L.sfBandIndex[3]=new J(l3,s3),L.sfBandIndex[4]=new J(l4,s4),L.sfBandIndex[5]=new J(l5,s5),L.sfBandIndex[6]=new J(l6,s6),L.sfBandIndex[7]=new J(l7,s7),L.sfBandIndex[8]=new J(l8,s8);if(L.reorder_table==null){L.reorder_table=new Array(9);for(var i=0;i<9;i++)L.reorder_table[i]=L.reorder(L.sfBandIndex[i].s)}var ll0=[0,6,11,16,21];var ss0=[0,6,12];this.sftable=new K(ll0,ss0),this.scalefac_buffer=new Int32Array(54),this.stream=a,this.header=b,this.filter1=c,this.filter2=d,this.buffer=e,this.which_channels=f,this.first_channel=0,this.last_channel=0,this.frame_start=0,this.channels=(this.header.mode()==B.SINGLE_CHANNEL)?1:2,this.max_gr=(this.header.version()==B.MPEG1)?2:1,this.sfreq=(this.header.sample_frequency()+((this.header.version()==B.MPEG1)?3:(this.header.version()==B.MPEG25_LSF)?6:0))|0;if(this.channels==2)this.first_channel=0,this.last_channel=1;else this.first_channel=this.last_channel=0;this.part2_start=0;for(var ch=0;ch<2;ch++)for(var j=0;j<576;j++)this.prevblck[ch][j]=0.0;this.nonzero[0]=this.nonzero[1]=576,this.br=new C(),this.si=new I(),this.samples1=new Float32Array(32),this.samples2=new Float32Array(32),this.new_slen=new Int32Array(4)};L.reorder_table=null;L.reorder=function(_){var j=0,a=new Int32Array(576);for(var b=0;b<13;b++){var c=_[b],d=_[b+1];for(var e=0;e<3;e++)for(var i=c;i<d;i++)a[3*i+e]=j++}return a};L.SSLIMIT=18,L.SBLIMIT=32,L.slen=[[0,0,0,0,3,1,1,1,2,2,2,3,3,3,4,4],[0,1,2,3,0,1,2,3,1,2,3,1,2,3,2,3]],L.pretab=[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,2,3,3,3,2,0],L.d43=4/3;L.t_43=(function(){var _=new Float32Array(8192),a=4.0/3.0;for(var i=0;i<8192;i++)_[i]=Math.pow(i,a);return _}());L.prototype.decodeFrame=function(){this.decode()};L.prototype.decode=function(){var a=this.br,b=this.out_1d,c=this.header.slots(),d=0,gr=0,ch=0,ss=0,sb=0,e=0,f=0,g=0,i=0;if(this.header.crc()==0)this.stream.get_bits(16);this.get_side_info();for(i=0;i<c;i++)this.br.hputbuf(this.stream.get_bits(8));f=this.br.hsstell()>>>3;if((d=(this.br.hsstell()&7))!=0)this.br.hgetbits(8-d),f++;g=this.frame_start-f-this.si.main_data_begin;this.frame_start+=c;if(g<0)return;if(f>4096)this.frame_start-=4096,this.br.rewindNbytes(4096);for(;g>0;g--)a.hgetbits(8);for(gr=0;gr<this.max_gr;gr++){for(ch=0;ch<this.channels;ch++){this.part2_start=a.hsstell();if(this.header.version()==B.MPEG1)this.get_scale_factors(ch,gr);else this.get_LSF_scale_factors(ch,gr);this.huffman_decode(ch,gr),this.dequantize_sample(this.ro[ch],ch,gr)}this.stereo(gr);for(ch=this.first_channel;ch<=this.last_channel;ch++){this.reorder(this.lr[ch],ch,gr),this.antialias(ch,gr),this.hybrid(ch,gr);for(e=18;e<576;e+=36)for(ss=1;ss<L.SSLIMIT;ss+=2)b[e+ss]=-b[e+ss];if(ch==0){for(ss=0;ss<L.SSLIMIT;ss++){sb=0;for(e=0;e<576;e+=18)this.samples1[sb]=b[e+ss],sb++;this.filter1.input_samples(this.samples1),this.filter1.calculate_pcm_samples(this.buffer)}}else{for(ss=0;ss<L.SSLIMIT;ss++){sb=0;for(e=0;e<576;e+=18)this.samples2[sb]=b[e+ss],sb++;this.filter2.input_samples(this.samples2),this.filter2.calculate_pcm_samples(this.buffer)}}}}};L.prototype.get_side_info=function(){var a=this.channels,si=this.si,b=this.stream,ch=0,gr=0;if(this.header.version()==B.MPEG1){si.main_data_begin=b.get_bits(9);if(a==1)si.private_bits=b.get_bits(5);else si.private_bits=b.get_bits(3);for(ch=0;ch<a;ch++)si.ch[ch].scfsi[0]=b.get_bits(1),si.ch[ch].scfsi[1]=b.get_bits(1),si.ch[ch].scfsi[2]=b.get_bits(1),si.ch[ch].scfsi[3]=b.get_bits(1);for(gr=0;gr<2;gr++){for(ch=0;ch<a;ch++){si.ch[ch].gr[gr].part2_3_length=b.get_bits(12),si.ch[ch].gr[gr].big_values=b.get_bits(9),si.ch[ch].gr[gr].global_gain=b.get_bits(8),si.ch[ch].gr[gr].scalefac_compress=b.get_bits(4),si.ch[ch].gr[gr].window_switching_flag=b.get_bits(1);if((si.ch[ch].gr[gr].window_switching_flag)!=0){si.ch[ch].gr[gr].block_type=b.get_bits(2),si.ch[ch].gr[gr].mixed_block_flag=b.get_bits(1),si.ch[ch].gr[gr].table_select[0]=b.get_bits(5),si.ch[ch].gr[gr].table_select[1]=b.get_bits(5),si.ch[ch].gr[gr].subblock_gain[0]=b.get_bits(3),si.ch[ch].gr[gr].subblock_gain[1]=b.get_bits(3),si.ch[ch].gr[gr].subblock_gain[2]=b.get_bits(3);if(si.ch[ch].gr[gr].block_type==0)return false;else if(si.ch[ch].gr[gr].block_type==2&&si.ch[ch].gr[gr].mixed_block_flag==0)si.ch[ch].gr[gr].region0_count=8;else si.ch[ch].gr[gr].region0_count=7;si.ch[ch].gr[gr].region1_count=20-si.ch[ch].gr[gr].region0_count}else si.ch[ch].gr[gr].table_select[0]=b.get_bits(5),si.ch[ch].gr[gr].table_select[1]=b.get_bits(5),si.ch[ch].gr[gr].table_select[2]=b.get_bits(5),si.ch[ch].gr[gr].region0_count=b.get_bits(4),si.ch[ch].gr[gr].region1_count=b.get_bits(3),si.ch[ch].gr[gr].block_type=0;si.ch[ch].gr[gr].preflag=b.get_bits(1),si.ch[ch].gr[gr].scalefac_scale=b.get_bits(1),si.ch[ch].gr[gr].count1table_select=b.get_bits(1)}}}else{si.main_data_begin=b.get_bits(8);if(a==1)si.private_bits=b.get_bits(1);else si.private_bits=b.get_bits(2);for(ch=0;ch<a;ch++){si.ch[ch].gr[0].part2_3_length=b.get_bits(12),si.ch[ch].gr[0].big_values=b.get_bits(9),si.ch[ch].gr[0].global_gain=b.get_bits(8),si.ch[ch].gr[0].scalefac_compress=b.get_bits(9),si.ch[ch].gr[0].window_switching_flag=b.get_bits(1);if((si.ch[ch].gr[0].window_switching_flag)!=0){si.ch[ch].gr[0].block_type=b.get_bits(2),si.ch[ch].gr[0].mixed_block_flag=b.get_bits(1),si.ch[ch].gr[0].table_select[0]=b.get_bits(5),si.ch[ch].gr[0].table_select[1]=b.get_bits(5),si.ch[ch].gr[0].subblock_gain[0]=b.get_bits(3),si.ch[ch].gr[0].subblock_gain[1]=b.get_bits(3),si.ch[ch].gr[0].subblock_gain[2]=b.get_bits(3);if(si.ch[ch].gr[0].block_type==0)return false;else if(si.ch[ch].gr[0].block_type==2&&si.ch[ch].gr[0].mixed_block_flag==0)si.ch[ch].gr[0].region0_count=8;else si.ch[ch].gr[0].region0_count=7,si.ch[ch].gr[0].region1_count=20-si.ch[ch].gr[0].region0_count}else si.ch[ch].gr[0].table_select[0]=b.get_bits(5),si.ch[ch].gr[0].table_select[1]=b.get_bits(5),si.ch[ch].gr[0].table_select[2]=b.get_bits(5),si.ch[ch].gr[0].region0_count=b.get_bits(4),si.ch[ch].gr[0].region1_count=b.get_bits(3),si.ch[ch].gr[0].block_type=0;si.ch[ch].gr[0].scalefac_scale=b.get_bits(1),si.ch[ch].gr[0].count1table_select=b.get_bits(1)}}return true};L.prototype.get_scale_factors=function(ch,gr){var a=this.scalefac,br=this.br,si=this.si;var sfb=0,c=0,b=si.ch[ch].gr[gr];var d=b.scalefac_compress;var e=L.slen[0][d],f=L.slen[1][d];if((b.window_switching_flag!=0)&&(b.block_type==2)){if((b.mixed_block_flag)!=0){for(sfb=0;sfb<8;sfb++)this.scalefac[ch].l[sfb]=br.hgetbits(L.slen[0][b.scalefac_compress]);for(sfb=3;sfb<6;sfb++)for(c=0;c<3;c++)this.scalefac[ch].s[c][sfb]=br.hgetbits(L.slen[0][b.scalefac_compress]);for(sfb=6;sfb<12;sfb++)for(c=0;c<3;c++)this.scalefac[ch].s[c][sfb]=br.hgetbits(L.slen[1][b.scalefac_compress]);for(sfb=12,c=0;c<3;c++)this.scalefac[ch].s[c][sfb]=0}else a[ch].s[0][0]=br.hgetbits(e),a[ch].s[1][0]=br.hgetbits(e),a[ch].s[2][0]=br.hgetbits(e),a[ch].s[0][1]=br.hgetbits(e),a[ch].s[1][1]=br.hgetbits(e),a[ch].s[2][1]=br.hgetbits(e),a[ch].s[0][2]=br.hgetbits(e),a[ch].s[1][2]=br.hgetbits(e),a[ch].s[2][2]=br.hgetbits(e),a[ch].s[0][3]=br.hgetbits(e),a[ch].s[1][3]=br.hgetbits(e),a[ch].s[2][3]=br.hgetbits(e),a[ch].s[0][4]=br.hgetbits(e),a[ch].s[1][4]=br.hgetbits(e),a[ch].s[2][4]=br.hgetbits(e),a[ch].s[0][5]=br.hgetbits(e),a[ch].s[1][5]=br.hgetbits(e),a[ch].s[2][5]=br.hgetbits(e),a[ch].s[0][6]=br.hgetbits(f),a[ch].s[1][6]=br.hgetbits(f),a[ch].s[2][6]=br.hgetbits(f),a[ch].s[0][7]=br.hgetbits(f),a[ch].s[1][7]=br.hgetbits(f),a[ch].s[2][7]=br.hgetbits(f),a[ch].s[0][8]=br.hgetbits(f),a[ch].s[1][8]=br.hgetbits(f),a[ch].s[2][8]=br.hgetbits(f),a[ch].s[0][9]=br.hgetbits(f),a[ch].s[1][9]=br.hgetbits(f),a[ch].s[2][9]=br.hgetbits(f),a[ch].s[0][10]=br.hgetbits(f),a[ch].s[1][10]=br.hgetbits(f),a[ch].s[2][10]=br.hgetbits(f),a[ch].s[0][11]=br.hgetbits(f),a[ch].s[1][11]=br.hgetbits(f),a[ch].s[2][11]=br.hgetbits(f),a[ch].s[0][12]=0,a[ch].s[1][12]=0,a[ch].s[2][12]=0}else{if((si.ch[ch].scfsi[0]==0)||(gr==0))a[ch].l[0]=br.hgetbits(e),a[ch].l[1]=br.hgetbits(e),a[ch].l[2]=br.hgetbits(e),a[ch].l[3]=br.hgetbits(e),a[ch].l[4]=br.hgetbits(e),a[ch].l[5]=br.hgetbits(e);if((si.ch[ch].scfsi[1]==0)||(gr==0))a[ch].l[6]=br.hgetbits(e),a[ch].l[7]=br.hgetbits(e),a[ch].l[8]=br.hgetbits(e),a[ch].l[9]=br.hgetbits(e),a[ch].l[10]=br.hgetbits(e);if((si.ch[ch].scfsi[2]==0)||(gr==0))a[ch].l[11]=br.hgetbits(f),a[ch].l[12]=br.hgetbits(f),a[ch].l[13]=br.hgetbits(f),a[ch].l[14]=br.hgetbits(f),a[ch].l[15]=br.hgetbits(f);if((si.ch[ch].scfsi[3]==0)||(gr==0))a[ch].l[16]=br.hgetbits(f),a[ch].l[17]=br.hgetbits(f),a[ch].l[18]=br.hgetbits(f),a[ch].l[19]=br.hgetbits(f),a[ch].l[20]=br.hgetbits(f);a[ch].l[21]=0,a[ch].l[22]=0}};L.prototype.get_LSF_scale_data=function(ch,gr){var a=this.new_slen,si=this.si,br=this.br,b=0,c=0,d=this.header.mode_extension(),m,e=0,f=0,g=si.ch[ch].gr[gr];b=g.scalefac_compress;if(g.block_type==2){if(g.mixed_block_flag==0)e=1;else if(g.mixed_block_flag==1)e=2;else e=0}else e=0;if(!(((d==1)||(d==3))&&(ch==1))){if(b<400)a[0]=(b>>>4)/5,a[1]=(b>>>4)%5,a[2]=(b&0xF)>>>2,a[3]=(b&3),si.ch[ch].gr[gr].preflag=0,f=0;else if(b<500)a[0]=((b-400)>>>2)/5,a[1]=((b-400)>>>2)%5,a[2]=(b-400)&3,a[3]=0,si.ch[ch].gr[gr].preflag=0,f=1;else if(b<512)a[0]=(b-500)/3,a[1]=(b-500)%3,a[2]=0,a[3]=0,si.ch[ch].gr[gr].preflag=1,f=2}if((((d==1)||(d==3))&&(ch==1))){c=b>>>1;if(c<180)a[0]=c/36,a[1]=(c%36)/6,a[2]=(c%36)%6,a[3]=0,si.ch[ch].gr[gr].preflag=0,f=3;else if(c<244)a[0]=((c-180)&0x3F)>>>4,a[1]=((c-180)&0xF)>>>2,a[2]=(c-180)&3,a[3]=0,si.ch[ch].gr[gr].preflag=0,f=4;else if(c<255)a[0]=(c-244)/3,a[1]=(c-244)%3,a[2]=0,a[3]=0,si.ch[ch].gr[gr].preflag=0,f=5}for(var x=0;x<45;x++)this.scalefac_buffer[x]=0;m=0;for(var i=0;i<4;i++)for(var j=0;j<L.nr_of_sfb_block[f][e][i];j++)this.scalefac_buffer[m]=(a[i]==0)?0:br.hgetbits(a[i]),m++};L.prototype.get_LSF_scale_factors=function(ch,gr){var si=this.si,a=this.scalefac,m=0,sfb=0,b=0,c=si.ch[ch].gr[gr];this.get_LSF_scale_data(ch,gr);if((c.window_switching_flag!=0)&&(c.block_type==2)){if(c.mixed_block_flag!=0){for(sfb=0;sfb<8;sfb++)a[ch].l[sfb]=this.scalefac_buffer[m],m++;for(sfb=3;sfb<12;sfb++)for(b=0;b<3;b++)a[ch].s[b][sfb]=this.scalefac_buffer[m],m++;for(b=0;b<3;b++)a[ch].s[b][12]=0}else{for(sfb=0;sfb<12;sfb++)for(b=0;b<3;b++)a[ch].s[b][sfb]=this.scalefac_buffer[m],m++;for(b=0;b<3;b++)a[ch].s[b][12]=0}}else{for(sfb=0;sfb<21;sfb++)a[ch].l[sfb]=this.scalefac_buffer[m],m++;a[ch].l[21]=0,a[ch].l[22]=0}};var x=new Int32Array(1),y=new Int32Array(1),v=new Int32Array(1),w=new Int32Array(1);L.prototype.huffman_decode=function(ch,gr){var br=this.br,si=this.si,a=this.is_1d,b=this.sfreq;x[0]=0,y[0]=0,v[0]=0,w[0]=0;var c=si.ch[ch].gr[gr].part2_3_length;if(c==0){for(var i=0;i<580;i++)a[i]=0;return}var d=this.part2_start+c,e=0,f=0,g=0,j=0,k=0,l=0,h=null;if(((si.ch[ch].gr[gr].window_switching_flag)!=0)&&(si.ch[ch].gr[gr].block_type==2))f=(b==8)?72:36,g=576;else{k=si.ch[ch].gr[gr].region0_count+1,l=k+si.ch[ch].gr[gr].region1_count+1;if(l>L.sfBandIndex[b].l.length-1)l=L.sfBandIndex[b].l.length-1;f=L.sfBandIndex[b].l[k],g=L.sfBandIndex[b].l[l]}j=0;for(var i=0;i<(si.ch[ch].gr[gr].big_values<<1);i+=2){if(i<f)h=D.ht[si.ch[ch].gr[gr].table_select[0]];else if(i<g)h=D.ht[si.ch[ch].gr[gr].table_select[1]];else h=D.ht[si.ch[ch].gr[gr].table_select[2]];D.huffman_decoder(h,x,y,v,w,br),a[j++]=x[0],a[j++]=y[0],this.checkSumHuff=this.checkSumHuff+x[0]+y[0]}h=D.ht[si.ch[ch].gr[gr].count1table_select+32];e=br.hsstell();while((e<d)&&(j<576))D.huffman_decoder(h,x,y,v,w,br),a[j++]=v[0],a[j++]=w[0],a[j++]=x[0],a[j++]=y[0],this.checkSumHuff=this.checkSumHuff+v[0]+w[0]+x[0]+y[0],e=br.hsstell();if(e>d)br.rewindNbits(e-d),j-=4;e=br.hsstell();if(e<d)br.hgetbits(d-e);this.nonzero[ch]=Math.min(j,576);if(j<0)j=0;for(;j<576;j++)a[j]=0};L.prototype.dequantize_sample=function(xr,ch,gr){var a=this.scalefac,b=this.sfreq,c=this.is_1d,si=this.si,d=si.ch[ch].gr[gr],cb=0,e=0,f=0,g=0,h=0,k=0,j=0,m=0,n=xr;if((d.window_switching_flag!=0)&&(d.block_type==2)){if(d.mixed_block_flag!=0)e=L.sfBandIndex[b].l[1];else g=L.sfBandIndex[b].s[1],e=(g<<2)-g,f=0}else e=L.sfBandIndex[b].l[1];m=Math.pow(2.0,(0.25*(d.global_gain-210.0)));for(j=0;j<this.nonzero[ch];j++){var o=j%L.SSLIMIT;var p=((j-o)/L.SSLIMIT)|0;if(c[j]==0)n[p][o]=0.0;else{var abv=c[j];if(abv<L.t_43.length){if(c[j]>0)n[p][o]=m*L.t_43[abv];else{if(-abv<L.t_43.length)n[p][o]=-m*L.t_43[-abv];else n[p][o]=-m*Math.pow(-abv,L.d43)}}else{if(c[j]>0)n[p][o]=m*Math.pow(abv,L.d43);else n[p][o]=-m*Math.pow(-abv,L.d43)}}}for(j=0;j<this.nonzero[ch];j++){var o=j%L.SSLIMIT;var p=((j-o)/L.SSLIMIT)|0;if(h==e){if((d.window_switching_flag!=0)&&(d.block_type==2)){if(d.mixed_block_flag!=0){if(h==L.sfBandIndex[b].l[8])e=L.sfBandIndex[b].s[4],e=(e<<2)-e,cb=3,g=L.sfBandIndex[b].s[4]-L.sfBandIndex[b].s[3],f=L.sfBandIndex[b].s[3],f=(f<<2)-f;else if(h<L.sfBandIndex[b].l[8])e=L.sfBandIndex[b].l[(++cb)+1];else e=L.sfBandIndex[b].s[(++cb)+1],e=(e<<2)-e,f=L.sfBandIndex[b].s[cb],g=L.sfBandIndex[b].s[cb+1]-f,f=(f<<2)-f}else e=L.sfBandIndex[b].s[(++cb)+1],e=(e<<2)-e,f=L.sfBandIndex[b].s[cb],g=L.sfBandIndex[b].s[cb+1]-f,f=(f<<2)-f}else e=L.sfBandIndex[b].l[(++cb)+1]}if((d.window_switching_flag!=0)&&(((d.block_type==2)&&(d.mixed_block_flag==0))||((d.block_type==2)&&(d.mixed_block_flag!=0)&&(j>=36)))){k=((h-f)/g)|0;var q=a[ch].s[k][cb]<<d.scalefac_scale;q+=(d.subblock_gain[k]<<2);n[p][o]*=L.two_to_negative_half_pow[q]}else{var q=a[ch].l[cb];if(d.preflag!=0)q+=L.pretab[cb];q=q<<d.scalefac_scale;n[p][o]*=L.two_to_negative_half_pow[q]}h++}for(j=this.nonzero[ch];j<576;j++){var o=j%L.SSLIMIT;var p=((j-o)/L.SSLIMIT)|0;if(o<0)o=0;if(p<0)p=0;n[p][o]=0}};L.nr_of_sfb_block=[[[6,5,5,5],[9,9,9,9],[6,9,9,9]],[[6,5,7,3],[9,9,12,6],[6,9,12,6]],[[11,10,0,0],[18,18,0,0],[15,18,0,0]],[[7,7,7,0],[12,12,12,0],[6,15,12,0]],[[6,6,6,3],[12,9,9,6],[6,12,9,6]],[[8,8,5,0],[15,12,9,0],[6,18,9,0]]];var is_pos=new Int32Array(576);var is_ratio=new Float32Array(576);L.io=[new Float32Array([1.0000000000E+00,8.4089641526E-01,7.0710678119E-01,5.9460355751E-01,5.0000000001E-01,4.2044820763E-01,3.5355339060E-01,2.9730177876E-01,2.5000000001E-01,2.1022410382E-01,1.7677669530E-01,1.4865088938E-01,1.2500000000E-01,1.0511205191E-01,8.8388347652E-02,7.4325444691E-02,6.2500000003E-02,5.2556025956E-02,4.4194173826E-02,3.7162722346E-02,3.1250000002E-02,2.6278012978E-02,2.2097086913E-02,1.8581361173E-02,1.5625000001E-02,1.3139006489E-02,1.1048543457E-02,9.2906805866E-03,7.8125000006E-03,6.5695032447E-03,5.5242717285E-03,4.6453402934E-03]),new Float32Array([1.0000000000E+00,7.0710678119E-01,5.0000000000E-01,3.5355339060E-01,2.5000000000E-01,1.7677669530E-01,1.2500000000E-01,8.8388347650E-02,6.2500000001E-02,4.4194173825E-02,3.1250000001E-02,2.2097086913E-02,1.5625000000E-02,1.1048543456E-02,7.8125000002E-03,5.5242717282E-03,3.9062500001E-03,2.7621358641E-03,1.9531250001E-03,1.3810679321E-03,9.7656250004E-04,6.9053396603E-04,4.8828125002E-04,3.4526698302E-04,2.4414062501E-04,1.7263349151E-04,1.2207031251E-04,8.6316745755E-05,6.1035156254E-05,4.3158372878E-05,3.0517578127E-05,2.1579186439E-05])];L.TAN12=new Float32Array([0.0,0.26794919,0.57735027,1.0,1.73205081,3.73205081,9.9999999e10,-3.73205081,-1.73205081,-1.0,-0.57735027,-0.26794919,0.0,0.26794919,0.57735027,1.0]);L.cs=new Float32Array([0.857492925712,0.881741997318,0.949628649103,0.983314592492,0.995517816065,0.999160558175,0.999899195243,0.999993155067]);L.ca=new Float32Array([-0.5144957554270,-0.4717319685650,-0.3133774542040,-0.1819131996110,-0.0945741925262,-0.0409655828852,-0.0141985685725,-0.00369997467375]);L.two_to_negative_half_pow=new Float32Array([1.0000000000E+00,7.0710678119E-01,5.0000000000E-01,3.5355339059E-01,2.5000000000E-01,1.7677669530E-01,1.2500000000E-01,8.8388347648E-02,6.2500000000E-02,4.4194173824E-02,3.1250000000E-02,2.2097086912E-02,1.5625000000E-02,1.1048543456E-02,7.8125000000E-03,5.5242717280E-03,3.9062500000E-03,2.7621358640E-03,1.9531250000E-03,1.3810679320E-03,9.7656250000E-04,6.9053396600E-04,4.8828125000E-04,3.4526698300E-04,2.4414062500E-04,1.7263349150E-04,1.2207031250E-04,8.6316745750E-05,6.1035156250E-05,4.3158372875E-05,3.0517578125E-05,2.1579186438E-05,1.5258789062E-05,1.0789593219E-05,7.6293945312E-06,5.3947966094E-06,3.8146972656E-06,2.6973983047E-06,1.9073486328E-06,1.3486991523E-06,9.5367431641E-07,6.7434957617E-07,4.7683715820E-07,3.3717478809E-07,2.3841857910E-07,1.6858739404E-07,1.1920928955E-07,8.4293697022E-08,5.9604644775E-08,4.2146848511E-08,2.9802322388E-08,2.1073424255E-08,1.4901161194E-08,1.0536712128E-08,7.4505805969E-09,5.2683560639E-09,3.7252902985E-09,2.6341780319E-09,1.8626451492E-09,1.3170890160E-09,9.3132257462E-10,6.5854450798E-10,4.6566128731E-10,3.2927225399E-10]);L.prototype.i_stereo_k_values=function(a,b,i){var k=this.k;if(a==0)k[0][i]=1.0,k[1][i]=1.0;else if((a&1)!=0)k[0][i]=L.io[b][(a+1)>>>1],k[1][i]=1.0;else k[0][i]=1.0,k[1][i]=L.io[b][a>>>1]};L.prototype.stereo=function(gr){var a=this.sfreq,b=this.scalefac,ro=this.ro,lr=this.lr,si=this.si,k=this.k,sb=0,ss=0;if(this.channels==1){for(sb=0;sb<L.SBLIMIT;sb++)for(ss=0;ss<L.SSLIMIT;ss+=3)lr[0][sb][ss]=ro[0][sb][ss],lr[0][sb][ss+1]=ro[0][sb][ss+1],lr[0][sb][ss+2]=ro[0][sb][ss+2]}else{var c=si.ch[0].gr[gr];var d=this.header.mode_extension();var sfb=0;var i=0;var e=0,f=0,g=0;var h=((this.header.mode()==B.JOINT_STEREO)&&((d&0x2)!=0));var l=((this.header.mode()==B.JOINT_STEREO)&&((d&0x1)!=0));var m=((this.header.version()==B.MPEG2_LSF||this.header.version()==B.MPEG25_LSF));var n=c.scalefac_compress&1;for(;i<576;i++)is_pos[i]=7,is_ratio[i]=0;i=0;if(l){if((c.window_switching_flag!=0)&&(c.block_type==2)){if(c.mixed_block_flag!=0){var o=0;for(var j=0;j<3;j++){var p=0;p=2;for(sfb=12;sfb>=3;sfb--){i=L.sfBandIndex[a].s[sfb],e=L.sfBandIndex[a].s[sfb+1]-i,i=(i<<2)-i+(j+1)*e-1;while(e>0){if(ro[1][(i/18)|0][i%18]!=0.0)p=sfb,sfb=-10,e=-10;e--,i--}}sfb=p+1;if(sfb>o)o=sfb;while(sfb<12){f=L.sfBandIndex[a].s[sfb],sb=L.sfBandIndex[a].s[sfb+1]-f,i=(f<<2)-f+j*sb;for(;sb>0;sb--){is_pos[i]=b[1].s[j][sfb];if(is_pos[i]!=7)if(m)this.i_stereo_k_values(is_pos[i],n,i);else is_ratio[i]=L.TAN12[is_pos[i]];i++}sfb++}sfb=L.sfBandIndex[a].s[10],sb=L.sfBandIndex[a].s[11]-sfb,sfb=(sfb<<2)-sfb+j*sb,f=L.sfBandIndex[a].s[11],sb=L.sfBandIndex[a].s[12]-f,i=(f<<2)-f+j*sb;for(;sb>0;sb--){is_pos[i]=is_pos[sfb];if(m)k[0][i]=k[0][sfb],k[1][i]=k[1][sfb];else is_ratio[i]=is_ratio[sfb];i++}}if(o<=3){i=2,ss=17,sb=-1;while(i>=0){if(ro[1][i][ss]!=0.0)sb=(i<<4)+(i<<1)+ss,i=-1;else{ss--;if(ss<0)i--,ss=17}}i=0;while(L.sfBandIndex[a].l[i]<=sb)i++;sfb=i,i=L.sfBandIndex[a].l[i];for(;sfb<8;sfb++){sb=L.sfBandIndex[a].l[sfb+1]-L.sfBandIndex[a].l[sfb];for(;sb>0;sb--){is_pos[i]=b[1].l[sfb];if(is_pos[i]!=7)if(m)this.i_stereo_k_values(is_pos[i],n,i);else is_ratio[i]=L.TAN12[is_pos[i]];i++}}}}else{for(var j=0;j<3;j++){var p=0;p=-1;for(sfb=12;sfb>=0;sfb--){f=L.sfBandIndex[a].s[sfb],e=L.sfBandIndex[a].s[sfb+1]-f,i=(f<<2)-f+(j+1)*e-1;while(e>0){if(ro[1][(i/18)|0][i%18]!=0.0)p=sfb,sfb=-10,e=-10;e--,i--}}sfb=p+1;while(sfb<12){f=L.sfBandIndex[a].s[sfb],sb=L.sfBandIndex[a].s[sfb+1]-f,i=(f<<2)-f+j*sb;for(;sb>0;sb--){is_pos[i]=b[1].s[j][sfb];if(is_pos[i]!=7)if(m)this.i_stereo_k_values(is_pos[i],n,i);else is_ratio[i]=L.TAN12[is_pos[i]];i++}sfb++}f=L.sfBandIndex[a].s[10],g=L.sfBandIndex[a].s[11],sb=g-f,sfb=(f<<2)-f+j*sb,sb=L.sfBandIndex[a].s[12]-g,i=(g<<2)-g+j*sb;for(;sb>0;sb--){is_pos[i]=is_pos[sfb];if(m)k[0][i]=k[0][sfb],k[1][i]=k[1][sfb];else is_ratio[i]=is_ratio[sfb];i++}}}}else{i=31;ss=17;sb=0;while(i>=0){if(ro[1][i][ss]!=0.0)sb=(i<<4)+(i<<1)+ss,i=-1;else{ss--;if(ss<0)i--,ss=17}}i=0;while(L.sfBandIndex[a].l[i]<=sb)i++;sfb=i;i=L.sfBandIndex[a].l[i];for(;sfb<21;sfb++){sb=L.sfBandIndex[a].l[sfb+1]-L.sfBandIndex[a].l[sfb];for(;sb>0;sb--){is_pos[i]=b[1].l[sfb];if(is_pos[i]!=7)if(m)this.i_stereo_k_values(is_pos[i],n,i);else is_ratio[i]=L.TAN12[is_pos[i]];i++}}sfb=L.sfBandIndex[a].l[20];for(sb=576-L.sfBandIndex[a].l[21];(sb>0)&&(i<576);sb--){is_pos[i]=is_pos[sfb];if(m)k[0][i]=k[0][sfb],k[1][i]=k[1][sfb];else is_ratio[i]=is_ratio[sfb];i++}}}i=0;for(sb=0;sb<L.SBLIMIT;sb++)for(ss=0;ss<L.SSLIMIT;ss++){if(is_pos[i]==7){if(h)lr[0][sb][ss]=(ro[0][sb][ss]+ro[1][sb][ss])*0.707106781,lr[1][sb][ss]=(ro[0][sb][ss]-ro[1][sb][ss])*0.707106781;else lr[0][sb][ss]=ro[0][sb][ss],lr[1][sb][ss]=ro[1][sb][ss]}else if(l){if(m)lr[0][sb][ss]=ro[0][sb][ss]*k[0][i],lr[1][sb][ss]=ro[0][sb][ss]*k[1][i];else lr[1][sb][ss]=ro[0][sb][ss]/(1+is_ratio[i]),lr[0][sb][ss]=lr[1][sb][ss]*is_ratio[i]}i++;}}};L.prototype.do_downmix=function(){var lr=this.lr;for(var sb=0;sb<L.SSLIMIT;sb++)for(var ss=0;ss<L.SSLIMIT;ss+=3)lr[0][sb][ss]=(lr[0][sb][ss]+lr[1][sb][ss])*0.5,lr[0][sb][ss+1]=(lr[0][sb][ss+1]+lr[1][sb][ss+1])*0.5,lr[0][sb][ss+2]=(lr[0][sb][ss+2]+lr[1][sb][ss+2])*0.5};L.prototype.reorder=function(xr,ch,gr){var a=this.sfreq,si=this.si,b=this.out_1d,c=si.ch[ch].gr[gr],d=0,e=0,f=0,sfb=0,g=0,h=0,k=0,l=0,m=xr;if((c.window_switching_flag!=0)&&(c.block_type==2)){for(f=0;f<576;f++)b[f]=0.0;if(c.mixed_block_flag!=0){for(f=0;f<36;f++){var o=f%L.SSLIMIT;var p=((f-o)/L.SSLIMIT)|0;b[f]=m[p][o]}for(sfb=3;sfb<13;sfb++){g=L.sfBandIndex[a].s[sfb],h=L.sfBandIndex[a].s[sfb+1]-g;var n=(g<<2)-g;for(d=0,e=0;d<h;d++,e+=3){k=n+d,l=n+e;var o=k%L.SSLIMIT;var p=((k-o)/L.SSLIMIT)|0;b[l]=m[p][o],k+=h,l++,o=k%L.SSLIMIT,p=((k-o)/L.SSLIMIT)|0,b[l]=m[p][o],k+=h,l++,o=k%L.SSLIMIT,p=((k-o)/L.SSLIMIT)|0,b[l]=m[p][o]}}}else for(f=0;f<576;f++){var j=L.reorder_table[a][f];var o=j%L.SSLIMIT;var p=((j-o)/L.SSLIMIT)|0;b[f]=m[p][o]}}else{for(f=0;f<576;f++){var o=f%L.SSLIMIT;var p=((f-o)/L.SSLIMIT)|0;b[f]=m[p][o]}}};L.prototype.antialias=function(ch,gr){var si=this.si;var a=this.out_1d;var b=0,ss=0,c=0;var d=si.ch[ch].gr[gr];if((d.window_switching_flag!=0)&&(d.block_type==2)&&!(d.mixed_block_flag!=0))return;if((d.window_switching_flag!=0)&&(d.mixed_block_flag!=0)&&(d.block_type==2))c=18;else c=558;for(b=0;b<c;b+=18){for(ss=0;ss<8;ss++){var e=b+17-ss,f=b+18+ss;var bu=a[e],bd=a[f];a[e]=(bu*L.cs[ss])-(bd*L.ca[ss]),a[f]=(bd*L.cs[ss])+(bu*L.ca[ss])}}};var tsOutCopy=new Float32Array(18);var rawout=new Float32Array(36);L.prototype.hybrid=function(ch,gr){var si=this.si,a=this.out_1d,bt=0,b=0,c=si.ch[ch].gr[gr],d=null,e=null;for(b=0;b<576;b+=18)bt=((c.window_switching_flag!=0)&&(c.mixed_block_flag!=0)&&(b<36))?0:c.block_type,d=a,fn0(d,0+b,tsOutCopy,0,18),this.inv_mdct(tsOutCopy,rawout,bt),fn0(tsOutCopy,0,d,0+b,18),e=this.prevblck,d[0+b]=rawout[0]+e[ch][b+0],e[ch][b+0]=rawout[18],d[1+b]=rawout[1]+e[ch][b+1],e[ch][b+1]=rawout[19],d[2+b]=rawout[2]+e[ch][b+2],e[ch][b+2]=rawout[20],d[3+b]=rawout[3]+e[ch][b+3],e[ch][b+3]=rawout[21],d[4+b]=rawout[4]+e[ch][b+4],e[ch][b+4]=rawout[22],d[5+b]=rawout[5]+e[ch][b+5],e[ch][b+5]=rawout[23],d[6+b]=rawout[6]+e[ch][b+6],e[ch][b+6]=rawout[24],d[7+b]=rawout[7]+e[ch][b+7],e[ch][b+7]=rawout[25],d[8+b]=rawout[8]+e[ch][b+8],e[ch][b+8]=rawout[26],d[9+b]=rawout[9]+e[ch][b+9],e[ch][b+9]=rawout[27],d[10+b]=rawout[10]+e[ch][b+10],e[ch][b+10]=rawout[28],d[11+b]=rawout[11]+e[ch][b+11],e[ch][b+11]=rawout[29],d[12+b]=rawout[12]+e[ch][b+12],e[ch][b+12]=rawout[30],d[13+b]=rawout[13]+e[ch][b+13],e[ch][b+13]=rawout[31],d[14+b]=rawout[14]+e[ch][b+14],e[ch][b+14]=rawout[32],d[15+b]=rawout[15]+e[ch][b+15],e[ch][b+15]=rawout[33],d[16+b]=rawout[16]+e[ch][b+16],e[ch][b+16]=rawout[34],d[17+b]=rawout[17]+e[ch][b+17],e[ch][b+17]=rawout[35]};L.win=[new Float32Array([-1.6141214951E-02,-5.3603178919E-02,-1.0070713296E-01,-1.6280817573E-01,-4.9999999679E-01,-3.8388735032E-01,-6.2061144372E-01,-1.1659756083E+00,-3.8720752656E+00,-4.2256286556E+00,-1.5195289984E+00,-9.7416483388E-01,-7.3744074053E-01,-1.2071067773E+00,-5.1636156596E-01,-4.5426052317E-01,-4.0715656898E-01,-3.6969460527E-01,-3.3876269197E-01,-3.1242222492E-01,-2.8939587111E-01,-2.6880081906E-01,-5.0000000266E-01,-2.3251417468E-01,-2.1596714708E-01,-2.0004979098E-01,-1.8449493497E-01,-1.6905846094E-01,-1.5350360518E-01,-1.3758624925E-01,-1.2103922149E-01,-2.0710679058E-01,-8.4752577594E-02,-6.4157525656E-02,-4.1131172614E-02,-1.4790705759E-02]),new Float32Array([-1.6141214951E-02,-5.3603178919E-02,-1.0070713296E-01,-1.6280817573E-01,-4.9999999679E-01,-3.8388735032E-01,-6.2061144372E-01,-1.1659756083E+00,-3.8720752656E+00,-4.2256286556E+00,-1.5195289984E+00,-9.7416483388E-01,-7.3744074053E-01,-1.2071067773E+00,-5.1636156596E-01,-4.5426052317E-01,-4.0715656898E-01,-3.6969460527E-01,-3.3908542600E-01,-3.1511810350E-01,-2.9642226150E-01,-2.8184548650E-01,-5.4119610000E-01,-2.6213228100E-01,-2.5387916537E-01,-2.3296291359E-01,-1.9852728987E-01,-1.5233534808E-01,-9.6496400054E-02,-3.3423828516E-02,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00]),new Float32Array([-4.8300800645E-02,-1.5715656932E-01,-2.8325045177E-01,-4.2953747763E-01,-1.2071067795E+00,-8.2426483178E-01,-1.1451749106E+00,-1.7695290101E+00,-4.5470225061E+00,-3.4890531002E+00,-7.3296292804E-01,-1.5076514758E-01,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00]),new Float32Array([0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,0.0000000000E+00,-1.5076513660E-01,-7.3296291107E-01,-3.4890530566E+00,-4.5470224727E+00,-1.7695290031E+00,-1.1451749092E+00,-8.3137738100E-01,-1.3065629650E+00,-5.4142014250E-01,-4.6528974900E-01,-4.1066990750E-01,-3.7004680800E-01,-3.3876269197E-01,-3.1242222492E-01,-2.8939587111E-01,-2.6880081906E-01,-5.0000000266E-01,-2.3251417468E-01,-2.1596714708E-01,-2.0004979098E-01,-1.8449493497E-01,-1.6905846094E-01,-1.5350360518E-01,-1.3758624925E-01,-1.2103922149E-01,-2.0710679058E-01,-8.4752577594E-02,-6.4157525656E-02,-4.1131172614E-02,-1.4790705759E-02])];L.prototype.inv_mdct=function(a,b,c){var i=0,h0=0,h1=0,h2=0,h3=0,h4=0,h5=0,h6=0,h7=0,h8=0,h9=0,g0=0,g1=0,g2=0,g3=0,g4=0,g5=0,g6=0,g7=0;if(c==2){b[0]=0,b[1]=0,b[2]=0,b[3]=0,b[4]=0,b[5]=0,b[6]=0,b[7]=0,b[8]=0,b[9]=0,b[10]=0,b[11]=0,b[12]=0,b[13]=0,b[14]=0,b[15]=0,b[16]=0,b[17]=0,b[18]=0,b[19]=0,b[20]=0,b[21]=0,b[22]=0,b[23]=0,b[24]=0,b[25]=0,b[26]=0,b[27]=0,b[28]=0,b[29]=0,b[30]=0,b[31]=0,b[32]=0,b[33]=0,b[34]=0,b[35]=0;var f=0;for(i=0;i<3;i++){a[15+i]+=a[12+i],a[12+i]+=a[9+i],a[9+i]+=a[6+i],a[6+i]+=a[3+i],a[3+i]+=a[0+i],a[15+i]+=a[9+i],a[9+i]+=a[3+i];var j,k,l=0;k=a[12+i]*0.500000000,j=a[6+i]*0.866025403,l=a[0+i]+k,h1=a[0+i]-a[12+i],h0=l+j,h2=l-j,k=a[15+i]*0.500000000,j=a[9+i]*0.866025403,l=a[3+i]+k,h4=a[3+i]-a[15+i],h5=l+j,h3=l-j,h3*=1.931851653,h4*=0.707106781,h5*=0.517638090;var m=h0;h0+=h5,h5=m-h5,m=h1,h1+=h4,h4=m-h4,m=h2,h2+=h3,h3=m-h3,h0*=0.504314480,h1*=0.541196100,h2*=0.630236207,h3*=0.821339815,h4*=1.306562965,h5*=3.830648788,h8=-h0*0.793353340,h9=-h0*0.608761429,h7=-h1*0.923879532,g0=-h1*0.382683432,h6=-h2*0.991444861,g1=-h2*0.130526192,h0=h3,h1=h4*0.382683432,h2=h5*0.608761429,h3=-h5*0.793353340,h4=-h4*0.923879532,h5=-h0*0.991444861,h0*=0.130526192,b[f+6]+=h0,b[f+7]+=h1,b[f+8]+=h2,b[f+9]+=h3,b[f+10]+=h4,b[f+11]+=h5,b[f+12]+=h6,b[f+13]+=h7,b[f+14]+=h8,b[f+15]+=h9,b[f+16]+=g0,b[f+17]+=g1,f+=6}}else{a[17]+=a[16],a[16]+=a[15],a[15]+=a[14],a[14]+=a[13],a[13]+=a[12],a[12]+=a[11],a[11]+=a[10],a[10]+=a[9],a[9]+=a[8],a[8]+=a[7],a[7]+=a[6],a[6]+=a[5],a[5]+=a[4],a[4]+=a[3],a[3]+=a[2],a[2]+=a[1],a[1]+=a[0],a[17]+=a[15],a[15]+=a[13],a[13]+=a[11],a[11]+=a[9],a[9]+=a[7],a[7]+=a[5],a[5]+=a[3],a[3]+=a[1];var l4=0,l5=0,l6=0,l7=0,l8=0,l0=0,l1=0,l2=0,l3=0,k0,k1,k2,k3,k4,k5,k6,k7,k8;var n=a[0]+a[0];var p=n+a[12];l4=p+a[4]*1.8793852415718+a[8]*1.532088886238+a[16]*0.34729635533386,l5=n+a[4]-a[8]-a[12]-a[12]-a[16],l6=p-a[4]*0.34729635533386-a[8]*1.8793852415718+a[16]*1.532088886238,l7=p-a[4]*1.532088886238+a[8]*0.34729635533386-a[16]*1.8793852415718,l8=a[0]-a[4]+a[8]-a[12]+a[16];var q=a[6]*1.732050808;l0=a[2]*1.9696155060244+q+a[10]*1.2855752193731+a[14]*0.68404028665134,l1=(a[2]-a[10]-a[14])*1.732050808,l2=a[2]*1.2855752193731-q-a[10]*0.68404028665134+a[14]*1.9696155060244,l3=a[2]*0.68404028665134-q+a[10]*1.9696155060244-a[14]*1.2855752193731;var r=a[0+1]+a[0+1];var s=r+a[12+1];k0=s+a[4+1]*1.8793852415718+a[8+1]*1.532088886238+a[16+1]*0.34729635533386,k1=r+a[4+1]-a[8+1]-a[12+1]-a[12+1]-a[16+1],k2=s-a[4+1]*0.34729635533386-a[8+1]*1.8793852415718+a[16+1]*1.532088886238,k3=s-a[4+1]*1.532088886238+a[8+1]*0.34729635533386-a[16+1]*1.8793852415718,k4=(a[0+1]-a[4+1]+a[8+1]-a[12+1]+a[16+1])*0.707106781;var t=a[6+1]*1.732050808;k5=a[2+1]*1.9696155060244+t+a[10+1]*1.2855752193731+a[14+1]*0.68404028665134,k6=(a[2+1]-a[10+1]-a[14+1])*1.732050808,k7=a[2+1]*1.2855752193731-t-a[10+1]*0.68404028665134+a[14+1]*1.9696155060244,k8=a[2+1]*0.68404028665134-t+a[10+1]*1.9696155060244-a[14+1]*1.2855752193731;var e,o=0;e=l4+l0,o=(k0+k5)*0.501909918,h0=e+o,g7=e-o,e=l5+l1,o=(k1+k6)*0.517638090,h1=e+o,g6=e-o,e=l6+l2,o=(k2+k7)*0.551688959,h2=e+o,g5=e-o,e=l7+l3,o=(k3+k8)*0.610387294,h3=e+o,g4=e-o,h4=l8+k4,g3=l8-k4,e=l7-l3,o=(k3-k8)*0.871723397,h5=e+o,g2=e-o,e=l6-l2,o=(k2-k7)*1.183100792,h6=e+o,g1=e-o,e=l5-l1,o=(k1-k6)*1.931851653,h7=e+o,g0=e-o,e=l4-l0,o=(k0-k5)*5.736856623,h8=e+o,h9=e-o;var d=L.win[c];b[0]=-h9*d[0],b[1]=-g0*d[1],b[2]=-g1*d[2],b[3]=-g2*d[3],b[4]=-g3*d[4],b[5]=-g4*d[5],b[6]=-g5*d[6],b[7]=-g6*d[7],b[8]=-g7*d[8],b[9]=g7*d[9],b[10]=g6*d[10],b[11]=g5*d[11],b[12]=g4*d[12],b[13]=g3*d[13],b[14]=g2*d[14],b[15]=g1*d[15],b[16]=g0*d[16],b[17]=h9*d[17],b[18]=h8*d[18],b[19]=h7*d[19],b[20]=h6*d[20],b[21]=h5*d[21],b[22]=h4*d[22],b[23]=h3*d[23],b[24]=h2*d[24],b[25]=h1*d[25],b[26]=h0*d[26],b[27]=h0*d[27],b[28]=h1*d[28],b[29]=h2*d[29],b[30]=h3*d[30],b[31]=h4*d[31],b[32]=h5*d[32],b[33]=h6*d[33],b[34]=h7*d[34],b[35]=h8*d[35]}};var M=function(a,b){this.buffer=new Float32Array(M.OBUFFERSIZE),this.bufferp=new Int32Array(M.MAXCHANNELS),this.channels=b,this.frequency=a;for(var i=0;i<b;++i)this.bufferp[i]=i};M.OBUFFERSIZE=2*1152,M.MAXCHANNELS=2;M.prototype.getChannelCount=function(){return this.channels};M.prototype.getSampleFrequency=function(){return this.frequency};M.prototype.getBuffer=function(){return this.buffer};M.prototype.getBufferLength=function(){return this.bufferp[0]};M.prototype.write_buffer=function(){};M.prototype.clear_buffer=function(){for(var i=0;i<this.channels;++i)this.bufferp[i]=i};M.prototype.appendSamples=function(a,f){var b=this.bufferp[a],s;for(var i=0;i<32;)s=f[i++],this.buffer[b]=s,b+=this.channels;this.bufferp[a]=b};var N=function(){this.output=null,this.initialized=false};N.prototype.setOutputBuffer=function(_){this.output=_};N.prototype.initialize=function(_){var a=1,b=_.mode();var c=b==B.SINGLE_CHANNEL?1:2;if(this.output==null)this.output=new M(_.frequency(),c);this.filter1=new E(0,a,null);if(c==2)this.filter2=new E(1,a,null);this.outputChannels=c,this.outputFrequency=_.frequency(),this.initialized=true};N.prototype.decodeFrame=function(_,a){if(!this.initialized)this.initialize(_);this.output.clear_buffer();var b=this.retrieveDecoder(_,a);b.decodeFrame();this.output.write_buffer(1);return this.output};N.prototype.retrieveDecoder=function(_,a){if(this.l3decoder==null)this.l3decoder=new L(a,_,this.filter1,this.filter2,this.output);return this.l3decoder};return{BitStream:A,Decoder:N,Header:B}}());
 /* 
  * EAAQ2007
  * 
  * NELLYMOSER ASAO IN JAVASCRIPT ES5
  */
-var AT_ASAO=(function(){var _1=function(){this.bytePos=0,this.bitPos=0};_1.prototype.push=function(val,len,buf){if(this.bitPos==0)buf[this.bytePos]=val;else buf[this.bytePos]|=val<<this.bitPos;this.bitPos+=len;if(this.bitPos>=8){this.bytePos++,this.bitPos-=8;if(this.bitPos>0)buf[this.bytePos]=(val>>(len-this.bitPos))}},_1.prototype.pop=function(a,b){var c=(b[this.bytePos]&0xff)>>this.bitPos,d=8-this.bitPos;if(a>=d){this.bytePos++;if(a>d)c|=b[this.bytePos]<<d}this.bitPos=(this.bitPos+a)&7;return c&((1<<a)-1)};var _2=function(a){this.value=0,this.scale=0;if(a==0){this.value=a,this.scale=31;return}else if(a >=(1<<30)){this.value=0,this.scale=0;return}var v=a,s=0;if(v>0){do v<<=1,++s;while(v<(1<<30))}else{var b=1<<31;do v<<=1,++s;while(v>b+(1<<30))}this.value=v,this.scale=s},_o1=[0,2,4,6,8,10,12,14,16,18,21,24,28,32,37,43,49,56,64,73,83,95,109,124],_o2=[6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,0,0,0,0,0,0,0,0,0],_t0=[2,2,2,2,2,2,2,2,2,3,3,4,4,5,6,6,7,8,9,10,12,14,15,0],_t1=[3134,5342,6870,7792,8569,9185,9744,10191,10631,11061,11434,11770,12116,12513,12925,13300,13674,14027,14352,14716,15117,15477,15824,16157,16513,16804,17090,17401,17679,17948,18238,18520,18764,19078,19381,19640,19921,20205,20500,20813,21162,21465,21794,22137,22453,22756,23067,23350,23636,23926,24227,24521,24819,25107,25414,25730,26120,26497,26895,27344,27877,28463,29426,31355],_t2=[-11725,-9420,-7910,-6801,-5948,-5233,-4599,-4039,-3507,-3030,-2596,-2170,-1774,-1383,-1016,-660,-329,-1,337,696,1085,1512,1962,2433,2968,3569,4314,5279,6622,8154,10076,12975],_t3=[0,-0.847256005,0.722470999,-1.52474797,-0.453148007,0.375360996,1.47178996,-1.98225796,-1.19293797,-0.582937002,-0.0693780035,0.390956998,0.906920016,1.486274,2.22154093,-2.38878703,-1.80675399,-1.41054201,-1.07736099,-0.799501002,-0.555810988,-0.333402008,-0.132449001,0.0568020009,0.254877001,0.477355003,0.738685012,1.04430604,1.39544594,1.80987501,2.39187598,-2.38938308,-1.98846805,-1.75140405,-1.56431198,-1.39221299,-1.216465,-1.04694998,-0.890510023,-0.764558017,-0.645457983,-0.52592802,-0.405954987,-0.302971989,-0.209690005,-0.123986997,-0.0479229987,0.025773,0.100134,0.173718005,0.258554012,0.352290004,0.456988007,0.576775014,0.700316012,0.842552006,1.00938797,1.18213499,1.35345602,1.53208196,1.73326194,1.97223496,2.39781404,-2.5756309,-2.05733204,-1.89849198,-1.77278101,-1.66626,-1.57421803,-1.49933195,-1.43166399,-1.36522806,-1.30009902,-1.22809303,-1.15885794,-1.09212506,-1.013574,-0.920284986,-0.828705013,-0.737488985,-0.644775987,-0.559094012,-0.485713989,-0.411031991,-0.345970005,-0.285115987,-0.234162003,-0.187058002,-0.144250005,-0.110716999,-0.0739680007,-0.0365610011,-0.00732900016,0.0203610007,0.0479039997,0.0751969963,0.0980999991,0.122038998,0.145899996,0.169434994,0.197045997,0.225243002,0.255686998,0.287010014,0.319709986,0.352582991,0.388906986,0.433492005,0.476945996,0.520482004,0.564453006,0.612204015,0.668592989,0.734165013,0.803215981,0.878404021,0.956620991,1.03970695,1.12937701,1.22111595,1.30802798,1.40248001,1.50568199,1.62277305,1.77249599,1.94308805,2.29039311,0],_t4=[0.999981225,0.999529421,0.998475611,0.996820271,0.994564593,0.991709828,0.988257587,0.984210074,0.979569793,0.974339426,0.968522072,0.962121427,0.955141187,0.947585583,0.939459205,0.930767,0.921513975,0.911705971,0.901348829,0.890448689,0.879012227,0.867046177,0.854557991,0.841554999,0.828045011,0.81403631,0.799537301,0.784556627,0.769103289,0.753186822,0.736816585,0.720002472,0.702754676,0.685083687,0.666999876,0.64851439,0.629638195,0.610382795,0.590759695,0.570780694,0.550458014,0.529803574,0.50883007,0.487550199,0.465976506,0.444122106,0.422000289,0.399624199,0.377007395,0.354163498,0.331106305,0.307849586,0.284407496,0.260794103,0.237023607,0.213110298,0.189068705,0.164913103,0.1406582,0.116318598,0.0919089988,0.0674438998,0.0429382995,0.0184067003],_t5=[0.125,0.124962397,0.124849401,0.124661297,0.124398097,0.124059901,0.123647101,0.123159699,0.122598201,0.121962801,0.1212539,0.120471999,0.119617499,0.118690997,0.117693,0.116624102,0.115484901,0.114276201,0.112998702,0.111653,0.110240199,0.108760901,0.107216097,0.105606697,0.103933699,0.102198102,0.100400902,0.0985433012,0.0966262966,0.094651103,0.0926188976,0.0905309021,0.0883883014,0.0861926004,0.0839449018,0.0816465989,0.0792991966,0.076903902,0.0744623989,0.0719759986,0.069446303,0.0668746978,0.0642627999,0.0616123006,0.0589246005,0.0562013984,0.0534444004,0.0506552011,0.0478353985,0.0449868999,0.0421111993,0.0392102003,0.0362856016,0.0333391018,0.0303725004,0.0273876991,0.0243862998,0.0213702004,0.0183412991,0.0153013002,0.0122520998,0.0091955997,0.00613350002,0.00306769996],_t6=[-0.00613590004,-0.0306748003,-0.0551952012,-0.0796824023,-0.104121603,-0.128498107,-0.152797207,-0.177004203,-0.201104596,-0.225083902,-0.248927593,-0.272621393,-0.296150893,-0.319501996,-0.342660695,-0.365613014,-0.388345003,-0.410843194,-0.433093786,-0.455083609,-0.47679919,-0.498227686,-0.519356012,-0.540171504,-0.560661614,-0.580814004,-0.600616515,-0.620057225,-0.639124393,-0.657806695,-0.676092684,-0.693971515,-0.711432219,-0.728464425,-0.745057821,-0.761202395,-0.77688849,-0.792106628,-0.806847572,-0.8211025,-0.834862888,-0.848120272,-0.860866904,-0.873094976,-0.884797096,-0.895966172,-0.906595707,-0.916679084,-0.926210225,-0.935183525,-0.943593502,-0.95143503,-0.958703518,-0.965394378,-0.971503913,-0.977028072,-0.981963873,-0.986308098,-0.990058184,-0.993211925,-0.995767415,-0.997723103,-0.999077678,-0.999830604],_t7=[0.00613590004,0.0184067003,0.0306748003,0.0429382995,0.0551952012,0.0674438998,0.0796824023,0.0919089988,0.104121603,0.116318598,0.128498107,0.1406582,0.152797207,0.164913103,0.177004203,0.189068705,0.201104596,0.213110298,0.225083902,0.237023607,0.248927593,0.260794103,0.272621393,0.284407496,0.296150893,0.307849586,0.319501996,0.331106305,0.342660695,0.354163498,0.365613014,0.377007395,0.388345003,0.399624199,0.410843194,0.422000289,0.433093786,0.444122106,0.455083609,0.465976506,0.47679919,0.487550199,0.498227686,0.50883007,0.519356012,0.529803574,0.540171504,0.550458014,0.560661614,0.570780694,0.580814004,0.590759695,0.600616515,0.610382795,0.620057225,0.629638195,0.639124393,0.64851439,0.657806695,0.666999876,0.676092684,0.685083687,0.693971515,0.702754676,0.711432219,0.720002472,0.728464425,0.736816585,0.745057821,0.753186822,0.761202395,0.769103289,0.77688849,0.784556627,0.792106628,0.799537301,0.806847572,0.81403631,0.8211025,0.828045011,0.834862888,0.841554999,0.848120272,0.854557991,0.860866904,0.867046177,0.873094976,0.879012227,0.884797096,0.890448689,0.895966172,0.901348829,0.906595707,0.911705971,0.916679084,0.921513975,0.926210225,0.930767,0.935183525,0.939459205,0.943593502,0.947585583,0.95143503,0.955141187,0.958703518,0.962121427,0.965394378,0.968522072,0.971503913,0.974339426,0.977028072,0.979569793,0.981963873,0.984210074,0.986308098,0.988257587,0.990058184,0.991709828,0.993211925,0.994564593,0.995767415,0.996820271,0.997723103,0.998475611,0.999077678,0.999529421,0.999830604,0.999981225],_t8=[32767,30840,29127,27594,26214,24966,23831,22795,21845,20972,20165,19418,18725,18079,17476,16913,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],_t9=[0,0.0122715384,0.024541229,0.0368072242,0.0490676723,0.061320737,0.0735645667,0.0857973099,0.0980171412,0.110222213,0.122410677,0.134580716,0.146730468,0.158858135,0.170961887,0.183039889,0.195090324,0.207111374,0.219101235,0.231058106,0.242980182,0.254865646,0.266712755,0.27851969,0.290284693,0.302005947,0.313681751,0.32531029,0.336889863,0.348418683,0.359895051,0.371317178,0.382683426,0.393992037,0.405241311,0.416429549,0.427555084,0.438616246,0.449611336,0.460538715,0.471396744,0.482183784,0.492898196,0.50353837,0.514102757,0.524589658,0.534997642,0.545324981,0.555570245,0.565731823,0.575808167,0.585797846,0.59569931,0.605511069,0.615231574,0.624859512,0.634393275,0.643831551,0.653172851,0.662415802,0.671558976,0.680601001,0.689540565,0.698376238,0.707106769,0.715730846,0.724247098,0.732654274,0.740951121,0.749136388,0.757208824,0.765167296,0.773010433,0.780737221,0.78834641,0.795836926,0.803207517,0.81045723,0.817584813,0.824589312,0.831469595,0.838224709,0.84485358,0.851355195,0.857728601,0.863972843,0.870086968,0.876070082,0.881921232,0.887639642,0.893224299,0.898674488,0.903989315,0.909168005,0.914209783,0.919113874,0.923879504,0.928506076,0.932992816,0.937339008,0.941544056,0.945607305,0.949528158,0.953306019,0.956940353,0.960430503,0.963776052,0.966976464,0.970031261,0.972939968,0.975702107,0.97831738,0.980785251,0.983105481,0.985277653,0.987301409,0.989176512,0.990902662,0.992479503,0.993906975,0.99518472,0.996312618,0.997290432,0.998118103,0.99879545,0.999322355,0.999698818,0.999924719,1],_3=function(a){this.value=0,this.shift=0;if(a==124){this.value=4228,this.shift=19;return}else if(a==0){this.value=0,this.shift=0;return}var b=((~a>>>31)<<1)-1,c=a*b,d=-1;while((c&(1<<15))==0)c<<=1,d++;c>>=1;this.shift=27-d;var e=_t8[(c-0x3e00)>>10],f=c*e;f=(1<<30)-f,f+=(1<<14),f>>=15,f*=e,f+=(1<<14),f>>=15;var g=f;f*=c,f=(1<<29)-f,f+=(1<<14),f>>=15,f*=g,f+=(1<<13),f>>=14,f*=b;if(f>32767&&b==1)f=32767;else if(f<-32768&&b==-1)f=-32768;this.value=f},_f1=function(a,b,c,e,f){var d=0;if(c<=0)return d|0;var g=1<<(b-1);for(var i=0;i<c;++i){var h=a[i]-f;if(h<0)h=0;else h=(h+g)>>b;d+=Math.min(h,e)}return d|0},_f2=function(a,b,c,d){var e=0;for(var i=0;i<b;++i)if(a[i]>e)e=a[i];var f=0,g=new _2(e);f=g.scale-16;var h=new Int16Array(124);if(f<0)for(var i=0;i<b;++i)h[i]=(a[i]>>-f);else for(var i=0;i<b;++i)h[i]=(a[i]<<f);var k=new _3(b);for(var i=0;i<b;++i)h[i]=((h[i]*3)>>2);var l=0;for(var i=0;i<b;++i)l+=h[i];f+=11,l-=c<<f;var m=0,n=l-(c<<f);g=new _2(n),m=((n>>16)*k.value)>>15;var o=31-k.shift-g.scale;if(o>=0)m<<=o;else m>>=-o;var p=_f1(h,f,b,6,m);if(p!=c){var a1=(p-c),a2=0;if(a1<=0)for(;a1>=-16384;a1<<=1)a2++;else for(;a1<16384;a1<<=1)a2++;var a3=(a1*k.value)>>15;a2=f-(k.shift+a2-15);if(a2>=0)a3<<=a2;else a3>>=-a2;var a4=1,b1=0,b2=0;for(;;){b1=p,b2=m,m+=a3,p=_f1(h,f,b,6,m);if(++a4>19)break;if((p-c)*(b1-c)<=0)break};if(p!=c){var b3=0,b4=0,b5=0;if(p>c)b3=m,m=b2,b4=p,b5=b1;else b3=b2,b4=b1,b5=p;while(p!=c&&a4<20){var c1=(m+b3)>>1;p=_f1(h,f,b,6,c1);++a4;if(p>c)b3=c1,b4=p;else m=c1,b5=p}var c2=Math.abs((b4-c)|0),c3=Math.abs((b5-c)|0);if(c2<c3)m=b3,p=b4;else p=b5}}for(var i=0;i<b;++i){var d1=h[i]-m;if(d1>=0)d1=(d1+(1<<(f-1)))>>f;else d1=0;d[i]=Math.min(d1,6)}if(p>c){var i=0,d2=0;for(;d2<c;++i)d2+=d[i];d2-=d[i-1];d[i-1]=c-d2;p=c;for(;i<b;++i)d[i]=0}return(c-p)|0},_f3=function(a,b,c){var f=c<<1,j=1;for(var i=1;i<f;i+=2){if(i<j){var d=a[b+i];a[b+i]=a[b+j],a[b+j]=d;var e=a[b+i-1];a[b+i-1]=a[b+j-1],a[b+j-1]=e}var x=c;while(x>1&&x<j)j-=x,x>>=1;j+=x}},_f4=function(a,b,c){var d=1<<c,j=0;_f3(a,b,d);for(var i=(d>>1);i>0;--i,j+=4){var j0=a[b+j],j1=a[b+j+1],j2=a[b+j+2],j3=a[b+j+3];a[b+j]=j0+j2,a[b+j+1]=j1+j3,a[b+j+2]=j0-j2,a[b+j+3]=j1-j3};j=0;for(var i=(d>>2);i>0;--i,j+=8){var j0=a[b+j],j1=a[b+j+1],j2=a[b+j+2],j3=a[b+j+3],j4=a[b+j+4],j5=a[b+j+5],j6=a[b+j+6],j7=a[b+j+7];a[b+j]=j0+j4,a[b+j+1]=j1+j5,a[b+j+2]=j2+j7,a[b+j+3]=j3-j6,a[b+j+4]=j0-j4,a[b+j+5]=j1-j5,a[b+j+6]=j2-j7,a[b+j+7]=j3+j6}var i=0,x=(d>>3),y=64,z=4;for(var idx1=c-2;idx1>0;--idx1,z<<=1,y>>=1,x>>=1){j=0;for(var idx2=x;idx2!=0;--idx2,j+=z<<1){for(var idx3=z>>1;idx3>0;--idx3,j+=2,i+=y){var k=j+(z<<1),j0=a[b+j],j1=a[b+j+1],k0=a[b+k],k1=a[b+k+1];a[b+k]=(j0-(k0*_t9[128-i]+k1*_t9[i])),a[b+j]=(j0+(k0*_t9[128-i]+k1*_t9[i])),a[b+k+1]=(j1+(k0*_t9[i]-k1*_t9[128-i])),a[b+j+1]=(j1-(k0*_t9[i]-k1*_t9[128-i]))};for(var idx4=z>>1;idx4>0;--idx4,j+=2,i-=y){var k=j+(z<<1),j0=a[b+j],j1=a[b+j+1],k0=a[b+k],k1=a[b+k+1];a[b+k]=(j0+(k0*_t9[128-i]-k1*_t9[i])),a[b+j]=(j0-(k0*_t9[128-i]-k1*_t9[i])),a[b+k+1]=(j1+(k1*_t9[128-i]+k0*_t9[i])),a[b+j+1]=(j1-(k1*_t9[128-i]+k0*_t9[i]))}}}},_f5=function(a,b,c,d,e){var f=1<<c,g=(f>>1)-1,h=f>>2;for(var i=0;i<h;++i){var i2=i<<1,j=f-1-i2,k=j-1,in_i2=a[b+i2],in_i2_1=a[b+i2+1],in_j=a[b+j],in_k=a[b+k];d[e+i2]=(_t4[i]*in_i2-_t6[i]*in_j),d[e+i2+1]=(in_j*_t4[i]+in_i2*_t6[i]),d[e+k]=(_t4[g-i]*in_k-_t6[g-i]*in_i2_1),d[e+j]=(in_i2_1*_t4[g-i]+in_k*_t6[g-i])};_f4(d,e,c-1);var l=d[e+f-1],m=d[e+f-2];d[e]=_t5[0]*d[e],d[e+f-1]=d[e+1]*-_t5[0],d[e+f-2]=_t5[g]*d[e+f-2]+_t5[1]*l,d[e+1]=m*_t5[1]-l*_t5[g];var o=f-3,p=g,j=3;for(var i=1;i<h;++i,--p,o-=2,j+=2){var q=d[e+o],r=d[e+o-1],s=d[e+j],t=d[e+j-1];d[e+j-1]=(_t5[p]*s+_t5[(j-1)>>1]*t),d[e+j]=(r*_t5[(j+1)>>1]-q*_t5[p-1]),d[e+o]=(t*_t5[p]-s*_t5[(j-1)>>1]),d[e+o-1]=(_t5[(j+1)>>1]*q+_t5[p-1]*r)}},_f6=function(a,b,c,d,e){var f=1<<c,g=f>>2,y=f-1,x=f>>1,j=x-1,i=0;_f5(b,0,c,d,e);for(;i<g;++i,--j,++x,--y){var h=a[i],k=a[j],l=d[e+x],m=d[e+y];a[i]=-d[e+j],a[j]=-d[e+i],d[e+i]=(h*_t7[y]+l*_t7[i]),d[e+j]=(k*_t7[x]+m*_t7[j]),d[e+x]=(_t7[x]*-m+_t7[j]*k),d[e+y]=(_t7[y]*-l+_t7[i]*h)}},_f7=function(a,b,c){var d=new Uint8Array(124),e1=new Float32Array(128),e2=new Float32Array(124),e3=new Float32Array(124),f=new Int32Array(124),o=new _1;var g=o.pop(_o2[0],b);d[0]=g,e1[0]=_t1[g];for(var i=1;i<23;i++)g=o.pop(_o2[i],b),d[i]=g,e1[i]=e1[i-1]+_t2[g];for(var i=0;i<23;i++){var h=Math.pow(2.0,e1[i]*(0.5*0.0009765625)),k=_o1[i],l=_o1[i+1];for(;k<l;++k)e3[k]=e1[i],e2[k]=h}var m=_f2(e3,124,198,f);for(var n=0;n<256;n+=128){for(var i=0;i<124;++i){var h=f[i],k=e2[i];if(h>0){var l=1<<h;g=o.pop(h,b),d[i]=g,k*=_t3[l-1+g]}else{var p=Math.random()*4294967296.0;if(p<(1<<30)+(1<<14))k*=-0.707099974;else k*=0.707099974}e1[i]=k;};for(var i=124;i<128;++i)e1[i]=0;for(var i=m;i>0;i-=8){if(i>8)o.pop(8,b);else{o.pop(i,b);break}};_f6(a,e1,7,c,n)}},_f8=function(a,b,c,d){var e=0;var f=Math.abs(a-b[c]);for(var i=c;i<d;++i){var g=Math.abs(a-b[i]);if(g<f)f=g,e=i-c}return e},_f9=function(a,b,c,d){var e=c,f=d;do{var g=(e+f)>>1;if(a>b[g])e=g;else f=g} while(f-e>1);if(f!=d)if(a-b[e]>b[f]-a)e=f;return e-c},_f10=function(a,b,c,d,e,f){var g=1<<d,h=g>>2,y=g-1,x=g>>1,j=x-1,i=0;for(;i<h;++i,++x,--y,--j)e[f+x]=a[i],e[f+y]=a[j],e[f+i]=-b[c+j]*_t7[x]-b[c+x]*_t7[j],e[f+j]=-b[c+y]*_t7[i]-b[c+i]*_t7[y],a[i]=b[c+i]*_t7[i]-b[c+y]*_t7[y],a[j]=b[c+j]*_t7[j]-b[c+x]*_t7[x];_f5(e,f,d,e,f)},_f11=function(q,w,e){var c=new Float32Array(256),d=new Float32Array(23),f=new Float32Array(23),g=new Float32Array(124),h=new Float32Array(124),j=new Int32Array(124),k=new _1;_f10(q,w,0,7,c,0);_f10(q,w,128,7,c,128);for(var i=0;i<23;++i){var l=_o1[i],m=_o1[i+1],n=0.0;for(;l<m;++l){var a=c[l],b=c[l+128];n+=a*a+b*b};var o=Math.max(1.0,n/(_t0[i]<<1));d[i]=Math.round(Math.log(o)*(1.44269502*1024.0))};var r=_f8(d[0],_t1,0,64);f[0]=_t1[r];k.push(r,_o2[0],e);for(var i=1;i<23;++i){r=_f8(d[i]-f[i-1],_t2,0,32);f[i]=f[i-1]+_t2[r];k.push(r,_o2[i],e)};for(var i=0;i<23;++i)d[i]=(1.0/Math.pow(2.0,f[i]*(0.5*0.0009765625)));for(var i=0;i<23;++i){var l=_o1[i],m=_o1[i+1];for(;l<m;++l)g[l]=f[i],h[l]=d[i]}var s=_f2(g,124,198,j);for(var u=0;u<256;u+=128){for(var i=0;i<124;++i){var p=j[i];if(p>0){var t=1<<p;r=_f9(h[i]*c[u+i],_t3,t-1,(t<<1)-1);k.push(r,p,e)}}for(var i=s;i>0;i-=8){if(i>8)k.push(0,8,e);else{k.push(0,i,e);break}}}};return{decode:_f7,encode:_f11}}());
-
+var AT_ASAO=(function(){var _1=function(){this.bytePos=0,this.bitPos=0};_1.prototype.push=function(val,len,buf){if(this.bitPos==0)buf[this.bytePos]=val;else buf[this.bytePos]|=val<<this.bitPos;this.bitPos+=len;if(this.bitPos>=8){this.bytePos++,this.bitPos-=8;if(this.bitPos>0)buf[this.bytePos]=(val>>(len-this.bitPos))}},_1.prototype.pop=function(a,b){var c=(b[this.bytePos]&0xff)>>this.bitPos,d=8-this.bitPos;if(a>=d){this.bytePos++;if(a>d)c|=b[this.bytePos]<<d}this.bitPos=(this.bitPos+a)&7;return c&((1<<a)-1)};var _2=function(a){this.value=0,this.scale=0;if(a==0){this.value=a,this.scale=31;return}else if(a >=(1<<30)){this.value=0,this.scale=0;return}var v=a,s=0;if(v>0){do v<<=1,++s;while(v<(1<<30))}else{var b=1<<31;do v<<=1,++s;while(v>b+(1<<30))}this.value=v,this.scale=s},_o1=[0,2,4,6,8,10,12,14,16,18,21,24,28,32,37,43,49,56,64,73,83,95,109,124],_o2=[6,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,0,0,0,0,0,0,0,0,0],_t0=[2,2,2,2,2,2,2,2,2,3,3,4,4,5,6,6,7,8,9,10,12,14,15,0],_t1=[3134,5342,6870,7792,8569,9185,9744,10191,10631,11061,11434,11770,12116,12513,12925,13300,13674,14027,14352,14716,15117,15477,15824,16157,16513,16804,17090,17401,17679,17948,18238,18520,18764,19078,19381,19640,19921,20205,20500,20813,21162,21465,21794,22137,22453,22756,23067,23350,23636,23926,24227,24521,24819,25107,25414,25730,26120,26497,26895,27344,27877,28463,29426,31355],_t2=[-11725,-9420,-7910,-6801,-5948,-5233,-4599,-4039,-3507,-3030,-2596,-2170,-1774,-1383,-1016,-660,-329,-1,337,696,1085,1512,1962,2433,2968,3569,4314,5279,6622,8154,10076,12975],_t3=[0,-0.847256005,0.722470999,-1.52474797,-0.453148007,0.375360996,1.47178996,-1.98225796,-1.19293797,-0.582937002,-0.0693780035,0.390956998,0.906920016,1.486274,2.22154093,-2.38878703,-1.80675399,-1.41054201,-1.07736099,-0.799501002,-0.555810988,-0.333402008,-0.132449001,0.0568020009,0.254877001,0.477355003,0.738685012,1.04430604,1.39544594,1.80987501,2.39187598,-2.38938308,-1.98846805,-1.75140405,-1.56431198,-1.39221299,-1.216465,-1.04694998,-0.890510023,-0.764558017,-0.645457983,-0.52592802,-0.405954987,-0.302971989,-0.209690005,-0.123986997,-0.0479229987,0.025773,0.100134,0.173718005,0.258554012,0.352290004,0.456988007,0.576775014,0.700316012,0.842552006,1.00938797,1.18213499,1.35345602,1.53208196,1.73326194,1.97223496,2.39781404,-2.5756309,-2.05733204,-1.89849198,-1.77278101,-1.66626,-1.57421803,-1.49933195,-1.43166399,-1.36522806,-1.30009902,-1.22809303,-1.15885794,-1.09212506,-1.013574,-0.920284986,-0.828705013,-0.737488985,-0.644775987,-0.559094012,-0.485713989,-0.411031991,-0.345970005,-0.285115987,-0.234162003,-0.187058002,-0.144250005,-0.110716999,-0.0739680007,-0.0365610011,-0.00732900016,0.0203610007,0.0479039997,0.0751969963,0.0980999991,0.122038998,0.145899996,0.169434994,0.197045997,0.225243002,0.255686998,0.287010014,0.319709986,0.352582991,0.388906986,0.433492005,0.476945996,0.520482004,0.564453006,0.612204015,0.668592989,0.734165013,0.803215981,0.878404021,0.956620991,1.03970695,1.12937701,1.22111595,1.30802798,1.40248001,1.50568199,1.62277305,1.77249599,1.94308805,2.29039311,0],_t4=[0.999981225,0.999529421,0.998475611,0.996820271,0.994564593,0.991709828,0.988257587,0.984210074,0.979569793,0.974339426,0.968522072,0.962121427,0.955141187,0.947585583,0.939459205,0.930767,0.921513975,0.911705971,0.901348829,0.890448689,0.879012227,0.867046177,0.854557991,0.841554999,0.828045011,0.81403631,0.799537301,0.784556627,0.769103289,0.753186822,0.736816585,0.720002472,0.702754676,0.685083687,0.666999876,0.64851439,0.629638195,0.610382795,0.590759695,0.570780694,0.550458014,0.529803574,0.50883007,0.487550199,0.465976506,0.444122106,0.422000289,0.399624199,0.377007395,0.354163498,0.331106305,0.307849586,0.284407496,0.260794103,0.237023607,0.213110298,0.189068705,0.164913103,0.1406582,0.116318598,0.0919089988,0.0674438998,0.0429382995,0.0184067003],_t5=[0.125,0.124962397,0.124849401,0.124661297,0.124398097,0.124059901,0.123647101,0.123159699,0.122598201,0.121962801,0.1212539,0.120471999,0.119617499,0.118690997,0.117693,0.116624102,0.115484901,0.114276201,0.112998702,0.111653,0.110240199,0.108760901,0.107216097,0.105606697,0.103933699,0.102198102,0.100400902,0.0985433012,0.0966262966,0.094651103,0.0926188976,0.0905309021,0.0883883014,0.0861926004,0.0839449018,0.0816465989,0.0792991966,0.076903902,0.0744623989,0.0719759986,0.069446303,0.0668746978,0.0642627999,0.0616123006,0.0589246005,0.0562013984,0.0534444004,0.0506552011,0.0478353985,0.0449868999,0.0421111993,0.0392102003,0.0362856016,0.0333391018,0.0303725004,0.0273876991,0.0243862998,0.0213702004,0.0183412991,0.0153013002,0.0122520998,0.0091955997,0.00613350002,0.00306769996],_t6=[-0.00613590004,-0.0306748003,-0.0551952012,-0.0796824023,-0.104121603,-0.128498107,-0.152797207,-0.177004203,-0.201104596,-0.225083902,-0.248927593,-0.272621393,-0.296150893,-0.319501996,-0.342660695,-0.365613014,-0.388345003,-0.410843194,-0.433093786,-0.455083609,-0.47679919,-0.498227686,-0.519356012,-0.540171504,-0.560661614,-0.580814004,-0.600616515,-0.620057225,-0.639124393,-0.657806695,-0.676092684,-0.693971515,-0.711432219,-0.728464425,-0.745057821,-0.761202395,-0.77688849,-0.792106628,-0.806847572,-0.8211025,-0.834862888,-0.848120272,-0.860866904,-0.873094976,-0.884797096,-0.895966172,-0.906595707,-0.916679084,-0.926210225,-0.935183525,-0.943593502,-0.95143503,-0.958703518,-0.965394378,-0.971503913,-0.977028072,-0.981963873,-0.986308098,-0.990058184,-0.993211925,-0.995767415,-0.997723103,-0.999077678,-0.999830604],_t7=[0.00613590004,0.0184067003,0.0306748003,0.0429382995,0.0551952012,0.0674438998,0.0796824023,0.0919089988,0.104121603,0.116318598,0.128498107,0.1406582,0.152797207,0.164913103,0.177004203,0.189068705,0.201104596,0.213110298,0.225083902,0.237023607,0.248927593,0.260794103,0.272621393,0.284407496,0.296150893,0.307849586,0.319501996,0.331106305,0.342660695,0.354163498,0.365613014,0.377007395,0.388345003,0.399624199,0.410843194,0.422000289,0.433093786,0.444122106,0.455083609,0.465976506,0.47679919,0.487550199,0.498227686,0.50883007,0.519356012,0.529803574,0.540171504,0.550458014,0.560661614,0.570780694,0.580814004,0.590759695,0.600616515,0.610382795,0.620057225,0.629638195,0.639124393,0.64851439,0.657806695,0.666999876,0.676092684,0.685083687,0.693971515,0.702754676,0.711432219,0.720002472,0.728464425,0.736816585,0.745057821,0.753186822,0.761202395,0.769103289,0.77688849,0.784556627,0.792106628,0.799537301,0.806847572,0.81403631,0.8211025,0.828045011,0.834862888,0.841554999,0.848120272,0.854557991,0.860866904,0.867046177,0.873094976,0.879012227,0.884797096,0.890448689,0.895966172,0.901348829,0.906595707,0.911705971,0.916679084,0.921513975,0.926210225,0.930767,0.935183525,0.939459205,0.943593502,0.947585583,0.95143503,0.955141187,0.958703518,0.962121427,0.965394378,0.968522072,0.971503913,0.974339426,0.977028072,0.979569793,0.981963873,0.984210074,0.986308098,0.988257587,0.990058184,0.991709828,0.993211925,0.994564593,0.995767415,0.996820271,0.997723103,0.998475611,0.999077678,0.999529421,0.999830604,0.999981225],_t8=[32767,30840,29127,27594,26214,24966,23831,22795,21845,20972,20165,19418,18725,18079,17476,16913,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],_t9=[0,0.0122715384,0.024541229,0.0368072242,0.0490676723,0.061320737,0.0735645667,0.0857973099,0.0980171412,0.110222213,0.122410677,0.134580716,0.146730468,0.158858135,0.170961887,0.183039889,0.195090324,0.207111374,0.219101235,0.231058106,0.242980182,0.254865646,0.266712755,0.27851969,0.290284693,0.302005947,0.313681751,0.32531029,0.336889863,0.348418683,0.359895051,0.371317178,0.382683426,0.393992037,0.405241311,0.416429549,0.427555084,0.438616246,0.449611336,0.460538715,0.471396744,0.482183784,0.492898196,0.50353837,0.514102757,0.524589658,0.534997642,0.545324981,0.555570245,0.565731823,0.575808167,0.585797846,0.59569931,0.605511069,0.615231574,0.624859512,0.634393275,0.643831551,0.653172851,0.662415802,0.671558976,0.680601001,0.689540565,0.698376238,0.707106769,0.715730846,0.724247098,0.732654274,0.740951121,0.749136388,0.757208824,0.765167296,0.773010433,0.780737221,0.78834641,0.795836926,0.803207517,0.81045723,0.817584813,0.824589312,0.831469595,0.838224709,0.84485358,0.851355195,0.857728601,0.863972843,0.870086968,0.876070082,0.881921232,0.887639642,0.893224299,0.898674488,0.903989315,0.909168005,0.914209783,0.919113874,0.923879504,0.928506076,0.932992816,0.937339008,0.941544056,0.945607305,0.949528158,0.953306019,0.956940353,0.960430503,0.963776052,0.966976464,0.970031261,0.972939968,0.975702107,0.97831738,0.980785251,0.983105481,0.985277653,0.987301409,0.989176512,0.990902662,0.992479503,0.993906975,0.99518472,0.996312618,0.997290432,0.998118103,0.99879545,0.999322355,0.999698818,0.999924719,1],_3=function(a){this.value=0,this.shift=0;if(a==124){this.value=4228,this.shift=19;return}else if(a==0){this.value=0,this.shift=0;return}var b=((~a>>>31)<<1)-1,c=a*b,d=-1;while((c&(1<<15))==0)c<<=1,d++;c>>=1;this.shift=27-d;var e=_t8[(c-0x3e00)>>10],f=c*e;f=(1<<30)-f,f+=(1<<14),f>>=15,f*=e,f+=(1<<14),f>>=15;var g=f;f*=c,f=(1<<29)-f,f+=(1<<14),f>>=15,f*=g,f+=(1<<13),f>>=14,f*=b;if(f>32767&&b==1)f=32767;else if(f<-32768&&b==-1)f=-32768;this.value=f},_f1=function(a,b,c,e,f){var d=0;if(c<=0)return d|0;var g=1<<(b-1);for(var i=0;i<c;++i){var h=a[i]-f;if(h<0)h=0;else h=(h+g)>>b;d+=Math.min(h,e)}return d|0},_f2=function(a,b,c,d){var e=0;for(var i=0;i<b;++i)if(a[i]>e)e=a[i];var f=0,g=new _2(e);f=g.scale-16;var h=new Int16Array(124);if(f<0)for(var i=0;i<b;++i)h[i]=(a[i]>>-f);else for(var i=0;i<b;++i)h[i]=(a[i]<<f);var k=new _3(b);for(var i=0;i<b;++i)h[i]=((h[i]*3)>>2);var l=0;for(var i=0;i<b;++i)l+=h[i];f+=11,l-=c<<f;var m=0,n=l-(c<<f);g=new _2(n),m=((n>>16)*k.value)>>15;var o=31-k.shift-g.scale;if(o>=0)m<<=o;else m>>=-o;var p=_f1(h,f,b,6,m);if(p!=c){var a1=(p-c),a2=0;if(a1<=0)for(;a1>=-16384;a1<<=1)a2++;else for(;a1<16384;a1<<=1)a2++;var a3=(a1*k.value)>>15;a2=f-(k.shift+a2-15);if(a2>=0)a3<<=a2;else a3>>=-a2;var a4=1,b1=0,b2=0;for(;;){b1=p,b2=m,m+=a3,p=_f1(h,f,b,6,m);if(++a4>19)break;if((p-c)*(b1-c)<=0)break};if(p!=c){var b3=0,b4=0,b5=0;if(p>c)b3=m,m=b2,b4=p,b5=b1;else b3=b2,b4=b1,b5=p;while(p!=c&&a4<20){var c1=(m+b3)>>1;p=_f1(h,f,b,6,c1);++a4;if(p>c)b3=c1,b4=p;else m=c1,b5=p}var c2=Math.abs((b4-c)|0),c3=Math.abs((b5-c)|0);if(c2<c3)m=b3,p=b4;else p=b5}}for(var i=0;i<b;++i){var d1=h[i]-m;if(d1>=0)d1=(d1+(1<<(f-1)))>>f;else d1=0;d[i]=Math.min(d1,6)}if(p>c){var i=0,d2=0;for(;d2<c;++i)d2+=d[i];d2-=d[i-1];d[i-1]=c-d2;p=c;for(;i<b;++i)d[i]=0}return(c-p)|0},_f3=function(a,b,c){var f=c<<1,j=1;for(var i=1;i<f;i+=2){if(i<j){var d=a[b+i];a[b+i]=a[b+j],a[b+j]=d;var e=a[b+i-1];a[b+i-1]=a[b+j-1],a[b+j-1]=e}var x=c;while(x>1&&x<j)j-=x,x>>=1;j+=x}},_f4=function(a,b,c){var d=1<<c,j=0;_f3(a,b,d);for(var i=(d>>1);i>0;--i,j+=4){var j0=a[b+j],j1=a[b+j+1],j2=a[b+j+2],j3=a[b+j+3];a[b+j]=j0+j2,a[b+j+1]=j1+j3,a[b+j+2]=j0-j2,a[b+j+3]=j1-j3};j=0;for(var i=(d>>2);i>0;--i,j+=8){var j0=a[b+j],j1=a[b+j+1],j2=a[b+j+2],j3=a[b+j+3],j4=a[b+j+4],j5=a[b+j+5],j6=a[b+j+6],j7=a[b+j+7];a[b+j]=j0+j4,a[b+j+1]=j1+j5,a[b+j+2]=j2+j7,a[b+j+3]=j3-j6,a[b+j+4]=j0-j4,a[b+j+5]=j1-j5,a[b+j+6]=j2-j7,a[b+j+7]=j3+j6}var i=0,x=(d>>3),y=64,z=4;for(var idx1=c-2;idx1>0;--idx1,z<<=1,y>>=1,x>>=1){j=0;for(var idx2=x;idx2!=0;--idx2,j+=z<<1){for(var idx3=z>>1;idx3>0;--idx3,j+=2,i+=y){var k=j+(z<<1),j0=a[b+j],j1=a[b+j+1],k0=a[b+k],k1=a[b+k+1];a[b+k]=(j0-(k0*_t9[128-i]+k1*_t9[i])),a[b+j]=(j0+(k0*_t9[128-i]+k1*_t9[i])),a[b+k+1]=(j1+(k0*_t9[i]-k1*_t9[128-i])),a[b+j+1]=(j1-(k0*_t9[i]-k1*_t9[128-i]))};for(var idx4=z>>1;idx4>0;--idx4,j+=2,i-=y){var k=j+(z<<1),j0=a[b+j],j1=a[b+j+1],k0=a[b+k],k1=a[b+k+1];a[b+k]=(j0+(k0*_t9[128-i]-k1*_t9[i])),a[b+j]=(j0-(k0*_t9[128-i]-k1*_t9[i])),a[b+k+1]=(j1+(k1*_t9[128-i]+k0*_t9[i])),a[b+j+1]=(j1-(k1*_t9[128-i]+k0*_t9[i]))}}}},_f5=function(a,b,c,d,e){var f=1<<c,g=(f>>1)-1,h=f>>2;for(var i=0;i<h;++i){var i2=i<<1,j=f-1-i2,k=j-1,in_i2=a[b+i2],in_i2_1=a[b+i2+1],in_j=a[b+j],in_k=a[b+k];d[e+i2]=(_t4[i]*in_i2-_t6[i]*in_j),d[e+i2+1]=(in_j*_t4[i]+in_i2*_t6[i]),d[e+k]=(_t4[g-i]*in_k-_t6[g-i]*in_i2_1),d[e+j]=(in_i2_1*_t4[g-i]+in_k*_t6[g-i])};_f4(d,e,c-1);var l=d[e+f-1],m=d[e+f-2];d[e]=_t5[0]*d[e],d[e+f-1]=d[e+1]*-_t5[0],d[e+f-2]=_t5[g]*d[e+f-2]+_t5[1]*l,d[e+1]=m*_t5[1]-l*_t5[g];var o=f-3,p=g,j=3;for(var i=1;i<h;++i,--p,o-=2,j+=2){var q=d[e+o],r=d[e+o-1],s=d[e+j],t=d[e+j-1];d[e+j-1]=(_t5[p]*s+_t5[(j-1)>>1]*t),d[e+j]=(r*_t5[(j+1)>>1]-q*_t5[p-1]),d[e+o]=(t*_t5[p]-s*_t5[(j-1)>>1]),d[e+o-1]=(_t5[(j+1)>>1]*q+_t5[p-1]*r)}},_f6=function(a,b,c,d,e){var f=1<<c,g=f>>2,y=f-1,x=f>>1,j=x-1,i=0;_f5(b,0,c,d,e);for(;i<g;++i,--j,++x,--y){var h=a[i],k=a[j],l=d[e+x],m=d[e+y];a[i]=-d[e+j],a[j]=-d[e+i],d[e+i]=(h*_t7[y]+l*_t7[i]),d[e+j]=(k*_t7[x]+m*_t7[j]),d[e+x]=(_t7[x]*-m+_t7[j]*k),d[e+y]=(_t7[y]*-l+_t7[i]*h)}},_f7=function(a,b,c){var d=new Uint8Array(124),e1=new Float32Array(128),e2=new Float32Array(124),e3=new Float32Array(124),f=new Int32Array(124),o=new _1;var g=o.pop(_o2[0],b);d[0]=g,e1[0]=_t1[g];for(var i=1;i<23;i++)g=o.pop(_o2[i],b),d[i]=g,e1[i]=e1[i-1]+_t2[g];for(var i=0;i<23;i++){var h=Math.pow(2.0,e1[i]*(0.5*0.0009765625)),k=_o1[i],l=_o1[i+1];for(;k<l;++k)e3[k]=e1[i],e2[k]=h}var m=_f2(e3,124,198,f);for(var n=0;n<256;n+=128){for(var i=0;i<124;++i){var h=f[i],k=e2[i];if(h>0){var l=1<<h;g=o.pop(h,b),d[i]=g,k*=_t3[l-1+g]}else{var p=Math.random()*4294967296.0;if(p<(1<<30)+(1<<14))k*=-0.707099974;else k*=0.707099974}e1[i]=k;};for(var i=124;i<128;++i)e1[i]=0;for(var i=m;i>0;i-=8){if(i>8)o.pop(8,b);else{o.pop(i,b);break}};_f6(a,e1,7,c,n)}},_f8=function(a,b,c,d){var e=0;var f=Math.abs(a-b[c]);for(var i=c;i<d;++i){var g=Math.abs(a-b[i]);if(g<f)f=g,e=i-c}return e},_f9=function(a,b,c,d){var e=c,f=d;do{var g=(e+f)>>1;if(a>b[g])e=g;else f=g}while(f-e>1);if(f!=d)if(a-b[e]>b[f]-a)e=f;return e-c},_f10=function(a,b,c,d,e,f){var g=1<<d,h=g>>2,y=g-1,x=g>>1,j=x-1,i=0;for(;i<h;++i,++x,--y,--j)e[f+x]=a[i],e[f+y]=a[j],e[f+i]=-b[c+j]*_t7[x]-b[c+x]*_t7[j],e[f+j]=-b[c+y]*_t7[i]-b[c+i]*_t7[y],a[i]=b[c+i]*_t7[i]-b[c+y]*_t7[y],a[j]=b[c+j]*_t7[j]-b[c+x]*_t7[x];_f5(e,f,d,e,f)},_f11=function(q,w,e){var c=new Float32Array(256),d=new Float32Array(23),f=new Float32Array(23),g=new Float32Array(124),h=new Float32Array(124),j=new Int32Array(124),k=new _1;_f10(q,w,0,7,c,0);_f10(q,w,128,7,c,128);for(var i=0;i<23;++i){var l=_o1[i],m=_o1[i+1],n=0.0;for(;l<m;++l){var a=c[l],b=c[l+128];n+=a*a+b*b};var o=Math.max(1.0,n/(_t0[i]<<1));d[i]=Math.round(Math.log(o)*(1.44269502*1024.0))};var r=_f8(d[0],_t1,0,64);f[0]=_t1[r];k.push(r,_o2[0],e);for(var i=1;i<23;++i){r=_f8(d[i]-f[i-1],_t2,0,32);f[i]=f[i-1]+_t2[r];k.push(r,_o2[i],e)};for(var i=0;i<23;++i)d[i]=(1.0/Math.pow(2.0,f[i]*(0.5*0.0009765625)));for(var i=0;i<23;++i){var l=_o1[i],m=_o1[i+1];for(;l<m;++l)g[l]=f[i],h[l]=d[i]}var s=_f2(g,124,198,j);for(var u=0;u<256;u+=128){for(var i=0;i<124;++i){var p=j[i];if(p>0){var t=1<<p;r=_f9(h[i]*c[u+i],_t3,t-1,(t<<1)-1);k.push(r,p,e)}}for(var i=s;i>0;i-=8){if(i>8)k.push(0,8,e);else{k.push(0,i,e);break}}}};return{decode:_f7,encode:_f11}}());
 /*
  * EAAQ2007
  *
- * MP3 IN JAVASCRIPT ES5
- */ 
-var AT_MP3=(function(){
-  var BitStream = function() {
-    this._end = 0;
-    this.viewUint8 = null;
-    this.bitPos = 0;
-    this.bytePos = 0;
-  }
-  BitStream.prototype.get_bits = function(num) {
-    if (num === 0) return 0;
-    if (this._end <= this.bytePos) return 0;
-    var value = 0;
-    while (num--) {
-      value <<= 1;
-      var v = 0;
-      if (this.bytePos < this._end) {
-        v = (this.viewUint8[this.bytePos] >> (7 - (this.bitPos++))) & 1;
-        if (this.bitPos > 7) {
-          this.bitPos = 0;
-          this.bytePos++;
-        }
-      }
-      value |= v;
-    }
-    return value;
-  }
-  BitStream.prototype.setData = function(vec) {
-    this._end = vec.length;
-    this.viewUint8 = vec;
-    this.bitPos = 0;
-    this.bytePos = 0;
-  }
-  var MP3Header = function() {
-    this.h_layer = 0;
-    this.h_protection_bit = 0;
-    this.h_bitrate_index = 0;
-    this.h_padding_bit = 0;
-    this.h_mode_extension = 0;
-    this.h_version = 0;
-    this.h_mode = 0;
-    this.h_sample_frequency = 0;
-    this.h_number_of_subbands = 0;
-    this.h_intensity_stereo_bound = 0;
-    this.h_copyright = false;
-    this.h_original = false;
-    this.h_crc = 0;
-    this.framesize = 0;
-    this.nSlots = 0;
-    this.checksum = 0;
-  }
-  MP3Header.versionTable = [2, 1, 2.5, -1];
-  MP3Header.layerTable = [-1, 3, 2, 1];
-  MP3Header.frequencies = [[22050, 24000, 16000], [44100, 48000, 32000], [11025, 12000, 8000]];
-  MP3Header.MPEG2_LSF = 0;
-  MP3Header.MPEG25_LSF = 2;
-  MP3Header.MPEG1 = 1;
-  MP3Header.STEREO = 0;
-  MP3Header.JOINT_STEREO = 1;
-  MP3Header.DUAL_CHANNEL = 2;
-  MP3Header.SINGLE_CHANNEL = 3;
-  MP3Header.FOURTYFOUR_POINT_ONE = 0;
-  MP3Header.FOURTYEIGHT = 1;
-  MP3Header.THIRTYTWO = 2;
-  MP3Header.bitrates = [[[0, 32000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 144000, 160000, 176000, 192000, 224000, 256000, 0], [0, 8000, 16000, 24000, 32000, 40000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 144000, 160000, 0], [0, 8000, 16000, 24000, 32000, 40000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 144000, 160000, 0]], [[0, 32000, 64000, 96000, 128000, 160000, 192000, 224000, 256000, 288000, 320000, 352000, 384000, 416000, 448000, 0], [0, 32000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 160000, 192000, 224000, 256000, 320000, 384000, 0], [0, 32000, 40000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 160000, 192000, 224000, 256000, 320000, 0]], [[0, 32000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 144000, 160000, 176000, 192000, 224000, 256000, 0], [0, 8000, 16000, 24000, 32000, 40000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 144000, 160000, 0], [0, 8000, 16000, 24000, 32000, 40000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 144000, 160000, 0]]];
-  MP3Header.prototype.parseHeader = function(header) {
-    this.h_crc = ((header & 0x00010000) >>> 16) >>> 0;
-    var channelBitrate = 0;
-    this.h_sample_frequency = ((header >>> 10) & 3);
-    this.h_version = ((header >>> 19) & 1);
-    if (((header >>> 20) & 1) == 0)
-      if (this.h_version == MP3Header.MPEG2_LSF)
-        this.h_version = MP3Header.MPEG25_LSF;
-      else
-        throw new Error("UNKNOWN_ERROR");
-    this.h_layer = 4 - (header >>> 17) & 3;
-    this.h_protection_bit = (header >>> 16) & 1;
-    this.h_bitrate_index = (header >>> 12) & 0xF;
-    this.h_padding_bit = (header >>> 9) & 1;
-    this.h_mode = ((header >>> 6) & 3);
-    this.h_mode_extension = (header >>> 4) & 3;
-    if (this.h_mode == MP3Header.JOINT_STEREO)
-      this.h_intensity_stereo_bound = (this.h_mode_extension << 2) + 4;
-    else
-      this.h_intensity_stereo_bound = 0; // should never be used
-    if (((header >>> 3) & 1) == 1)
-      this.h_copyright = true;
-    if (((header >>> 2) & 1) == 1)
-      this.h_original = true;
-    if (this.h_layer == 1)
-      this.h_number_of_subbands = 32;
-    else {
-      channelBitrate = this.h_bitrate_index;
-      // calculate bitrate per channel:
-      if (this.h_mode != MP3Header.SINGLE_CHANNEL)
-        if (channelBitrate == 4)
-          channelBitrate = 1;
-        else
-          channelBitrate -= 4;
-      if ((channelBitrate == 1) || (channelBitrate == 2))
-        if (this.h_sample_frequency == MP3Header.THIRTYTWO)
-          this.h_number_of_subbands = 12;
-        else
-          this.h_number_of_subbands = 8;
-      else if ((this.h_sample_frequency == MP3Header.FOURTYEIGHT) || ((channelBitrate >= 3) && (channelBitrate <= 5)))
-        this.h_number_of_subbands = 27;
-      else
-        this.h_number_of_subbands = 30;
-    }
-    if (this.h_intensity_stereo_bound > this.h_number_of_subbands)
-      this.h_intensity_stereo_bound = this.h_number_of_subbands;
-    this.calculate_framesize();
-  }
-  MP3Header.prototype.frequency = function() {
-    return MP3Header.frequencies[this.h_version][this.h_sample_frequency];
-  }
-  MP3Header.prototype.sample_frequency = function() {
-    return this.h_sample_frequency;
-  }
-  MP3Header.prototype.version = function() {
-    return this.h_version;
-  }
-  MP3Header.prototype.layer = function() {
-    return this.h_layer;
-  }
-  MP3Header.prototype.mode = function() {
-    return this.h_mode;
-  }
-  MP3Header.prototype.checksums = function() {
-    return this.h_protection_bit == 0;
-  }
-  MP3Header.prototype.copyright = function() {
-    return this.h_copyright;
-  }
-  MP3Header.prototype.crc = function() {
-    return this.h_crc;
-  }
-  MP3Header.prototype.original = function() {
-    return this.h_original;
-  }
-  MP3Header.prototype.padding = function() {
-    return this.h_padding_bit != 0;
-  }
-  MP3Header.prototype.slots = function() {
-    return this.nSlots;
-  }
-  MP3Header.prototype.mode_extension = function() {
-    return this.h_mode_extension;
-  }
-  MP3Header.prototype.calculate_framesize = function() {
-    if (this.h_layer == 1) {
-      this.framesize = ((12 * MP3Header.bitrates[this.h_version][0][this.h_bitrate_index]) / MP3Header.frequencies[this.h_version][this.h_sample_frequency]) | 0;
-      if (this.h_padding_bit != 0) this.framesize++;
-      this.framesize <<= 2;
-      this.nSlots = 0;
-    } else {
-      this.framesize = ((144 * MP3Header.bitrates[this.h_version][this.h_layer - 1][this.h_bitrate_index]) / MP3Header.frequencies[this.h_version][this.h_sample_frequency]) | 0;
-      if (this.h_version == MP3Header.MPEG2_LSF || this.h_version == MP3Header.MPEG25_LSF) this.framesize >>= 1;
-      if (this.h_padding_bit != 0) this.framesize++;
-      if (this.h_layer == 3) {
-        if (this.h_version == MP3Header.MPEG1) {
-          this.nSlots = this.framesize - ((this.h_mode == MP3Header.SINGLE_CHANNEL) ? 17 : 32) - ((this.h_protection_bit != 0) ? 0 : 2) - 4; 
-        } else {
-          this.nSlots = this.framesize - ((this.h_mode == MP3Header.SINGLE_CHANNEL) ? 9 : 17) - ((this.h_protection_bit != 0) ? 0 : 2) - 4;
-        }
-      } else {
-        this.nSlots = 0;
-      }
-    }
-    this.framesize -= 4;
-    return this.framesize;
-  }
-  MP3Header.prototype.layer_string = function() {
-    switch (this.h_layer) {
-      case 1:
-        return "I";
-      case 2:
-        return "II";
-      case 3:
-        return "III";
-    }
-    return null;
-  }
-  MP3Header.bitrate_str = [[["free format", "32 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "144 kbit/s", "160 kbit/s", "176 kbit/s", "192 kbit/s", "224 kbit/s", "256 kbit/s", "forbidden"], ["free format", "8 kbit/s", "16 kbit/s", "24 kbit/s", "32 kbit/s", "40 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "144 kbit/s", "160 kbit/s", "forbidden"], ["free format", "8 kbit/s", "16 kbit/s", "24 kbit/s", "32 kbit/s", "40 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "144 kbit/s", "160 kbit/s", "forbidden"]], [["free format", "32 kbit/s", "64 kbit/s", "96 kbit/s", "128 kbit/s", "160 kbit/s", "192 kbit/s", "224 kbit/s", "256 kbit/s", "288 kbit/s", "320 kbit/s", "352 kbit/s", "384 kbit/s", "416 kbit/s", "448 kbit/s", "forbidden"], ["free format", "32 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "160 kbit/s", "192 kbit/s", "224 kbit/s", "256 kbit/s", "320 kbit/s", "384 kbit/s", "forbidden"], ["free format", "32 kbit/s", "40 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "160 kbit/s", "192 kbit/s", "224 kbit/s", "256 kbit/s", "320 kbit/s", "forbidden"]], [["free format", "32 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "144 kbit/s", "160 kbit/s", "176 kbit/s", "192 kbit/s", "224 kbit/s", "256 kbit/s", "forbidden"], ["free format", "8 kbit/s", "16 kbit/s", "24 kbit/s", "32 kbit/s", "40 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "144 kbit/s", "160 kbit/s", "forbidden"], ["free format", "8 kbit/s", "16 kbit/s", "24 kbit/s", "32 kbit/s", "40 kbit/s", "48 kbit/s", "56 kbit/s", "64 kbit/s", "80 kbit/s", "96 kbit/s", "112 kbit/s", "128 kbit/s", "144 kbit/s", "160 kbit/s", "forbidden"]]];
-  MP3Header.prototype.bitrate_string = function() {
-    return MP3Header.bitrate_str[this.h_version][this.h_layer - 1][this.h_bitrate_index];
-  }
-  MP3Header.prototype.sample_frequency_string = function() {
-    switch (this.h_sample_frequency) {
-      case MP3Header.THIRTYTWO:
-        if (this.h_version == MP3Header.MPEG1)
-          return "32 kHz";
-        else if (this.h_version == MP3Header.MPEG2_LSF)
-          return "16 kHz";
-        else    // SZD
-          return "8 kHz";
-      case MP3Header.FOURTYFOUR_POINT_ONE:
-        if (this.h_version == MP3Header.MPEG1)
-          return "44.1 kHz";
-        else if (this.h_version == MP3Header.MPEG2_LSF)
-          return "22.05 kHz";
-        else    // SZD
-          return "11.025 kHz";
-      case MP3Header.FOURTYEIGHT:
-        if (this.h_version == MP3Header.MPEG1)
-          return "48 kHz";
-        else if (this.h_version == MP3Header.MPEG2_LSF)
-          return "24 kHz";
-        else    // SZD
-          return "12 kHz";
-    }
-    return null;
-  }
-  MP3Header.isValidHeader = function(h) {
-    return (((h >>> 24) == 0xFF) && (((h >> 21) & 2047) == 2047) && ((((h & 0x00180000) >>> 19) >>> 0) != 1) && ((((h & 0x00060000) >>> 17) >>> 0) != 0) && ((((h & 0x0000f000) >>> 12) >>> 0) != 0) && ((((h & 0x0000f000) >>> 12) >>> 0) != 15) && ((((h & 0x00000c00) >>> 10) >>> 0) != 3) && (((h & 0x00000003) >>> 0) != 2));
-  }
-  var BitReserve = function() {
-    this.offset = 0;
-    this.totbit = 0;
-    this.buf_byte_idx = 0;
-    this.buf = new Int32Array(BitReserve.BUFSIZE);
-  }
-  BitReserve.BUFSIZE = 4096 * 8;
-  BitReserve.BUFSIZE_MASK = BitReserve.BUFSIZE - 1;
-  BitReserve.prototype.hputbuf = function(val) {
-    var ofs = this.offset;
-    this.buf[ofs++] = val & 0x80;
-    this.buf[ofs++] = val & 0x40;
-    this.buf[ofs++] = val & 0x20;
-    this.buf[ofs++] = val & 0x10;
-    this.buf[ofs++] = val & 0x08;
-    this.buf[ofs++] = val & 0x04;
-    this.buf[ofs++] = val & 0x02;
-    this.buf[ofs++] = val & 0x01;
-    if (ofs == BitReserve.BUFSIZE) this.offset = 0;
-    else this.offset = ofs;
-  }
-  BitReserve.prototype.hsstell = function() {
-    return this.totbit;
-  }
-  BitReserve.prototype.hgetbits = function(N) {
-    this.totbit += N;
-    var val = 0;
-    var pos = this.buf_byte_idx;
-    if (pos + N < BitReserve.BUFSIZE) {
-      while (N-- > 0) {
-        val <<= 1;
-        val |= ((this.buf[pos++] != 0) ? 1 : 0);
-      }
-    } else {
-      while (N-- > 0) {
-        val <<= 1;
-        val |= ((this.buf[pos] != 0) ? 1 : 0);
-        pos = (pos + 1) & BitReserve.BUFSIZE_MASK;
-      }
-    }
-    this.buf_byte_idx = pos;
-    return val;
-  }
-  BitReserve.prototype.hget1bit = function() {
-    this.totbit++;
-    var val = this.buf[this.buf_byte_idx];
-    this.buf_byte_idx = (this.buf_byte_idx + 1) & BitReserve.BUFSIZE_MASK;
-    return val;
-  }
-  BitReserve.prototype.rewindNbits = function(N) {
-    this.totbit -= N;
-    this.buf_byte_idx -= N;
-    if (this.buf_byte_idx < 0)
-      this.buf_byte_idx += BitReserve.BUFSIZE;
-  }
-  BitReserve.prototype.rewindNbytes = function(N) {
-    var bits = (N << 3);
-    this.totbit -= bits;
-    this.buf_byte_idx -= bits;
-    if (this.buf_byte_idx < 0)
-      this.buf_byte_idx += BitReserve.BUFSIZE;
-  }
-  var huffcodetab = function(S, XLEN, YLEN, LINBITS, LINMAX, REF, VAL, TREELEN) {
-    this.tablename0 = S.charAt(0);
-    this.tablename1 = S.charAt(1);
-    this.tablename2 = S.charAt(2);
-    this.xlen = XLEN;
-    this.ylen = YLEN;
-    this.linbits = LINBITS;
-    this.linmax = LINMAX;
-    this.ref = REF;
-    this.val = VAL;
-    this.treelen = TREELEN;
-  }
-  huffcodetab.MXOFF = 250;
-  huffcodetab.ValTab0 = [[0, 0]];
-  huffcodetab.ValTab1 = [[2, 1], [0, 0], [2, 1], [0, 16], [2, 1], [0, 1], [0, 17]];
-  huffcodetab.ValTab2 = [[2, 1], [0, 0], [4, 1], [2, 1], [0, 16], [0, 1], [2, 1], [0, 17], [4, 1], [2, 1], [0, 32], [0, 33], [2, 1], [0, 18], [2, 1], [0, 2], [0, 34]];
-  huffcodetab.ValTab3 = [[4, 1], [2, 1], [0, 0], [0, 1], [2, 1], [0, 17], [2, 1], [0, 16], [4, 1], [2, 1], [0, 32], [0, 33], [2, 1], [0, 18], [2, 1], [0, 2], [0, 34]];
-  huffcodetab.ValTab4 = [[0, 0]];
-  huffcodetab.ValTab5 = [[2, 1], [0, 0], [4, 1], [2, 1], [0, 16], [0, 1], [2, 1], [0, 17], [8, 1], [4, 1], [2, 1], [0, 32], [0, 2], [2, 1], [0, 33], [0, 18], [8, 1], [4, 1], [2, 1], [0, 34], [0, 48], [2, 1], [0, 3], [0, 19], [2, 1], [0, 49], [2, 1], [0, 50], [2, 1], [0, 35], [0, 51]];
-  huffcodetab.ValTab6 = [[6, 1], [4, 1], [2, 1], [0, 0], [0, 16], [0, 17], [6, 1], [2, 1], [0, 1], [2, 1], [0, 32], [0, 33], [6, 1], [2, 1], [0, 18], [2, 1], [0, 2], [0, 34], [4, 1], [2, 1], [0, 49], [0, 19], [4, 1], [2, 1], [0, 48], [0, 50], [2, 1], [0, 35], [2, 1], [0, 3], [0, 51]];
-  huffcodetab.ValTab7 = [[2, 1], [0, 0], [4, 1], [2, 1], [0, 16], [0, 1], [8, 1], [2, 1], [0, 17], [4, 1], [2, 1], [0, 32], [0, 2], [0, 33], [18, 1], [6, 1], [2, 1], [0, 18], [2, 1], [0, 34], [0, 48], [4, 1], [2, 1], [0, 49], [0, 19], [4, 1], [2, 1], [0, 3], [0, 50], [2, 1], [0, 35], [0, 4], [10, 1], [4, 1], [2, 1], [0, 64], [0, 65], [2, 1], [0, 20], [2, 1], [0, 66], [0, 36], [12, 1], [6, 1], [4, 1], [2, 1], [0, 51], [0, 67], [0, 80], [4, 1], [2, 1], [0, 52], [0, 5], [0, 81], [6, 1], [2, 1], [0, 21], [2, 1], [0, 82], [0, 37], [4, 1], [2, 1], [0, 68], [0, 53], [4, 1], [2, 1], [0, 83], [0, 84], [2, 1], [0, 69], [0, 85]];
-  huffcodetab.ValTab8 = [[6, 1], [2, 1], [0, 0], [2, 1], [0, 16], [0, 1], [2, 1], [0, 17], [4, 1], [2, 1], [0, 33], [0, 18], [14, 1], [4, 1], [2, 1], [0, 32], [0, 2], [2, 1], [0, 34], [4, 1], [2, 1], [0, 48], [0, 3], [2, 1], [0, 49], [0, 19], [14, 1], [8, 1], [4, 1], [2, 1], [0, 50], [0, 35], [2, 1], [0, 64], [0, 4], [2, 1], [0, 65], [2, 1], [0, 20], [0, 66], [12, 1], [6, 1], [2, 1], [0, 36], [2, 1], [0, 51], [0, 80], [4, 1], [2, 1], [0, 67], [0, 52], [0, 81], [6, 1], [2, 1], [0, 21], [2, 1], [0, 5], [0, 82], [6, 1], [2, 1], [0, 37], [2, 1], [0, 68], [0, 53], [2, 1], [0, 83], [2, 1], [0, 69], [2, 1], [0, 84], [0, 85]];
-  huffcodetab.ValTab9 = [[8, 1], [4, 1], [2, 1], [0, 0], [0, 16], [2, 1], [0, 1], [0, 17], [10, 1], [4, 1], [2, 1], [0, 32], [0, 33], [2, 1], [0, 18], [2, 1], [0, 2], [0, 34], [12, 1], [6, 1], [4, 1], [2, 1], [0, 48], [0, 3], [0, 49], [2, 1], [0, 19], [2, 1], [0, 50], [0, 35], [12, 1], [4, 1], [2, 1], [0, 65], [0, 20], [4, 1], [2, 1], [0, 64], [0, 51], [2, 1], [0, 66], [0, 36], [10, 1], [6, 1], [4, 1], [2, 1], [0, 4], [0, 80], [0, 67], [2, 1], [0, 52], [0, 81], [8, 1], [4, 1], [2, 1], [0, 21], [0, 82], [2, 1], [0, 37], [0, 68], [6, 1], [4, 1], [2, 1], [0, 5], [0, 84], [0, 83], [2, 1], [0, 53], [2, 1], [0, 69], [0, 85]];
-  huffcodetab.ValTab10 = [[2, 1], [0, 0], [4, 1], [2, 1], [0, 16], [0, 1], [10, 1], [2, 1], [0, 17], [4, 1], [2, 1], [0, 32], [0, 2], [2, 1], [0, 33], [0, 18], [28, 1], [8, 1], [4, 1], [2, 1], [0, 34], [0, 48], [2, 1], [0, 49], [0, 19], [8, 1], [4, 1], [2, 1], [0, 3], [0, 50], [2, 1], [0, 35], [0, 64], [4, 1], [2, 1], [0, 65], [0, 20], [4, 1], [2, 1], [0, 4], [0, 51], [2, 1], [0, 66], [0, 36], [28, 1], [10, 1], [6, 1], [4, 1], [2, 1], [0, 80], [0, 5], [0, 96], [2, 1], [0, 97], [0, 22], [12, 1], [6, 1], [4, 1], [2, 1], [0, 67], [0, 52], [0, 81], [2, 1], [0, 21], [2, 1], [0, 82], [0, 37], [4, 1], [2, 1], [0, 38], [0, 54], [0, 113], [20, 1], [8, 1], [2, 1], [0, 23], [4, 1], [2, 1], [0, 68], [0, 83], [0, 6], [6, 1], [4, 1], [2, 1], [0, 53], [0, 69], [0, 98], [2, 1], [0, 112], [2, 1], [0, 7], [0, 100], [14, 1], [4, 1], [2, 1], [0, 114], [0, 39], [6, 1], [2, 1], [0, 99], [2, 1], [0, 84], [0, 85], [2, 1], [0, 70], [0, 115], [8, 1], [4, 1], [2, 1], [0, 55], [0, 101], [2, 1], [0, 86], [0, 116], [6, 1], [2, 1], [0, 71], [2, 1], [0, 102], [0, 117], [4, 1], [2, 1], [0, 87], [0, 118], [2, 1], [0, 103], [0, 119]];
-  huffcodetab.ValTab11 = [[6, 1], [2, 1], [0, 0], [2, 1], [0, 16], [0, 1], [8, 1], [2, 1], [0, 17], [4, 1], [2, 1], [0, 32], [0, 2], [0, 18], [24, 1], [8, 1], [2, 1], [0, 33], [2, 1], [0, 34], [2, 1], [0, 48], [0, 3], [4, 1], [2, 1], [0, 49], [0, 19], [4, 1], [2, 1], [0, 50], [0, 35], [4, 1], [2, 1], [0, 64], [0, 4], [2, 1], [0, 65], [0, 20], [30, 1], [16, 1], [10, 1], [4, 1], [2, 1], [0, 66], [0, 36], [4, 1], [2, 1], [0, 51], [0, 67], [0, 80], [4, 1], [2, 1], [0, 52], [0, 81], [0, 97], [6, 1], [2, 1], [0, 22], [2, 1], [0, 6], [0, 38], [2, 1], [0, 98], [2, 1], [0, 21], [2, 1], [0, 5], [0, 82], [16, 1], [10, 1], [6, 1], [4, 1], [2, 1], [0, 37], [0, 68], [0, 96], [2, 1], [0, 99], [0, 54], [4, 1], [2, 1], [0, 112], [0, 23], [0, 113], [16, 1], [6, 1], [4, 1], [2, 1], [0, 7], [0, 100], [0, 114], [2, 1], [0, 39], [4, 1], [2, 1], [0, 83], [0, 53], [2, 1], [0, 84], [0, 69], [10, 1], [4, 1], [2, 1], [0, 70], [0, 115], [2, 1], [0, 55], [2, 1], [0, 101], [0, 86], [10, 1], [6, 1], [4, 1], [2, 1], [0, 85], [0, 87], [0, 116], [2, 1], [0, 71], [0, 102], [4, 1], [2, 1], [0, 117], [0, 118], [2, 1], [0, 103], [0, 119]];
-  huffcodetab.ValTab12 = [[12, 1], [4, 1], [2, 1], [0, 16], [0, 1], [2, 1], [0, 17], [2, 1], [0, 0], [2, 1], [0, 32], [0, 2], [16, 1], [4, 1], [2, 1], [0, 33], [0, 18], [4, 1], [2, 1], [0, 34], [0, 49], [2, 1], [0, 19], [2, 1], [0, 48], [2, 1], [0, 3], [0, 64], [26, 1], [8, 1], [4, 1], [2, 1], [0, 50], [0, 35], [2, 1], [0, 65], [0, 51], [10, 1], [4, 1], [2, 1], [0, 20], [0, 66], [2, 1], [0, 36], [2, 1], [0, 4], [0, 80], [4, 1], [2, 1], [0, 67], [0, 52], [2, 1], [0, 81], [0, 21], [28, 1], [14, 1], [8, 1], [4, 1], [2, 1], [0, 82], [0, 37], [2, 1], [0, 83], [0, 53], [4, 1], [2, 1], [0, 96], [0, 22], [0, 97], [4, 1], [2, 1], [0, 98], [0, 38], [6, 1], [4, 1], [2, 1], [0, 5], [0, 6], [0, 68], [2, 1], [0, 84], [0, 69], [18, 1], [10, 1], [4, 1], [2, 1], [0, 99], [0, 54], [4, 1], [2, 1], [0, 112], [0, 7], [0, 113], [4, 1], [2, 1], [0, 23], [0, 100], [2, 1], [0, 70], [0, 114], [10, 1], [6, 1], [2, 1], [0, 39], [2, 1], [0, 85], [0, 115], [2, 1], [0, 55], [0, 86], [8, 1], [4, 1], [2, 1], [0, 101], [0, 116], [2, 1], [0, 71], [0, 102], [4, 1], [2, 1], [0, 117], [0, 87], [2, 1], [0, 118], [2, 1], [0, 103], [0, 119]];
-  huffcodetab.ValTab13 = [[2, 1], [0, 0], [6, 1], [2, 1], [0, 16], [2, 1], [0, 1], [0, 17], [28, 1], [8, 1], [4, 1], [2, 1], [0, 32], [0, 2], [2, 1], [0, 33], [0, 18], [8, 1], [4, 1], [2, 1], [0, 34], [0, 48], [2, 1], [0, 3], [0, 49], [6, 1], [2, 1], [0, 19], [2, 1], [0, 50], [0, 35], [4, 1], [2, 1], [0, 64], [0, 4], [0, 65], [70, 1], [28, 1], [14, 1], [6, 1], [2, 1], [0, 20], [2, 1], [0, 51], [0, 66], [4, 1], [2, 1], [0, 36], [0, 80], [2, 1], [0, 67], [0, 52], [4, 1], [2, 1], [0, 81], [0, 21], [4, 1], [2, 1], [0, 5], [0, 82], [2, 1], [0, 37], [2, 1], [0, 68], [0, 83], [14, 1], [8, 1], [4, 1], [2, 1], [0, 96], [0, 6], [2, 1], [0, 97], [0, 22], [4, 1], [2, 1], [0, 128], [0, 8], [0, 129], [16, 1], [8, 1], [4, 1], [2, 1], [0, 53], [0, 98], [2, 1], [0, 38], [0, 84], [4, 1], [2, 1], [0, 69], [0, 99], [2, 1], [0, 54], [0, 112], [6, 1], [4, 1], [2, 1], [0, 7], [0, 85], [0, 113], [2, 1], [0, 23], [2, 1], [0, 39], [0, 55], [72, 1], [24, 1], [12, 1], [4, 1], [2, 1], [0, 24], [0, 130], [2, 1], [0, 40], [4, 1], [2, 1], [0, 100], [0, 70], [0, 114], [8, 1], [4, 1], [2, 1], [0, 132], [0, 72], [2, 1], [0, 144], [0, 9], [2, 1], [0, 145], [0, 25], [24, 1], [14, 1], [8, 1], [4, 1], [2, 1], [0, 115], [0, 101], [2, 1], [0, 86], [0, 116], [4, 1], [2, 1], [0, 71], [0, 102], [0, 131], [6, 1], [2, 1], [0, 56], [2, 1], [0, 117], [0, 87], [2, 1], [0, 146], [0, 41], [14, 1], [8, 1], [4, 1], [2, 1], [0, 103], [0, 133], [2, 1], [0, 88], [0, 57], [2, 1], [0, 147], [2, 1], [0, 73], [0, 134], [6, 1], [2, 1], [0, 160], [2, 1], [0, 104], [0, 10], [2, 1], [0, 161], [0, 26], [68, 1], [24, 1], [12, 1], [4, 1], [2, 1], [0, 162], [0, 42], [4, 1], [2, 1], [0, 149], [0, 89], [2, 1], [0, 163], [0, 58], [8, 1], [4, 1], [2, 1], [0, 74], [0, 150], [2, 1], [0, 176], [0, 11], [2, 1], [0, 177], [0, 27], [20, 1], [8, 1], [2, 1], [0, 178], [4, 1], [2, 1], [0, 118], [0, 119], [0, 148], [6, 1], [4, 1], [2, 1], [0, 135], [0, 120], [0, 164], [4, 1], [2, 1], [0, 105], [0, 165], [0, 43], [12, 1], [6, 1], [4, 1], [2, 1], [0, 90], [0, 136], [0, 179], [2, 1], [0, 59], [2, 1], [0, 121], [0, 166], [6, 1], [4, 1], [2, 1], [0, 106], [0, 180], [0, 192], [4, 1], [2, 1], [0, 12], [0, 152], [0, 193], [60, 1], [22, 1], [10, 1], [6, 1], [2, 1], [0, 28], [2, 1], [0, 137], [0, 181], [2, 1], [0, 91], [0, 194], [4, 1], [2, 1], [0, 44], [0, 60], [4, 1], [2, 1], [0, 182], [0, 107], [2, 1], [0, 196], [0, 76], [16, 1], [8, 1], [4, 1], [2, 1], [0, 168], [0, 138], [2, 1], [0, 208], [0, 13], [2, 1], [0, 209], [2, 1], [0, 75], [2, 1], [0, 151], [0, 167], [12, 1], [6, 1], [2, 1], [0, 195], [2, 1], [0, 122], [0, 153], [4, 1], [2, 1], [0, 197], [0, 92], [0, 183], [4, 1], [2, 1], [0, 29], [0, 210], [2, 1], [0, 45], [2, 1], [0, 123], [0, 211], [52, 1], [28, 1], [12, 1], [4, 1], [2, 1], [0, 61], [0, 198], [4, 1], [2, 1], [0, 108], [0, 169], [2, 1], [0, 154], [0, 212], [8, 1], [4, 1], [2, 1], [0, 184], [0, 139], [2, 1], [0, 77], [0, 199], [4, 1], [2, 1], [0, 124], [0, 213], [2, 1], [0, 93], [0, 224], [10, 1], [4, 1], [2, 1], [0, 225], [0, 30], [4, 1], [2, 1], [0, 14], [0, 46], [0, 226], [8, 1], [4, 1], [2, 1], [0, 227], [0, 109], [2, 1], [0, 140], [0, 228], [4, 1], [2, 1], [0, 229], [0, 186], [0, 240], [38, 1], [16, 1], [4, 1], [2, 1], [0, 241], [0, 31], [6, 1], [4, 1], [2, 1], [0, 170], [0, 155], [0, 185], [2, 1], [0, 62], [2, 1], [0, 214], [0, 200], [12, 1], [6, 1], [2, 1], [0, 78], [2, 1], [0, 215], [0, 125], [2, 1], [0, 171], [2, 1], [0, 94], [0, 201], [6, 1], [2, 1], [0, 15], [2, 1], [0, 156], [0, 110], [2, 1], [0, 242], [0, 47], [32, 1], [16, 1], [6, 1], [4, 1], [2, 1], [0, 216], [0, 141], [0, 63], [6, 1], [2, 1], [0, 243], [2, 1], [0, 230], [0, 202], [2, 1], [0, 244], [0, 79], [8, 1], [4, 1], [2, 1], [0, 187], [0, 172], [2, 1], [0, 231], [0, 245], [4, 1], [2, 1], [0, 217], [0, 157], [2, 1], [0, 95], [0, 232], [30, 1], [12, 1], [6, 1], [2, 1], [0, 111], [2, 1], [0, 246], [0, 203], [4, 1], [2, 1], [0, 188], [0, 173], [0, 218], [8, 1], [2, 1], [0, 247], [4, 1], [2, 1], [0, 126], [0, 127], [0, 142], [6, 1], [4, 1], [2, 1], [0, 158], [0, 174], [0, 204], [2, 1], [0, 248], [0, 143], [18, 1], [8, 1], [4, 1], [2, 1], [0, 219], [0, 189], [2, 1], [0, 234], [0, 249], [4, 1], [2, 1], [0, 159], [0, 235], [2, 1], [0, 190], [2, 1], [0, 205], [0, 250], [14, 1], [4, 1], [2, 1], [0, 221], [0, 236], [6, 1], [4, 1], [2, 1], [0, 233], [0, 175], [0, 220], [2, 1], [0, 206], [0, 251], [8, 1], [4, 1], [2, 1], [0, 191], [0, 222], [2, 1], [0, 207], [0, 238], [4, 1], [2, 1], [0, 223], [0, 239], [2, 1], [0, 255], [2, 1], [0, 237], [2, 1], [0, 253], [2, 1], [0, 252], [0, 254]];
-  huffcodetab.ValTab14 = [[0, 0]];
-  huffcodetab.ValTab15 = [[16, 1], [6, 1], [2, 1], [0, 0], [2, 1], [0, 16], [0, 1], [2, 1], [0, 17], [4, 1], [2, 1], [0, 32], [0, 2], [2, 1], [0, 33], [0, 18], [50, 1], [16, 1], [6, 1], [2, 1], [0, 34], [2, 1], [0, 48], [0, 49], [6, 1], [2, 1], [0, 19], [2, 1], [0, 3], [0, 64], [2, 1], [0, 50], [0, 35], [14, 1], [6, 1], [4, 1], [2, 1], [0, 4], [0, 20], [0, 65], [4, 1], [2, 1], [0, 51], [0, 66], [2, 1], [0, 36], [0, 67], [10, 1], [6, 1], [2, 1], [0, 52], [2, 1], [0, 80], [0, 5], [2, 1], [0, 81], [0, 21], [4, 1], [2, 1], [0, 82], [0, 37], [4, 1], [2, 1], [0, 68], [0, 83], [0, 97], [90, 1], [36, 1], [18, 1], [10, 1], [6, 1], [2, 1], [0, 53], [2, 1], [0, 96], [0, 6], [2, 1], [0, 22], [0, 98], [4, 1], [2, 1], [0, 38], [0, 84], [2, 1], [0, 69], [0, 99], [10, 1], [6, 1], [2, 1], [0, 54], [2, 1], [0, 112], [0, 7], [2, 1], [0, 113], [0, 85], [4, 1], [2, 1], [0, 23], [0, 100], [2, 1], [0, 114], [0, 39], [24, 1], [16, 1], [8, 1], [4, 1], [2, 1], [0, 70], [0, 115], [2, 1], [0, 55], [0, 101], [4, 1], [2, 1], [0, 86], [0, 128], [2, 1], [0, 8], [0, 116], [4, 1], [2, 1], [0, 129], [0, 24], [2, 1], [0, 130], [0, 40], [16, 1], [8, 1], [4, 1], [2, 1], [0, 71], [0, 102], [2, 1], [0, 131], [0, 56], [4, 1], [2, 1], [0, 117], [0, 87], [2, 1], [0, 132], [0, 72], [6, 1], [4, 1], [2, 1], [0, 144], [0, 25], [0, 145], [4, 1], [2, 1], [0, 146], [0, 118], [2, 1], [0, 103], [0, 41], [92, 1], [36, 1], [18, 1], [10, 1], [4, 1], [2, 1], [0, 133], [0, 88], [4, 1], [2, 1], [0, 9], [0, 119], [0, 147], [4, 1], [2, 1], [0, 57], [0, 148], [2, 1], [0, 73], [0, 134], [10, 1], [6, 1], [2, 1], [0, 104], [2, 1], [0, 160], [0, 10], [2, 1], [0, 161], [0, 26], [4, 1], [2, 1], [0, 162], [0, 42], [2, 1], [0, 149], [0, 89], [26, 1], [14, 1], [6, 1], [2, 1], [0, 163], [2, 1], [0, 58], [0, 135], [4, 1], [2, 1], [0, 120], [0, 164], [2, 1], [0, 74], [0, 150], [6, 1], [4, 1], [2, 1], [0, 105], [0, 176], [0, 177], [4, 1], [2, 1], [0, 27], [0, 165], [0, 178], [14, 1], [8, 1], [4, 1], [2, 1], [0, 90], [0, 43], [2, 1], [0, 136], [0, 151], [2, 1], [0, 179], [2, 1], [0, 121], [0, 59], [8, 1], [4, 1], [2, 1], [0, 106], [0, 180], [2, 1], [0, 75], [0, 193], [4, 1], [2, 1], [0, 152], [0, 137], [2, 1], [0, 28], [0, 181], [80, 1], [34, 1], [16, 1], [6, 1], [4, 1], [2, 1], [0, 91], [0, 44], [0, 194], [6, 1], [4, 1], [2, 1], [0, 11], [0, 192], [0, 166], [2, 1], [0, 167], [0, 122], [10, 1], [4, 1], [2, 1], [0, 195], [0, 60], [4, 1], [2, 1], [0, 12], [0, 153], [0, 182], [4, 1], [2, 1], [0, 107], [0, 196], [2, 1], [0, 76], [0, 168], [20, 1], [10, 1], [4, 1], [2, 1], [0, 138], [0, 197], [4, 1], [2, 1], [0, 208], [0, 92], [0, 209], [4, 1], [2, 1], [0, 183], [0, 123], [2, 1], [0, 29], [2, 1], [0, 13], [0, 45], [12, 1], [4, 1], [2, 1], [0, 210], [0, 211], [4, 1], [2, 1], [0, 61], [0, 198], [2, 1], [0, 108], [0, 169], [6, 1], [4, 1], [2, 1], [0, 154], [0, 184], [0, 212], [4, 1], [2, 1], [0, 139], [0, 77], [2, 1], [0, 199], [0, 124], [68, 1], [34, 1], [18, 1], [10, 1], [4, 1], [2, 1], [0, 213], [0, 93], [4, 1], [2, 1], [0, 224], [0, 14], [0, 225], [4, 1], [2, 1], [0, 30], [0, 226], [2, 1], [0, 170], [0, 46], [8, 1], [4, 1], [2, 1], [0, 185], [0, 155], [2, 1], [0, 227], [0, 214], [4, 1], [2, 1], [0, 109], [0, 62], [2, 1], [0, 200], [0, 140], [16, 1], [8, 1], [4, 1], [2, 1], [0, 228], [0, 78], [2, 1], [0, 215], [0, 125], [4, 1], [2, 1], [0, 229], [0, 186], [2, 1], [0, 171], [0, 94], [8, 1], [4, 1], [2, 1], [0, 201], [0, 156], [2, 1], [0, 241], [0, 31], [6, 1], [4, 1], [2, 1], [0, 240], [0, 110], [0, 242], [2, 1], [0, 47], [0, 230], [38, 1], [18, 1], [8, 1], [4, 1], [2, 1], [0, 216], [0, 243], [2, 1], [0, 63], [0, 244], [6, 1], [2, 1], [0, 79], [2, 1], [0, 141], [0, 217], [2, 1], [0, 187], [0, 202], [8, 1], [4, 1], [2, 1], [0, 172], [0, 231], [2, 1], [0, 126], [0, 245], [8, 1], [4, 1], [2, 1], [0, 157], [0, 95], [2, 1], [0, 232], [0, 142], [2, 1], [0, 246], [0, 203], [34, 1], [18, 1], [10, 1], [6, 1], [4, 1], [2, 1], [0, 15], [0, 174], [0, 111], [2, 1], [0, 188], [0, 218], [4, 1], [2, 1], [0, 173], [0, 247], [2, 1], [0, 127], [0, 233], [8, 1], [4, 1], [2, 1], [0, 158], [0, 204], [2, 1], [0, 248], [0, 143], [4, 1], [2, 1], [0, 219], [0, 189], [2, 1], [0, 234], [0, 249], [16, 1], [8, 1], [4, 1], [2, 1], [0, 159], [0, 220], [2, 1], [0, 205], [0, 235], [4, 1], [2, 1], [0, 190], [0, 250], [2, 1], [0, 175], [0, 221], [14, 1], [6, 1], [4, 1], [2, 1], [0, 236], [0, 206], [0, 251], [4, 1], [2, 1], [0, 191], [0, 237], [2, 1], [0, 222], [0, 252], [6, 1], [4, 1], [2, 1], [0, 207], [0, 253], [0, 238], [4, 1], [2, 1], [0, 223], [0, 254], [2, 1], [0, 239], [0, 255]];
-  huffcodetab.ValTab16 = [[2, 1], [0, 0], [6, 1], [2, 1], [0, 16], [2, 1], [0, 1], [0, 17], [42, 1], [8, 1], [4, 1], [2, 1], [0, 32], [0, 2], [2, 1], [0, 33], [0, 18], [10, 1], [6, 1], [2, 1], [0, 34], [2, 1], [0, 48], [0, 3], [2, 1], [0, 49], [0, 19], [10, 1], [4, 1], [2, 1], [0, 50], [0, 35], [4, 1], [2, 1], [0, 64], [0, 4], [0, 65], [6, 1], [2, 1], [0, 20], [2, 1], [0, 51], [0, 66], [4, 1], [2, 1], [0, 36], [0, 80], [2, 1], [0, 67], [0, 52], [138, 1], [40, 1], [16, 1], [6, 1], [4, 1], [2, 1], [0, 5], [0, 21], [0, 81], [4, 1], [2, 1], [0, 82], [0, 37], [4, 1], [2, 1], [0, 68], [0, 53], [0, 83], [10, 1], [6, 1], [4, 1], [2, 1], [0, 96], [0, 6], [0, 97], [2, 1], [0, 22], [0, 98], [8, 1], [4, 1], [2, 1], [0, 38], [0, 84], [2, 1], [0, 69], [0, 99], [4, 1], [2, 1], [0, 54], [0, 112], [0, 113], [40, 1], [18, 1], [8, 1], [2, 1], [0, 23], [2, 1], [0, 7], [2, 1], [0, 85], [0, 100], [4, 1], [2, 1], [0, 114], [0, 39], [4, 1], [2, 1], [0, 70], [0, 101], [0, 115], [10, 1], [6, 1], [2, 1], [0, 55], [2, 1], [0, 86], [0, 8], [2, 1], [0, 128], [0, 129], [6, 1], [2, 1], [0, 24], [2, 1], [0, 116], [0, 71], [2, 1], [0, 130], [2, 1], [0, 40], [0, 102], [24, 1], [14, 1], [8, 1], [4, 1], [2, 1], [0, 131], [0, 56], [2, 1], [0, 117], [0, 132], [4, 1], [2, 1], [0, 72], [0, 144], [0, 145], [6, 1], [2, 1], [0, 25], [2, 1], [0, 9], [0, 118], [2, 1], [0, 146], [0, 41], [14, 1], [8, 1], [4, 1], [2, 1], [0, 133], [0, 88], [2, 1], [0, 147], [0, 57], [4, 1], [2, 1], [0, 160], [0, 10], [0, 26], [8, 1], [2, 1], [0, 162], [2, 1], [0, 103], [2, 1], [0, 87], [0, 73], [6, 1], [2, 1], [0, 148], [2, 1], [0, 119], [0, 134], [2, 1], [0, 161], [2, 1], [0, 104], [0, 149], [220, 1], [126, 1], [50, 1], [26, 1], [12, 1], [6, 1], [2, 1], [0, 42], [2, 1], [0, 89], [0, 58], [2, 1], [0, 163], [2, 1], [0, 135], [0, 120], [8, 1], [4, 1], [2, 1], [0, 164], [0, 74], [2, 1], [0, 150], [0, 105], [4, 1], [2, 1], [0, 176], [0, 11], [0, 177], [10, 1], [4, 1], [2, 1], [0, 27], [0, 178], [2, 1], [0, 43], [2, 1], [0, 165], [0, 90], [6, 1], [2, 1], [0, 179], [2, 1], [0, 166], [0, 106], [4, 1], [2, 1], [0, 180], [0, 75], [2, 1], [0, 12], [0, 193], [30, 1], [14, 1], [6, 1], [4, 1], [2, 1], [0, 181], [0, 194], [0, 44], [4, 1], [2, 1], [0, 167], [0, 195], [2, 1], [0, 107], [0, 196], [8, 1], [2, 1], [0, 29], [4, 1], [2, 1], [0, 136], [0, 151], [0, 59], [4, 1], [2, 1], [0, 209], [0, 210], [2, 1], [0, 45], [0, 211], [18, 1], [6, 1], [4, 1], [2, 1], [0, 30], [0, 46], [0, 226], [6, 1], [4, 1], [2, 1], [0, 121], [0, 152], [0, 192], [2, 1], [0, 28], [2, 1], [0, 137], [0, 91], [14, 1], [6, 1], [2, 1], [0, 60], [2, 1], [0, 122], [0, 182], [4, 1], [2, 1], [0, 76], [0, 153], [2, 1], [0, 168], [0, 138], [6, 1], [2, 1], [0, 13], [2, 1], [0, 197], [0, 92], [4, 1], [2, 1], [0, 61], [0, 198], [2, 1], [0, 108], [0, 154], [88, 1], [86, 1], [36, 1], [16, 1], [8, 1], [4, 1], [2, 1], [0, 139], [0, 77], [2, 1], [0, 199], [0, 124], [4, 1], [2, 1], [0, 213], [0, 93], [2, 1], [0, 224], [0, 14], [8, 1], [2, 1], [0, 227], [4, 1], [2, 1], [0, 208], [0, 183], [0, 123], [6, 1], [4, 1], [2, 1], [0, 169], [0, 184], [0, 212], [2, 1], [0, 225], [2, 1], [0, 170], [0, 185], [24, 1], [10, 1], [6, 1], [4, 1], [2, 1], [0, 155], [0, 214], [0, 109], [2, 1], [0, 62], [0, 200], [6, 1], [4, 1], [2, 1], [0, 140], [0, 228], [0, 78], [4, 1], [2, 1], [0, 215], [0, 229], [2, 1], [0, 186], [0, 171], [12, 1], [4, 1], [2, 1], [0, 156], [0, 230], [4, 1], [2, 1], [0, 110], [0, 216], [2, 1], [0, 141], [0, 187], [8, 1], [4, 1], [2, 1], [0, 231], [0, 157], [2, 1], [0, 232], [0, 142], [4, 1], [2, 1], [0, 203], [0, 188], [0, 158], [0, 241], [2, 1], [0, 31], [2, 1], [0, 15], [0, 47], [66, 1], [56, 1], [2, 1], [0, 242], [52, 1], [50, 1], [20, 1], [8, 1], [2, 1], [0, 189], [2, 1], [0, 94], [2, 1], [0, 125], [0, 201], [6, 1], [2, 1], [0, 202], [2, 1], [0, 172], [0, 126], [4, 1], [2, 1], [0, 218], [0, 173], [0, 204], [10, 1], [6, 1], [2, 1], [0, 174], [2, 1], [0, 219], [0, 220], [2, 1], [0, 205], [0, 190], [6, 1], [4, 1], [2, 1], [0, 235], [0, 237], [0, 238], [6, 1], [4, 1], [2, 1], [0, 217], [0, 234], [0, 233], [2, 1], [0, 222], [4, 1], [2, 1], [0, 221], [0, 236], [0, 206], [0, 63], [0, 240], [4, 1], [2, 1], [0, 243], [0, 244], [2, 1], [0, 79], [2, 1], [0, 245], [0, 95], [10, 1], [2, 1], [0, 255], [4, 1], [2, 1], [0, 246], [0, 111], [2, 1], [0, 247], [0, 127], [12, 1], [6, 1], [2, 1], [0, 143], [2, 1], [0, 248], [0, 249], [4, 1], [2, 1], [0, 159], [0, 250], [0, 175], [8, 1], [4, 1], [2, 1], [0, 251], [0, 191], [2, 1], [0, 252], [0, 207], [4, 1], [2, 1], [0, 253], [0, 223], [2, 1], [0, 254], [0, 239]];
-  huffcodetab.ValTab24 = [[60, 1], [8, 1], [4, 1], [2, 1], [0, 0], [0, 16], [2, 1], [0, 1], [0, 17], [14, 1], [6, 1], [4, 1], [2, 1], [0, 32], [0, 2], [0, 33], [2, 1], [0, 18], [2, 1], [0, 34], [2, 1], [0, 48], [0, 3], [14, 1], [4, 1], [2, 1], [0, 49], [0, 19], [4, 1], [2, 1], [0, 50], [0, 35], [4, 1], [2, 1], [0, 64], [0, 4], [0, 65], [8, 1], [4, 1], [2, 1], [0, 20], [0, 51], [2, 1], [0, 66], [0, 36], [6, 1], [4, 1], [2, 1], [0, 67], [0, 52], [0, 81], [6, 1], [4, 1], [2, 1], [0, 80], [0, 5], [0, 21], [2, 1], [0, 82], [0, 37], [250, 1], [98, 1], [34, 1], [18, 1], [10, 1], [4, 1], [2, 1], [0, 68], [0, 83], [2, 1], [0, 53], [2, 1], [0, 96], [0, 6], [4, 1], [2, 1], [0, 97], [0, 22], [2, 1], [0, 98], [0, 38], [8, 1], [4, 1], [2, 1], [0, 84], [0, 69], [2, 1], [0, 99], [0, 54], [4, 1], [2, 1], [0, 113], [0, 85], [2, 1], [0, 100], [0, 70], [32, 1], [14, 1], [6, 1], [2, 1], [0, 114], [2, 1], [0, 39], [0, 55], [2, 1], [0, 115], [4, 1], [2, 1], [0, 112], [0, 7], [0, 23], [10, 1], [4, 1], [2, 1], [0, 101], [0, 86], [4, 1], [2, 1], [0, 128], [0, 8], [0, 129], [4, 1], [2, 1], [0, 116], [0, 71], [2, 1], [0, 24], [0, 130], [16, 1], [8, 1], [4, 1], [2, 1], [0, 40], [0, 102], [2, 1], [0, 131], [0, 56], [4, 1], [2, 1], [0, 117], [0, 87], [2, 1], [0, 132], [0, 72], [8, 1], [4, 1], [2, 1], [0, 145], [0, 25], [2, 1], [0, 146], [0, 118], [4, 1], [2, 1], [0, 103], [0, 41], [2, 1], [0, 133], [0, 88], [92, 1], [34, 1], [16, 1], [8, 1], [4, 1], [2, 1], [0, 147], [0, 57], [2, 1], [0, 148], [0, 73], [4, 1], [2, 1], [0, 119], [0, 134], [2, 1], [0, 104], [0, 161], [8, 1], [4, 1], [2, 1], [0, 162], [0, 42], [2, 1], [0, 149], [0, 89], [4, 1], [2, 1], [0, 163], [0, 58], [2, 1], [0, 135], [2, 1], [0, 120], [0, 74], [22, 1], [12, 1], [4, 1], [2, 1], [0, 164], [0, 150], [4, 1], [2, 1], [0, 105], [0, 177], [2, 1], [0, 27], [0, 165], [6, 1], [2, 1], [0, 178], [2, 1], [0, 90], [0, 43], [2, 1], [0, 136], [0, 179], [16, 1], [10, 1], [6, 1], [2, 1], [0, 144], [2, 1], [0, 9], [0, 160], [2, 1], [0, 151], [0, 121], [4, 1], [2, 1], [0, 166], [0, 106], [0, 180], [12, 1], [6, 1], [2, 1], [0, 26], [2, 1], [0, 10], [0, 176], [2, 1], [0, 59], [2, 1], [0, 11], [0, 192], [4, 1], [2, 1], [0, 75], [0, 193], [2, 1], [0, 152], [0, 137], [67, 1], [34, 1], [16, 1], [8, 1], [4, 1], [2, 1], [0, 28], [0, 181], [2, 1], [0, 91], [0, 194], [4, 1], [2, 1], [0, 44], [0, 167], [2, 1], [0, 122], [0, 195], [10, 1], [6, 1], [2, 1], [0, 60], [2, 1], [0, 12], [0, 208], [2, 1], [0, 182], [0, 107], [4, 1], [2, 1], [0, 196], [0, 76], [2, 1], [0, 153], [0, 168], [16, 1], [8, 1], [4, 1], [2, 1], [0, 138], [0, 197], [2, 1], [0, 92], [0, 209], [4, 1], [2, 1], [0, 183], [0, 123], [2, 1], [0, 29], [0, 210], [9, 1], [4, 1], [2, 1], [0, 45], [0, 211], [2, 1], [0, 61], [0, 198], [85, 250], [4, 1], [2, 1], [0, 108], [0, 169], [2, 1], [0, 154], [0, 212], [32, 1], [16, 1], [8, 1], [4, 1], [2, 1], [0, 184], [0, 139], [2, 1], [0, 77], [0, 199], [4, 1], [2, 1], [0, 124], [0, 213], [2, 1], [0, 93], [0, 225], [8, 1], [4, 1], [2, 1], [0, 30], [0, 226], [2, 1], [0, 170], [0, 185], [4, 1], [2, 1], [0, 155], [0, 227], [2, 1], [0, 214], [0, 109], [20, 1], [10, 1], [6, 1], [2, 1], [0, 62], [2, 1], [0, 46], [0, 78], [2, 1], [0, 200], [0, 140], [4, 1], [2, 1], [0, 228], [0, 215], [4, 1], [2, 1], [0, 125], [0, 171], [0, 229], [10, 1], [4, 1], [2, 1], [0, 186], [0, 94], [2, 1], [0, 201], [2, 1], [0, 156], [0, 110], [8, 1], [2, 1], [0, 230], [2, 1], [0, 13], [2, 1], [0, 224], [0, 14], [4, 1], [2, 1], [0, 216], [0, 141], [2, 1], [0, 187], [0, 202], [74, 1], [2, 1], [0, 255], [64, 1], [58, 1], [32, 1], [16, 1], [8, 1], [4, 1], [2, 1], [0, 172], [0, 231], [2, 1], [0, 126], [0, 217], [4, 1], [2, 1], [0, 157], [0, 232], [2, 1], [0, 142], [0, 203], [8, 1], [4, 1], [2, 1], [0, 188], [0, 218], [2, 1], [0, 173], [0, 233], [4, 1], [2, 1], [0, 158], [0, 204], [2, 1], [0, 219], [0, 189], [16, 1], [8, 1], [4, 1], [2, 1], [0, 234], [0, 174], [2, 1], [0, 220], [0, 205], [4, 1], [2, 1], [0, 235], [0, 190], [2, 1], [0, 221], [0, 236], [8, 1], [4, 1], [2, 1], [0, 206], [0, 237], [2, 1], [0, 222], [0, 238], [0, 15], [4, 1], [2, 1], [0, 240], [0, 31], [0, 241], [4, 1], [2, 1], [0, 242], [0, 47], [2, 1], [0, 243], [0, 63], [18, 1], [8, 1], [4, 1], [2, 1], [0, 244], [0, 79], [2, 1], [0, 245], [0, 95], [4, 1], [2, 1], [0, 246], [0, 111], [2, 1], [0, 247], [2, 1], [0, 127], [0, 143], [10, 1], [4, 1], [2, 1], [0, 248], [0, 249], [4, 1], [2, 1], [0, 159], [0, 175], [0, 250], [8, 1], [4, 1], [2, 1], [0, 251], [0, 191], [2, 1], [0, 252], [0, 207], [4, 1], [2, 1], [0, 253], [0, 223], [2, 1], [0, 254], [0, 239]];
-  huffcodetab.ValTab32 = [[2, 1], [0, 0], [8, 1], [4, 1], [2, 1], [0, 8], [0, 4], [2, 1], [0, 1], [0, 2], [8, 1], [4, 1], [2, 1], [0, 12], [0, 10], [2, 1], [0, 3], [0, 6], [6, 1], [2, 1], [0, 9], [2, 1], [0, 5], [0, 7], [4, 1], [2, 1], [0, 14], [0, 13], [2, 1], [0, 15], [0, 11]];huffcodetab.ValTab33 = [[16, 1], [8, 1], [4, 1], [2, 1], [0, 0], [0, 1], [2, 1], [0, 2], [0, 3], [4, 1], [2, 1], [0, 4], [0, 5], [2, 1], [0, 6], [0, 7], [8, 1], [4, 1], [2, 1], [0, 8], [0, 9], [2, 1], [0, 10], [0, 11], [4, 1], [2, 1], [0, 12], [0, 13], [2, 1], [0, 14], [0, 15]];
-  huffcodetab.ht = null;
-  huffcodetab.initHuff = function() {
-    if (huffcodetab.ht != null) return;
-    huffcodetab.ht = [];
-    huffcodetab.ht[0] = new huffcodetab("0  ", 0, 0, 0, 0, -1, huffcodetab.ValTab0, 0);
-    huffcodetab.ht[1] = new huffcodetab("1  ", 2, 2, 0, 0, -1, huffcodetab.ValTab1, 7);
-    huffcodetab.ht[2] = new huffcodetab("2  ", 3, 3, 0, 0, -1, huffcodetab.ValTab2, 17);
-    huffcodetab.ht[3] = new huffcodetab("3  ", 3, 3, 0, 0, -1, huffcodetab.ValTab3, 17);
-    huffcodetab.ht[4] = new huffcodetab("4  ", 0, 0, 0, 0, -1, huffcodetab.ValTab4, 0);
-    huffcodetab.ht[5] = new huffcodetab("5  ", 4, 4, 0, 0, -1, huffcodetab.ValTab5, 31);
-    huffcodetab.ht[6] = new huffcodetab("6  ", 4, 4, 0, 0, -1, huffcodetab.ValTab6, 31);
-    huffcodetab.ht[7] = new huffcodetab("7  ", 6, 6, 0, 0, -1, huffcodetab.ValTab7, 71);
-    huffcodetab.ht[8] = new huffcodetab("8  ", 6, 6, 0, 0, -1, huffcodetab.ValTab8, 71);
-    huffcodetab.ht[9] = new huffcodetab("9  ", 6, 6, 0, 0, -1, huffcodetab.ValTab9, 71);
-    huffcodetab.ht[10] = new huffcodetab("10 ", 8, 8, 0, 0, -1, huffcodetab.ValTab10, 127);
-    huffcodetab.ht[11] = new huffcodetab("11 ", 8, 8, 0, 0, -1, huffcodetab.ValTab11, 127);
-    huffcodetab.ht[12] = new huffcodetab("12 ", 8, 8, 0, 0, -1, huffcodetab.ValTab12, 127);
-    huffcodetab.ht[13] = new huffcodetab("13 ", 16, 16, 0, 0, -1, huffcodetab.ValTab13, 511);
-    huffcodetab.ht[14] = new huffcodetab("14 ", 0, 0, 0, 0, -1, huffcodetab.ValTab14, 0);
-    huffcodetab.ht[15] = new huffcodetab("15 ", 16, 16, 0, 0, -1, huffcodetab.ValTab15, 511);
-    huffcodetab.ht[16] = new huffcodetab("16 ", 16, 16, 1, 1, -1, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[17] = new huffcodetab("17 ", 16, 16, 2, 3, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[18] = new huffcodetab("18 ", 16, 16, 3, 7, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[19] = new huffcodetab("19 ", 16, 16, 4, 15, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[20] = new huffcodetab("20 ", 16, 16, 6, 63, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[21] = new huffcodetab("21 ", 16, 16, 8, 255, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[22] = new huffcodetab("22 ", 16, 16, 10, 1023, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[23] = new huffcodetab("23 ", 16, 16, 13, 8191, 16, huffcodetab.ValTab16, 511);
-    huffcodetab.ht[24] = new huffcodetab("24 ", 16, 16, 4, 15, -1, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[25] = new huffcodetab("25 ", 16, 16, 5, 31, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[26] = new huffcodetab("26 ", 16, 16, 6, 63, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[27] = new huffcodetab("27 ", 16, 16, 7, 127, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[28] = new huffcodetab("28 ", 16, 16, 8, 255, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[29] = new huffcodetab("29 ", 16, 16, 9, 511, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[30] = new huffcodetab("30 ", 16, 16, 11, 2047, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[31] = new huffcodetab("31 ", 16, 16, 13, 8191, 24, huffcodetab.ValTab24, 512);
-    huffcodetab.ht[32] = new huffcodetab("32 ", 1, 16, 0, 0, -1, huffcodetab.ValTab32, 31);
-    huffcodetab.ht[33] = new huffcodetab("33 ", 1, 16, 0, 0, -1, huffcodetab.ValTab33, 31);
-  }
-  huffcodetab.huffman_decoder = function(h, x, y, v, w, br) {
-    var dmask = 1 << ((4 * 8) - 1);
-    var hs = 4 * 8;
-    var level;
-    var point = 0;
-    var error = 1;
-    level = dmask;
-    if (h.val == null) return 2;
-    if (h.treelen == 0) {
-      x[0] = y[0] = 0;
-      return 0;
-    }
-    do {
-      if (h.val[point][0] == 0) {
-        x[0] = h.val[point][1] >>> 4;
-        y[0] = h.val[point][1] & 0xf;
-        error = 0;
-        break;
-      }
-      if (br.hget1bit() != 0) {
-        while (h.val[point][1] >= huffcodetab.MXOFF) point += h.val[point][1];
-        point += h.val[point][1];
-      } else {
-        while (h.val[point][0] >= huffcodetab.MXOFF) point += h.val[point][0];
-        point += h.val[point][0];
-      }
-      level >>>= 1;
-    } while ((level != 0) || (point < 0));
-    if (h.tablename0 == '3' && (h.tablename1 == '2' || h.tablename1 == '3')) {
-      v[0] = (y[0] >> 3) & 1;
-      w[0] = (y[0] >> 2) & 1;
-      x[0] = (y[0] >> 1) & 1;
-      y[0] = y[0] & 1;
-      if (v[0] != 0) if (br.hget1bit() != 0) v[0] = -v[0];
-      if (w[0] != 0) if (br.hget1bit() != 0) w[0] = -w[0];
-      if (x[0] != 0) if (br.hget1bit() != 0) x[0] = -x[0];
-      if (y[0] != 0) if (br.hget1bit() != 0) y[0] = -y[0];
-    } else {
-      if (h.linbits != 0) if ((h.xlen - 1) == x[0]) x[0] += br.hgetbits(h.linbits);
-      if (x[0] != 0) if (br.hget1bit() != 0) x[0] = -x[0];
-      if (h.linbits != 0) if ((h.ylen - 1) == y[0]) y[0] += br.hgetbits(h.linbits);
-      if (y[0] != 0) if (br.hget1bit() != 0) y[0] = -y[0];
-    }
-    return error;
-  }
-  var SynthesisFilter = function(channelnumber, factor, eq0) {
-    if (SynthesisFilter.d == null) {
-      SynthesisFilter.d = SynthesisFilter.load_d();
-      SynthesisFilter.d16 = SynthesisFilter.splitArray(SynthesisFilter.d, 16);
-    }
-    this.v1 = new Float32Array(512);
-    this.v2 = new Float32Array(512);
-    this._tmpOut = new Float32Array(32);
-    this.samples = new Float32Array(32);
-    this.channel = channelnumber;
-    this.scalefactor = factor;
-    this.setEQ(eq0);
-    this.reset();
-  }
-  SynthesisFilter.d = null;
-  SynthesisFilter.d16 = null;
-  SynthesisFilter.load_d = function() {
-    return new Float32Array([0.000000000, -0.000442505,  0.003250122, -0.007003784, 0.031082153, -0.078628540,  0.100311279, -0.572036743, 1.144989014,  0.572036743,  0.100311279,  0.078628540, 0.031082153,  0.007003784,  0.003250122,  0.000442505, -0.000015259, -0.000473022,  0.003326416, -0.007919312, 0.030517578, -0.084182739,  0.090927124, -0.600219727, 1.144287109,  0.543823242,  0.108856201,  0.073059082, 0.031478882,  0.006118774,  0.003173828,  0.000396729, -0.000015259, -0.000534058,  0.003387451, -0.008865356, 0.029785156, -0.089706421,  0.080688477, -0.628295898, 1.142211914,  0.515609741,  0.116577148,  0.067520142, 0.031738281,  0.005294800,  0.003082275,  0.000366211, -0.000015259, -0.000579834,  0.003433228, -0.009841919, 0.028884888, -0.095169067,  0.069595337, -0.656219482, 1.138763428,  0.487472534,  0.123474121,  0.061996460, 0.031845093,  0.004486084,  0.002990723,  0.000320435, -0.000015259, -0.000625610,  0.003463745, -0.010848999, 0.027801514, -0.100540161,  0.057617188, -0.683914185, 1.133926392,  0.459472656,  0.129577637,  0.056533813, 0.031814575,  0.003723145,  0.002899170,  0.000289917, -0.000015259, -0.000686646,  0.003479004, -0.011886597, 0.026535034, -0.105819702,  0.044784546, -0.711318970, 1.127746582,  0.431655884,  0.134887695,  0.051132202, 0.031661987,  0.003005981,  0.002792358,  0.000259399, -0.000015259, -0.000747681,  0.003479004, -0.012939453, 0.025085449, -0.110946655,  0.031082153, -0.738372803, 1.120223999,  0.404083252,  0.139450073,  0.045837402, 0.031387329,  0.002334595,  0.002685547,  0.000244141, -0.000030518, -0.000808716,  0.003463745, -0.014022827, 0.023422241, -0.115921021,  0.016510010, -0.765029907, 1.111373901,  0.376800537,  0.143264771,  0.040634155, 0.031005859,  0.001693726,  0.002578735,  0.000213623, -0.000030518, -0.000885010,  0.003417969, -0.015121460, 0.021575928, -0.120697021,  0.001068115, -0.791213989, 1.101211548,  0.349868774,  0.146362305,  0.035552979, 0.030532837,  0.001098633,  0.002456665,  0.000198364, -0.000030518, -0.000961304,  0.003372192, -0.016235352, 0.019531250, -0.125259399, -0.015228271, -0.816864014, 1.089782715,  0.323318481,  0.148773193,  0.030609131, 0.029937744,  0.000549316,  0.002349854,  0.000167847, -0.000030518, -0.001037598,  0.003280640, -0.017349243, 0.017257690, -0.129562378, -0.032379150, -0.841949463, 1.077117920,  0.297210693,  0.150497437,  0.025817871, 0.029281616,  0.000030518,  0.002243042,  0.000152588, -0.000045776, -0.001113892,  0.003173828, -0.018463135, 0.014801025, -0.133590698, -0.050354004, -0.866363525, 1.063217163,  0.271591187,  0.151596069,  0.021179199, 0.028533936, -0.000442505,  0.002120972,  0.000137329, -0.000045776, -0.001205444,  0.003051758, -0.019577026, 0.012115479, -0.137298584, -0.069168091, -0.890090942, 1.048156738,  0.246505737,  0.152069092,  0.016708374, 0.027725220, -0.000869751,  0.002014160,  0.000122070, -0.000061035, -0.001296997,  0.002883911, -0.020690918, 0.009231567, -0.140670776, -0.088775635, -0.913055420, 1.031936646,  0.221984863,  0.151962280,  0.012420654, 0.026840210, -0.001266479,  0.001907349,  0.000106812, -0.000061035, -0.001388550,  0.002700806, -0.021789551, 0.006134033, -0.143676758, -0.109161377, -0.935195923, 1.014617920,  0.198059082,  0.151306152,  0.008316040, 0.025909424, -0.001617432,  0.001785278,  0.000106812, -0.000076294, -0.001480103,  0.002487183, -0.022857666, 0.002822876, -0.146255493, -0.130310059, -0.956481934, 0.996246338,  0.174789429,  0.150115967,  0.004394531, 0.024932861, -0.001937866,  0.001693726,  0.000091553, -0.000076294, -0.001586914,  0.002227783, -0.023910522, -0.000686646, -0.148422241, -0.152206421, -0.976852417, 0.976852417,  0.152206421,  0.148422241,  0.000686646, 0.023910522, -0.002227783,  0.001586914,  0.000076294, -0.000091553, -0.001693726,  0.001937866, -0.024932861, -0.004394531, -0.150115967, -0.174789429, -0.996246338, 0.956481934,  0.130310059,  0.146255493, -0.002822876, 0.022857666, -0.002487183,  0.001480103,  0.000076294, -0.000106812, -0.001785278,  0.001617432, -0.025909424, -0.008316040, -0.151306152, -0.198059082, -1.014617920, 0.935195923,  0.109161377,  0.143676758, -0.006134033, 0.021789551, -0.002700806,  0.001388550,  0.000061035, -0.000106812, -0.001907349,  0.001266479, -0.026840210, -0.012420654, -0.151962280, -0.221984863, -1.031936646, 0.913055420,  0.088775635,  0.140670776, -0.009231567, 0.020690918, -0.002883911,  0.001296997,  0.000061035, -0.000122070, -0.002014160,  0.000869751, -0.027725220, -0.016708374, -0.152069092, -0.246505737, -1.048156738, 0.890090942,  0.069168091,  0.137298584, -0.012115479, 0.019577026, -0.003051758,  0.001205444,  0.000045776, -0.000137329, -0.002120972,  0.000442505, -0.028533936, -0.021179199, -0.151596069, -0.271591187, -1.063217163, 0.866363525,  0.050354004,  0.133590698, -0.014801025, 0.018463135, -0.003173828,  0.001113892,  0.000045776, -0.000152588, -0.002243042, -0.000030518, -0.029281616, -0.025817871, -0.150497437, -0.297210693, -1.077117920, 0.841949463,  0.032379150,  0.129562378, -0.017257690, 0.017349243, -0.003280640,  0.001037598,  0.000030518, -0.000167847, -0.002349854, -0.000549316, -0.029937744, -0.030609131, -0.148773193, -0.323318481, -1.089782715, 0.816864014,  0.015228271,  0.125259399, -0.019531250, 0.016235352, -0.003372192,  0.000961304,  0.000030518, -0.000198364, -0.002456665, -0.001098633, -0.030532837, -0.035552979, -0.146362305, -0.349868774, -1.101211548, 0.791213989, -0.001068115,  0.120697021, -0.021575928, 0.015121460, -0.003417969,  0.000885010,  0.000030518, -0.000213623, -0.002578735, -0.001693726, -0.031005859, -0.040634155, -0.143264771, -0.376800537, -1.111373901, 0.765029907, -0.016510010,  0.115921021, -0.023422241, 0.014022827, -0.003463745,  0.000808716,  0.000030518, -0.000244141, -0.002685547, -0.002334595, -0.031387329, -0.045837402, -0.139450073, -0.404083252, -1.120223999, 0.738372803, -0.031082153,  0.110946655, -0.025085449, 0.012939453, -0.003479004,  0.000747681,  0.000015259, -0.000259399, -0.002792358, -0.003005981, -0.031661987, -0.051132202, -0.134887695, -0.431655884, -1.127746582, 0.711318970, -0.044784546,  0.105819702, -0.026535034, 0.011886597, -0.003479004,  0.000686646,  0.000015259, -0.000289917, -0.002899170, -0.003723145, -0.031814575, -0.056533813, -0.129577637, -0.459472656, -1.133926392, 0.683914185, -0.057617188,  0.100540161, -0.027801514, 0.010848999, -0.003463745,  0.000625610,  0.000015259, -0.000320435, -0.002990723, -0.004486084, -0.031845093, -0.061996460, -0.123474121, -0.487472534, -1.138763428, 0.656219482, -0.069595337,  0.095169067, -0.028884888, 0.009841919, -0.003433228,  0.000579834,  0.000015259, -0.000366211, -0.003082275, -0.005294800, -0.031738281, -0.067520142, -0.116577148, -0.515609741, -1.142211914, 0.628295898, -0.080688477,  0.089706421, -0.029785156, 0.008865356, -0.003387451,  0.000534058,  0.000015259, -0.000396729, -0.003173828, -0.006118774, -0.031478882, -0.073059082, -0.108856201, -0.543823242, -1.144287109, 0.600219727, -0.090927124,  0.084182739, -0.030517578, 0.007919312, -0.003326416,  0.000473022,  0.000015259]);
-  };
-  SynthesisFilter.subArray = function(array, offs, len) {
-    if (offs + len > array.length) {
-      len = array.length - offs;
-    }
-    if (len < 0) len = 0;
-    var subarray = new Float32Array(len);
-    arraycopy(array, offs + 0, subarray, 0, len);
-    return subarray;
-  }
-  SynthesisFilter.splitArray = function(array, blockSize) {
-    var size = (array.length / blockSize) | 0;
-    var split = new Array(size);
-    for (var i = 0; i < size; i++) {
-      split[i] = SynthesisFilter.subArray(array, i * blockSize, blockSize);
-    }
-    return split;
-  };
-  SynthesisFilter.prototype.setEQ = function(eq0) {
-    this.eq = eq0;
-    if (this.eq == null) {
-      this.eq = new Float32Array(32);
-      for (var i = 0; i < 32; i++)
-        this.eq[i] = 1;
-    }
-    if (this.eq.length < 32) {
-      throw new Error("IllegalArgumentException(eq0)");
-    }
-  };
-  SynthesisFilter.prototype.reset = function() {
-    for (var p = 0; p < 512; p++)
-      this.v1[p] = this.v2[p] = 0.0;
-    for (var p2 = 0; p2 < 32; p2++)
-      this.samples[p2] = 0.0;
-    this.actual_v = this.v1;
-    this.actual_write_pos = 15;
-  };
-  SynthesisFilter.prototype.input_sample = function() {
-  };
-  SynthesisFilter.prototype.input_samples = function(s) {
-    for (var i = 31; i >= 0; i--) {
-      this.samples[i] = s[i] * this.eq[i];
-    }
-  };
-  SynthesisFilter.prototype.compute_new_v = function() {
-    var new_v0, new_v1, new_v2, new_v3, new_v4, new_v5, new_v6, new_v7, new_v8, new_v9;
-    var new_v10, new_v11, new_v12, new_v13, new_v14, new_v15, new_v16, new_v17, new_v18, new_v19;
-    var new_v20, new_v21, new_v22, new_v23, new_v24, new_v25, new_v26, new_v27, new_v28, new_v29;
-    var new_v30, new_v31;
-    new_v0 = new_v1 = new_v2 = new_v3 = new_v4 = new_v5 = new_v6 = new_v7 = new_v8 = new_v9 = new_v10 = new_v11 = new_v12 = new_v13 = new_v14 = new_v15 = new_v16 = new_v17 = new_v18 = new_v19 = new_v20 = new_v21 = new_v22 = new_v23 = new_v24 = new_v25 = new_v26 = new_v27 = new_v28 = new_v29 = new_v30 = new_v31 = 0.0;
-    var s = this.samples;
-    var s0 = s[0];
-    var s1 = s[1];
-    var s2 = s[2];
-    var s3 = s[3];
-    var s4 = s[4];
-    var s5 = s[5];
-    var s6 = s[6];
-    var s7 = s[7];
-    var s8 = s[8];
-    var s9 = s[9];
-    var s10 = s[10];
-    var s11 = s[11];
-    var s12 = s[12];
-    var s13 = s[13];
-    var s14 = s[14];
-    var s15 = s[15];
-    var s16 = s[16];
-    var s17 = s[17];
-    var s18 = s[18];
-    var s19 = s[19];
-    var s20 = s[20];
-    var s21 = s[21];
-    var s22 = s[22];
-    var s23 = s[23];
-    var s24 = s[24];
-    var s25 = s[25];
-    var s26 = s[26];
-    var s27 = s[27];
-    var s28 = s[28];
-    var s29 = s[29];
-    var s30 = s[30];
-    var s31 = s[31];
-    var p0 = s0 + s31;
-    var p1 = s1 + s30;
-    var p2 = s2 + s29;
-    var p3 = s3 + s28;
-    var p4 = s4 + s27;
-    var p5 = s5 + s26;
-    var p6 = s6 + s25;
-    var p7 = s7 + s24;
-    var p8 = s8 + s23;
-    var p9 = s9 + s22;
-    var p10 = s10 + s21;
-    var p11 = s11 + s20;
-    var p12 = s12 + s19;
-    var p13 = s13 + s18;
-    var p14 = s14 + s17;
-    var p15 = s15 + s16;
-    var pp0 = p0 + p15;
-    var pp1 = p1 + p14;
-    var pp2 = p2 + p13;
-    var pp3 = p3 + p12;
-    var pp4 = p4 + p11;
-    var pp5 = p5 + p10;
-    var pp6 = p6 + p9;
-    var pp7 = p7 + p8;
-    var pp8 = (p0 - p15) * SynthesisFilter.cos1_32;
-    var pp9 = (p1 - p14) * SynthesisFilter.cos3_32;
-    var pp10 = (p2 - p13) * SynthesisFilter.cos5_32;
-    var pp11 = (p3 - p12) * SynthesisFilter.cos7_32;
-    var pp12 = (p4 - p11) * SynthesisFilter.cos9_32;
-    var pp13 = (p5 - p10) * SynthesisFilter.cos11_32;
-    var pp14 = (p6 - p9) * SynthesisFilter.cos13_32;
-    var pp15 = (p7 - p8) * SynthesisFilter.cos15_32;
-    p0 = pp0 + pp7;
-    p1 = pp1 + pp6;
-    p2 = pp2 + pp5;
-    p3 = pp3 + pp4;
-    p4 = (pp0 - pp7) * SynthesisFilter.cos1_16;
-    p5 = (pp1 - pp6) * SynthesisFilter.cos3_16;
-    p6 = (pp2 - pp5) * SynthesisFilter.cos5_16;
-    p7 = (pp3 - pp4) * SynthesisFilter.cos7_16;
-    p8 = pp8 + pp15;
-    p9 = pp9 + pp14;
-    p10 = pp10 + pp13;
-    p11 = pp11 + pp12;
-    p12 = (pp8 - pp15) * SynthesisFilter.cos1_16;
-    p13 = (pp9 - pp14) * SynthesisFilter.cos3_16;
-    p14 = (pp10 - pp13) * SynthesisFilter.cos5_16;
-    p15 = (pp11 - pp12) * SynthesisFilter.cos7_16;
-    pp0 = p0 + p3;
-    pp1 = p1 + p2;
-    pp2 = (p0 - p3) * SynthesisFilter.cos1_8;
-    pp3 = (p1 - p2) * SynthesisFilter.cos3_8;
-    pp4 = p4 + p7;
-    pp5 = p5 + p6;
-    pp6 = (p4 - p7) * SynthesisFilter.cos1_8;
-    pp7 = (p5 - p6) * SynthesisFilter.cos3_8;
-    pp8 = p8 + p11;
-    pp9 = p9 + p10;
-    pp10 = (p8 - p11) * SynthesisFilter.cos1_8;
-    pp11 = (p9 - p10) * SynthesisFilter.cos3_8;
-    pp12 = p12 + p15;
-    pp13 = p13 + p14;
-    pp14 = (p12 - p15) * SynthesisFilter.cos1_8;
-    pp15 = (p13 - p14) * SynthesisFilter.cos3_8;
-    p0 = pp0 + pp1;
-    p1 = (pp0 - pp1) * SynthesisFilter.cos1_4;
-    p2 = pp2 + pp3;
-    p3 = (pp2 - pp3) * SynthesisFilter.cos1_4;
-    p4 = pp4 + pp5;
-    p5 = (pp4 - pp5) * SynthesisFilter.cos1_4;
-    p6 = pp6 + pp7;
-    p7 = (pp6 - pp7) * SynthesisFilter.cos1_4;
-    p8 = pp8 + pp9;
-    p9 = (pp8 - pp9) * SynthesisFilter.cos1_4;
-    p10 = pp10 + pp11;
-    p11 = (pp10 - pp11) * SynthesisFilter.cos1_4;
-    p12 = pp12 + pp13;
-    p13 = (pp12 - pp13) * SynthesisFilter.cos1_4;
-    p14 = pp14 + pp15;
-    p15 = (pp14 - pp15) * SynthesisFilter.cos1_4;
-    var tmp1;
-    new_v19 = -(new_v4 = (new_v12 = p7) + p5) - p6;
-    new_v27 = -p6 - p7 - p4;
-    new_v6 = (new_v10 = (new_v14 = p15) + p11) + p13;
-    new_v17 = -(new_v2 = p15 + p13 + p9) - p14;
-    new_v21 = (tmp1 = -p14 - p15 - p10 - p11) - p13;
-    new_v29 = -p14 - p15 - p12 - p8;
-    new_v25 = tmp1 - p12;
-    new_v31 = -p0;
-    new_v0 = p1;
-    new_v23 = -(new_v8 = p3) - p2;
-    p0 = (s0 - s31) * SynthesisFilter.cos1_64;
-    p1 = (s1 - s30) * SynthesisFilter.cos3_64;
-    p2 = (s2 - s29) * SynthesisFilter.cos5_64;
-    p3 = (s3 - s28) * SynthesisFilter.cos7_64;
-    p4 = (s4 - s27) * SynthesisFilter.cos9_64;
-    p5 = (s5 - s26) * SynthesisFilter.cos11_64;
-    p6 = (s6 - s25) * SynthesisFilter.cos13_64;
-    p7 = (s7 - s24) * SynthesisFilter.cos15_64;
-    p8 = (s8 - s23) * SynthesisFilter.cos17_64;
-    p9 = (s9 - s22) * SynthesisFilter.cos19_64;
-    p10 = (s10 - s21) * SynthesisFilter.cos21_64;
-    p11 = (s11 - s20) * SynthesisFilter.cos23_64;
-    p12 = (s12 - s19) * SynthesisFilter.cos25_64;
-    p13 = (s13 - s18) * SynthesisFilter.cos27_64;
-    p14 = (s14 - s17) * SynthesisFilter.cos29_64;
-    p15 = (s15 - s16) * SynthesisFilter.cos31_64;
-    pp0 = p0 + p15;
-    pp1 = p1 + p14;
-    pp2 = p2 + p13;
-    pp3 = p3 + p12;
-    pp4 = p4 + p11;
-    pp5 = p5 + p10;
-    pp6 = p6 + p9;
-    pp7 = p7 + p8;
-    pp8 = (p0 - p15) * SynthesisFilter.cos1_32;
-    pp9 = (p1 - p14) * SynthesisFilter.cos3_32;
-    pp10 = (p2 - p13) * SynthesisFilter.cos5_32;
-    pp11 = (p3 - p12) * SynthesisFilter.cos7_32;
-    pp12 = (p4 - p11) * SynthesisFilter.cos9_32;
-    pp13 = (p5 - p10) * SynthesisFilter.cos11_32;
-    pp14 = (p6 - p9) * SynthesisFilter.cos13_32;
-    pp15 = (p7 - p8) * SynthesisFilter.cos15_32;
-    p0 = pp0 + pp7;
-    p1 = pp1 + pp6;
-    p2 = pp2 + pp5;
-    p3 = pp3 + pp4;
-    p4 = (pp0 - pp7) * SynthesisFilter.cos1_16;
-    p5 = (pp1 - pp6) * SynthesisFilter.cos3_16;
-    p6 = (pp2 - pp5) * SynthesisFilter.cos5_16;
-    p7 = (pp3 - pp4) * SynthesisFilter.cos7_16;
-    p8 = pp8 + pp15;
-    p9 = pp9 + pp14;
-    p10 = pp10 + pp13;
-    p11 = pp11 + pp12;
-    p12 = (pp8 - pp15) * SynthesisFilter.cos1_16;
-    p13 = (pp9 - pp14) * SynthesisFilter.cos3_16;
-    p14 = (pp10 - pp13) * SynthesisFilter.cos5_16;
-    p15 = (pp11 - pp12) * SynthesisFilter.cos7_16;
-    pp0 = p0 + p3;
-    pp1 = p1 + p2;
-    pp2 = (p0 - p3) * SynthesisFilter.cos1_8;
-    pp3 = (p1 - p2) * SynthesisFilter.cos3_8;
-    pp4 = p4 + p7;
-    pp5 = p5 + p6;
-    pp6 = (p4 - p7) * SynthesisFilter.cos1_8;
-    pp7 = (p5 - p6) * SynthesisFilter.cos3_8;
-    pp8 = p8 + p11;
-    pp9 = p9 + p10;
-    pp10 = (p8 - p11) * SynthesisFilter.cos1_8;
-    pp11 = (p9 - p10) * SynthesisFilter.cos3_8;
-    pp12 = p12 + p15;
-    pp13 = p13 + p14;
-    pp14 = (p12 - p15) * SynthesisFilter.cos1_8;
-    pp15 = (p13 - p14) * SynthesisFilter.cos3_8;
-    p0 = pp0 + pp1;
-    p1 = (pp0 - pp1) * SynthesisFilter.cos1_4;
-    p2 = pp2 + pp3;
-    p3 = (pp2 - pp3) * SynthesisFilter.cos1_4;
-    p4 = pp4 + pp5;
-    p5 = (pp4 - pp5) * SynthesisFilter.cos1_4;
-    p6 = pp6 + pp7;
-    p7 = (pp6 - pp7) * SynthesisFilter.cos1_4;
-    p8 = pp8 + pp9;
-    p9 = (pp8 - pp9) * SynthesisFilter.cos1_4;
-    p10 = pp10 + pp11;
-    p11 = (pp10 - pp11) * SynthesisFilter.cos1_4;
-    p12 = pp12 + pp13;
-    p13 = (pp12 - pp13) * SynthesisFilter.cos1_4;
-    p14 = pp14 + pp15;
-    p15 = (pp14 - pp15) * SynthesisFilter.cos1_4;
-    var tmp2;
-    new_v5 = (new_v11 = (new_v13 = (new_v15 = p15) + p7) + p11) + p5 + p13;
-    new_v7 = (new_v9 = p15 + p11 + p3) + p13;
-    new_v16 = -(new_v1 = (tmp1 = p13 + p15 + p9) + p1) - p14;
-    new_v18 = -(new_v3 = tmp1 + p5 + p7) - p6 - p14;
-    new_v22 = (tmp1 = -p10 - p11 - p14 - p15) - p13 - p2 - p3;
-    new_v20 = tmp1 - p13 - p5 - p6 - p7;
-    new_v24 = tmp1 - p12 - p2 - p3;
-    new_v26 = tmp1 - p12 - (tmp2 = p4 + p6 + p7);
-    new_v30 = (tmp1 = -p8 - p12 - p14 - p15) - p0;
-    new_v28 = tmp1 - tmp2;
-    var dest = this.actual_v;
-    var pos = this.actual_write_pos;
-    dest[0 + pos] = new_v0;
-    dest[16 + pos] = new_v1;
-    dest[32 + pos] = new_v2;
-    dest[48 + pos] = new_v3;
-    dest[64 + pos] = new_v4;
-    dest[80 + pos] = new_v5;
-    dest[96 + pos] = new_v6;
-    dest[112 + pos] = new_v7;
-    dest[128 + pos] = new_v8;
-    dest[144 + pos] = new_v9;
-    dest[160 + pos] = new_v10;
-    dest[176 + pos] = new_v11;
-    dest[192 + pos] = new_v12;
-    dest[208 + pos] = new_v13;
-    dest[224 + pos] = new_v14;
-    dest[240 + pos] = new_v15;
-    dest[256 + pos] = 0.0;
-    dest[272 + pos] = -new_v15;
-    dest[288 + pos] = -new_v14;
-    dest[304 + pos] = -new_v13;
-    dest[320 + pos] = -new_v12;
-    dest[336 + pos] = -new_v11;
-    dest[352 + pos] = -new_v10;
-    dest[368 + pos] = -new_v9;
-    dest[384 + pos] = -new_v8;
-    dest[400 + pos] = -new_v7;
-    dest[416 + pos] = -new_v6;
-    dest[432 + pos] = -new_v5;
-    dest[448 + pos] = -new_v4;
-    dest[464 + pos] = -new_v3;
-    dest[480 + pos] = -new_v2;
-    dest[496 + pos] = -new_v1;
-    dest = (this.actual_v === this.v1) ? this.v2 : this.v1;
-    dest[0 + pos] = -new_v0;
-    dest[16 + pos] = new_v16;
-    dest[32 + pos] = new_v17;
-    dest[48 + pos] = new_v18;
-    dest[64 + pos] = new_v19;
-    dest[80 + pos] = new_v20;
-    dest[96 + pos] = new_v21;
-    dest[112 + pos] = new_v22;
-    dest[128 + pos] = new_v23;
-    dest[144 + pos] = new_v24;
-    dest[160 + pos] = new_v25;
-    dest[176 + pos] = new_v26;
-    dest[192 + pos] = new_v27;
-    dest[208 + pos] = new_v28;
-    dest[224 + pos] = new_v29;
-    dest[240 + pos] = new_v30;
-    dest[256 + pos] = new_v31;
-    dest[272 + pos] = new_v30;
-    dest[288 + pos] = new_v29;
-    dest[304 + pos] = new_v28;
-    dest[320 + pos] = new_v27;
-    dest[336 + pos] = new_v26;
-    dest[352 + pos] = new_v25;
-    dest[368 + pos] = new_v24;
-    dest[384 + pos] = new_v23;
-    dest[400 + pos] = new_v22;
-    dest[416 + pos] = new_v21;
-    dest[432 + pos] = new_v20;
-    dest[448 + pos] = new_v19;
-    dest[464 + pos] = new_v18;
-    dest[480 + pos] = new_v17;
-    dest[496 + pos] = new_v16;
-  };
-  SynthesisFilter.prototype.compute_pcm_samples0 = function(buffer) {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var pcm_sample;
-      var dp = SynthesisFilter.d16[i];
-      pcm_sample = ((vp[0 + dvp] * dp[0]) + (vp[15 + dvp] * dp[1]) + (vp[14 + dvp] * dp[2]) + (vp[13 + dvp] * dp[3]) + (vp[12 + dvp] * dp[4]) + (vp[11 + dvp] * dp[5]) + (vp[10 + dvp] * dp[6]) + (vp[9 + dvp] * dp[7]) + (vp[8 + dvp] * dp[8]) + (vp[7 + dvp] * dp[9]) + (vp[6 + dvp] * dp[10]) + (vp[5 + dvp] * dp[11]) + (vp[4 + dvp] * dp[12]) + (vp[3 + dvp] * dp[13]) + (vp[2 + dvp] * dp[14]) + (vp[1 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples1 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[1 + dvp] * dp[0]) + (vp[0 + dvp] * dp[1]) + (vp[15 + dvp] * dp[2]) + (vp[14 + dvp] * dp[3]) + (vp[13 + dvp] * dp[4]) + (vp[12 + dvp] * dp[5]) + (vp[11 + dvp] * dp[6]) + (vp[10 + dvp] * dp[7]) + (vp[9 + dvp] * dp[8]) + (vp[8 + dvp] * dp[9]) + (vp[7 + dvp] * dp[10]) + (vp[6 + dvp] * dp[11]) + (vp[5 + dvp] * dp[12]) + (vp[4 + dvp] * dp[13]) + (vp[3 + dvp] * dp[14]) + (vp[2 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples2 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[2 + dvp] * dp[0]) + (vp[1 + dvp] * dp[1]) + (vp[0 + dvp] * dp[2]) + (vp[15 + dvp] * dp[3]) + (vp[14 + dvp] * dp[4]) + (vp[13 + dvp] * dp[5]) + (vp[12 + dvp] * dp[6]) + (vp[11 + dvp] * dp[7]) + (vp[10 + dvp] * dp[8]) + (vp[9 + dvp] * dp[9]) + (vp[8 + dvp] * dp[10]) + (vp[7 + dvp] * dp[11]) + (vp[6 + dvp] * dp[12]) + (vp[5 + dvp] * dp[13]) + (vp[4 + dvp] * dp[14]) + (vp[3 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples3 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[3 + dvp] * dp[0]) + (vp[2 + dvp] * dp[1]) + (vp[1 + dvp] * dp[2]) + (vp[0 + dvp] * dp[3]) + (vp[15 + dvp] * dp[4]) + (vp[14 + dvp] * dp[5]) + (vp[13 + dvp] * dp[6]) + (vp[12 + dvp] * dp[7]) + (vp[11 + dvp] * dp[8]) + (vp[10 + dvp] * dp[9]) + (vp[9 + dvp] * dp[10]) + (vp[8 + dvp] * dp[11]) + (vp[7 + dvp] * dp[12]) + (vp[6 + dvp] * dp[13]) + (vp[5 + dvp] * dp[14]) + (vp[4 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples4 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[4 + dvp] * dp[0]) + (vp[3 + dvp] * dp[1]) + (vp[2 + dvp] * dp[2]) + (vp[1 + dvp] * dp[3]) + (vp[0 + dvp] * dp[4]) + (vp[15 + dvp] * dp[5]) + (vp[14 + dvp] * dp[6]) + (vp[13 + dvp] * dp[7]) + (vp[12 + dvp] * dp[8]) + (vp[11 + dvp] * dp[9]) + (vp[10 + dvp] * dp[10]) + (vp[9 + dvp] * dp[11]) + (vp[8 + dvp] * dp[12]) + (vp[7 + dvp] * dp[13]) + (vp[6 + dvp] * dp[14]) + (vp[5 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples5 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[5 + dvp] * dp[0]) + (vp[4 + dvp] * dp[1]) + (vp[3 + dvp] * dp[2]) + (vp[2 + dvp] * dp[3]) + (vp[1 + dvp] * dp[4]) + (vp[0 + dvp] * dp[5]) + (vp[15 + dvp] * dp[6]) + (vp[14 + dvp] * dp[7]) + (vp[13 + dvp] * dp[8]) + (vp[12 + dvp] * dp[9]) + (vp[11 + dvp] * dp[10]) + (vp[10 + dvp] * dp[11]) + (vp[9 + dvp] * dp[12]) + (vp[8 + dvp] * dp[13]) + (vp[7 + dvp] * dp[14]) + (vp[6 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples6 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[6 + dvp] * dp[0]) + (vp[5 + dvp] * dp[1]) + (vp[4 + dvp] * dp[2]) + (vp[3 + dvp] * dp[3]) + (vp[2 + dvp] * dp[4]) + (vp[1 + dvp] * dp[5]) + (vp[0 + dvp] * dp[6]) + (vp[15 + dvp] * dp[7]) + (vp[14 + dvp] * dp[8]) + (vp[13 + dvp] * dp[9]) + (vp[12 + dvp] * dp[10]) + (vp[11 + dvp] * dp[11]) + (vp[10 + dvp] * dp[12]) + (vp[9 + dvp] * dp[13]) + (vp[8 + dvp] * dp[14]) + (vp[7 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples7 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[7 + dvp] * dp[0]) + (vp[6 + dvp] * dp[1]) + (vp[5 + dvp] * dp[2]) + (vp[4 + dvp] * dp[3]) + (vp[3 + dvp] * dp[4]) + (vp[2 + dvp] * dp[5]) + (vp[1 + dvp] * dp[6]) + (vp[0 + dvp] * dp[7]) + (vp[15 + dvp] * dp[8]) + (vp[14 + dvp] * dp[9]) + (vp[13 + dvp] * dp[10]) + (vp[12 + dvp] * dp[11]) + (vp[11 + dvp] * dp[12]) + (vp[10 + dvp] * dp[13]) + (vp[9 + dvp] * dp[14]) + (vp[8 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples8 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[8 + dvp] * dp[0]) + (vp[7 + dvp] * dp[1]) + (vp[6 + dvp] * dp[2]) + (vp[5 + dvp] * dp[3]) + (vp[4 + dvp] * dp[4]) + (vp[3 + dvp] * dp[5]) + (vp[2 + dvp] * dp[6]) + (vp[1 + dvp] * dp[7]) + (vp[0 + dvp] * dp[8]) + (vp[15 + dvp] * dp[9]) + (vp[14 + dvp] * dp[10]) + (vp[13 + dvp] * dp[11]) + (vp[12 + dvp] * dp[12]) + (vp[11 + dvp] * dp[13]) + (vp[10 + dvp] * dp[14]) + (vp[9 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples9 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[9 + dvp] * dp[0]) +(vp[8 + dvp] * dp[1]) +(vp[7 + dvp] * dp[2]) +(vp[6 + dvp] * dp[3]) +(vp[5 + dvp] * dp[4]) +(vp[4 + dvp] * dp[5]) +(vp[3 + dvp] * dp[6]) +(vp[2 + dvp] * dp[7]) +(vp[1 + dvp] * dp[8]) +(vp[0 + dvp] * dp[9]) +(vp[15 + dvp] * dp[10]) +(vp[14 + dvp] * dp[11]) +(vp[13 + dvp] * dp[12]) +(vp[12 + dvp] * dp[13]) +(vp[11 + dvp] * dp[14]) +(vp[10 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples10 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[10 + dvp] * dp[0]) + (vp[9 + dvp] * dp[1]) + (vp[8 + dvp] * dp[2]) + (vp[7 + dvp] * dp[3]) + (vp[6 + dvp] * dp[4]) + (vp[5 + dvp] * dp[5]) + (vp[4 + dvp] * dp[6]) + (vp[3 + dvp] * dp[7]) + (vp[2 + dvp] * dp[8]) + (vp[1 + dvp] * dp[9]) + (vp[0 + dvp] * dp[10]) + (vp[15 + dvp] * dp[11]) + (vp[14 + dvp] * dp[12]) + (vp[13 + dvp] * dp[13]) + (vp[12 + dvp] * dp[14]) + (vp[11 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples11 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[11 + dvp] * dp[0]) + (vp[10 + dvp] * dp[1]) + (vp[9 + dvp] * dp[2]) + (vp[8 + dvp] * dp[3]) + (vp[7 + dvp] * dp[4]) + (vp[6 + dvp] * dp[5]) + (vp[5 + dvp] * dp[6]) + (vp[4 + dvp] * dp[7]) + (vp[3 + dvp] * dp[8]) + (vp[2 + dvp] * dp[9]) + (vp[1 + dvp] * dp[10]) + (vp[0 + dvp] * dp[11]) + (vp[15 + dvp] * dp[12]) + (vp[14 + dvp] * dp[13]) + (vp[13 + dvp] * dp[14]) + (vp[12 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples12 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[12 + dvp] * dp[0]) + (vp[11 + dvp] * dp[1]) + (vp[10 + dvp] * dp[2]) + (vp[9 + dvp] * dp[3]) + (vp[8 + dvp] * dp[4]) + (vp[7 + dvp] * dp[5]) + (vp[6 + dvp] * dp[6]) + (vp[5 + dvp] * dp[7]) + (vp[4 + dvp] * dp[8]) + (vp[3 + dvp] * dp[9]) + (vp[2 + dvp] * dp[10]) + (vp[1 + dvp] * dp[11]) + (vp[0 + dvp] * dp[12]) + (vp[15 + dvp] * dp[13]) + (vp[14 + dvp] * dp[14]) + (vp[13 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples13 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[13 + dvp] * dp[0]) + (vp[12 + dvp] * dp[1]) + (vp[11 + dvp] * dp[2]) + (vp[10 + dvp] * dp[3]) + (vp[9 + dvp] * dp[4]) + (vp[8 + dvp] * dp[5]) + (vp[7 + dvp] * dp[6]) + (vp[6 + dvp] * dp[7]) + (vp[5 + dvp] * dp[8]) + (vp[4 + dvp] * dp[9]) + (vp[3 + dvp] * dp[10]) + (vp[2 + dvp] * dp[11]) + (vp[1 + dvp] * dp[12]) + (vp[0 + dvp] * dp[13]) + (vp[15 + dvp] * dp[14]) + (vp[14 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples14 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var dp = SynthesisFilter.d16[i];
-      var pcm_sample;
-      pcm_sample = ((vp[14 + dvp] * dp[0]) + (vp[13 + dvp] * dp[1]) + (vp[12 + dvp] * dp[2]) + (vp[11 + dvp] * dp[3]) + (vp[10 + dvp] * dp[4]) + (vp[9 + dvp] * dp[5]) + (vp[8 + dvp] * dp[6]) + (vp[7 + dvp] * dp[7]) + (vp[6 + dvp] * dp[8]) + (vp[5 + dvp] * dp[9]) + (vp[4 + dvp] * dp[10]) + (vp[3 + dvp] * dp[11]) + (vp[2 + dvp] * dp[12]) + (vp[1 + dvp] * dp[13]) + (vp[0 + dvp] * dp[14]) + (vp[15 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples15 = function() {
-    var vp = this.actual_v;
-    var tmpOut = this._tmpOut;
-    var dvp = 0;
-    for (var i = 0; i < 32; i++) {
-      var pcm_sample;
-      var dp = SynthesisFilter.d16[i];
-      pcm_sample = ((vp[15 + dvp] * dp[0]) + (vp[14 + dvp] * dp[1]) + (vp[13 + dvp] * dp[2]) + (vp[12 + dvp] * dp[3]) + (vp[11 + dvp] * dp[4]) + (vp[10 + dvp] * dp[5]) + (vp[9 + dvp] * dp[6]) + (vp[8 + dvp] * dp[7]) + (vp[7 + dvp] * dp[8]) + (vp[6 + dvp] * dp[9]) + (vp[5 + dvp] * dp[10]) + (vp[4 + dvp] * dp[11]) + (vp[3 + dvp] * dp[12]) + (vp[2 + dvp] * dp[13]) + (vp[1 + dvp] * dp[14]) + (vp[0 + dvp] * dp[15])) * this.scalefactor;
-      tmpOut[i] = pcm_sample;
-      dvp += 16;
-    }
-  };
-  SynthesisFilter.prototype.compute_pcm_samples = function(buffer) {
-    switch (this.actual_write_pos) {
-      case 0:
-        this.compute_pcm_samples0(buffer);
-        break;
-      case 1:
-        this.compute_pcm_samples1(buffer);
-        break;
-      case 2:
-        this.compute_pcm_samples2(buffer);
-        break;
-      case 3:
-        this.compute_pcm_samples3(buffer);
-        break;
-      case 4:
-        this.compute_pcm_samples4(buffer);
-        break;
-      case 5:
-        this.compute_pcm_samples5(buffer);
-        break;
-      case 6:
-        this.compute_pcm_samples6(buffer);
-        break;
-      case 7:
-        this.compute_pcm_samples7(buffer);
-        break;
-      case 8:
-        this.compute_pcm_samples8(buffer);
-        break;
-      case 9:
-        this.compute_pcm_samples9(buffer);
-        break;
-      case 10:
-        this.compute_pcm_samples10(buffer);
-        break;
-      case 11:
-        this.compute_pcm_samples11(buffer);
-        break;
-      case 12:
-        this.compute_pcm_samples12(buffer);
-        break;
-      case 13:
-        this.compute_pcm_samples13(buffer);
-        break;
-      case 14:
-        this.compute_pcm_samples14(buffer);
-        break;
-      case 15:
-        this.compute_pcm_samples15(buffer);
-        break;
-    }
-    if (buffer != null) {
-      buffer.appendSamples(this.channel, this._tmpOut);
-    }
-  };
-  SynthesisFilter.prototype.calculate_pcm_samples = function(buffer) {
-    this.compute_new_v();
-    this.compute_pcm_samples(buffer);
-    this.actual_write_pos = (this.actual_write_pos + 1) & 0xf;
-    this.actual_v = (this.actual_v === this.v1) ? this.v2 : this.v1;
-    for (var p = 0; p < 32; p++)
-      this.samples[p] = 0.0;
-  };
-  SynthesisFilter.MY_PI = 3.14159265358979323846;
-  SynthesisFilter.cos1_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI / 64.0)));
-  SynthesisFilter.cos3_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 3.0 / 64.0)));
-  SynthesisFilter.cos5_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 5.0 / 64.0)));
-  SynthesisFilter.cos7_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 7.0 / 64.0)));
-  SynthesisFilter.cos9_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 9.0 / 64.0)));
-  SynthesisFilter.cos11_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 11.0 / 64.0)));
-  SynthesisFilter.cos13_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 13.0 / 64.0)));
-  SynthesisFilter.cos15_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 15.0 / 64.0)));
-  SynthesisFilter.cos17_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 17.0 / 64.0)));
-  SynthesisFilter.cos19_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 19.0 / 64.0)));
-  SynthesisFilter.cos21_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 21.0 / 64.0)));
-  SynthesisFilter.cos23_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 23.0 / 64.0)));
-  SynthesisFilter.cos25_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 25.0 / 64.0)));
-  SynthesisFilter.cos27_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 27.0 / 64.0)));
-  SynthesisFilter.cos29_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 29.0 / 64.0)));
-  SynthesisFilter.cos31_64 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 31.0 / 64.0)));
-  SynthesisFilter.cos1_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI/ 32.0)));
-  SynthesisFilter.cos3_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI* 3.0 / 32.0)));
-  SynthesisFilter.cos5_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI* 5.0 / 32.0)));
-  SynthesisFilter.cos7_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI* 7.0 / 32.0)));
-  SynthesisFilter.cos9_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI* 9.0 / 32.0)));
-  SynthesisFilter.cos11_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 11.0 / 32.0)));
-  SynthesisFilter.cos13_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 13.0 / 32.0)));
-  SynthesisFilter.cos15_32 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 15.0 / 32.0)));
-  SynthesisFilter.cos1_16 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI / 16.0)));
-  SynthesisFilter.cos3_16 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 3.0 / 16.0)));
-  SynthesisFilter.cos5_16 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 5.0 / 16.0)));
-  SynthesisFilter.cos7_16 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 7.0 / 16.0)));
-  SynthesisFilter.cos1_8 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI / 8.0)));
-  SynthesisFilter.cos3_8 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI * 3.0 / 8.0)));
-  SynthesisFilter.cos1_4 = (1.0 / (2.0 * Math.cos(SynthesisFilter.MY_PI / 4.0)));
-  var gr_info_s = function() {
-    this.part2_3_length = 0;
-    this.big_values = 0;
-    this.global_gain = 0;
-    this.scalefac_compress = 0;
-    this.window_switching_flag = 0;
-    this.block_type = 0;
-    this.mixed_block_flag = 0;
-    this.table_select = new Int32Array(3);
-    this.subblock_gain = new Int32Array(3);
-    this.region0_count = 0;
-    this.region1_count = 0;
-    this.preflag = 0;
-    this.scalefac_scale = 0;
-    this.count1table_select = 0;
-  }
-  var temporaire = function() {
-    this.scfsi = new Int32Array(4);
-    this.gr = [new gr_info_s(), new gr_info_s()];
-  }
-  var temporaire2 = function() {
-    this.l = new Int32Array(23);
-    this.s = [new Int32Array(13), new Int32Array(13), new Int32Array(13)];
-  }
-  var III_side_info_t = function() {
-    this.main_data_begin = 0;
-    this.private_bits = 0;
-    this.ch = [new temporaire(), new temporaire()];
-  }
-  var SBI = function(thel, thes) {
-    this.l = thel;
-    this.s = thes;
-  }
-  var Sftable = function(thel, thes) {
-    this.l = thel;
-    this.s = thes;
-  }
-  var MP3Layer3 = function(stream0, header0, filtera, filterb, buffer0, which_ch0) {
-    huffcodetab.initHuff();
-
-    this.checkSumHuff = 0;
-
-    this.is_1d = new Int32Array(MP3Layer3.SBLIMIT * MP3Layer3.SSLIMIT + 4);
-    this.ro = new Array(2);
-    this.lr = new Array(2);
-    this.prevblck = new Array(2);
-    this.k = new Array(2);
-    for (var i = 0; i < 2; i++) {
-      this.ro[i] = new Array(MP3Layer3.SBLIMIT);
-      this.lr[i] = new Array(MP3Layer3.SBLIMIT);
-      this.prevblck[i] = new Float32Array(MP3Layer3.SBLIMIT * MP3Layer3.SSLIMIT);
-      this.k[i] = new Float32Array(MP3Layer3.SBLIMIT * MP3Layer3.SSLIMIT);
-      for (var j = 0; j < MP3Layer3.SBLIMIT; j++) {
-        this.ro[i][j] = new Float32Array(MP3Layer3.SSLIMIT);
-        this.lr[i][j] = new Float32Array(MP3Layer3.SSLIMIT);
-      }
-    }
-    this.out_1d = new Float32Array(MP3Layer3.SBLIMIT * MP3Layer3.SSLIMIT);
-    this.nonzero = new Int32Array(2);
-
-    this.III_scalefac_t = new Array(2);
-    this.III_scalefac_t[0] = new temporaire2();
-    this.III_scalefac_t[1] = new temporaire2();
-    this.scalefac = this.III_scalefac_t;
-
-    MP3Layer3.sfBandIndex = new Array(9);
-    var l0 = [0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 116, 140, 168, 200, 238, 284, 336, 396, 464, 522, 576];
-    var s0 = [0, 4, 8, 12, 18, 24, 32, 42, 56, 74, 100, 132, 174, 192];
-    var l1 = [0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 114, 136, 162, 194, 232, 278, 330, 394, 464, 540, 576];
-    var s1 = [0, 4, 8, 12, 18, 26, 36, 48, 62, 80, 104, 136, 180, 192];
-    var l2 = [0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 116, 140, 168, 200, 238, 284, 336, 396, 464, 522, 576];
-    var s2 = [0, 4, 8, 12, 18, 26, 36, 48, 62, 80, 104, 134, 174, 192];
-
-    var l3 = [0, 4, 8, 12, 16, 20, 24, 30, 36, 44, 52, 62, 74, 90, 110, 134, 162, 196, 238, 288, 342, 418, 576];
-    var s3 = [0, 4, 8, 12, 16, 22, 30, 40, 52, 66, 84, 106, 136, 192];
-    var l4 = [0, 4, 8, 12, 16, 20, 24, 30, 36, 42, 50, 60, 72, 88, 106, 128, 156, 190, 230, 276, 330, 384, 576];
-    var s4 = [0, 4, 8, 12, 16, 22, 28, 38, 50, 64, 80, 100, 126, 192];
-    var l5 = [0, 4, 8, 12, 16, 20, 24, 30, 36, 44, 54, 66, 82, 102, 126, 156, 194, 240, 296, 364, 448, 550, 576];
-    var s5 = [0, 4, 8, 12, 16, 22, 30, 42, 58, 78, 104, 138, 180, 192];
-
-    var l6 = [0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 116, 140, 168, 200, 238, 284, 336, 396, 464, 522, 576];
-    var s6 = [0, 4, 8, 12, 18, 26, 36, 48, 62, 80, 104, 134, 174, 192];
-    var l7 = [0, 6, 12, 18, 24, 30, 36, 44, 54, 66, 80, 96, 116, 140, 168, 200, 238, 284, 336, 396, 464, 522, 576];
-    var s7 = [0, 4, 8, 12, 18, 26, 36, 48, 62, 80, 104, 134, 174, 192];
-    var l8 = [0, 12, 24, 36, 48, 60, 72, 88, 108, 132, 160, 192, 232, 280, 336, 400, 476, 566, 568, 570, 572, 574, 576];
-    var s8 = [0, 8, 16, 24, 36, 52, 72, 96, 124, 160, 162, 164, 166, 192];
-
-    MP3Layer3.sfBandIndex[0] = new SBI(l0, s0);
-    MP3Layer3.sfBandIndex[1] = new SBI(l1, s1);
-    MP3Layer3.sfBandIndex[2] = new SBI(l2, s2);
-
-    MP3Layer3.sfBandIndex[3] = new SBI(l3, s3);
-    MP3Layer3.sfBandIndex[4] = new SBI(l4, s4);
-    MP3Layer3.sfBandIndex[5] = new SBI(l5, s5);
-    // SZD: MPEG2.5
-    MP3Layer3.sfBandIndex[6] = new SBI(l6, s6);
-    MP3Layer3.sfBandIndex[7] = new SBI(l7, s7);
-    MP3Layer3.sfBandIndex[8] = new SBI(l8, s8);
-
-    if (MP3Layer3.reorder_table == null) { // SZD: generate LUT
-      MP3Layer3.reorder_table = new Array(9);
-      for (var i = 0; i < 9; i++)
-        MP3Layer3.reorder_table[i] = MP3Layer3.reorder(MP3Layer3.sfBandIndex[i].s);
-    }
-
-    var ll0 = [0, 6, 11, 16, 21];
-    var ss0 = [0, 6, 12];
-    this.sftable = new Sftable(ll0, ss0);
-
-    this.scalefac_buffer = new Int32Array(54);
-
-    this.stream = stream0;
-    this.header = header0;
-    this.filter1 = filtera;
-    this.filter2 = filterb;
-    this.buffer = buffer0;
-    this.which_channels = which_ch0;
-
-    this.first_channel = 0;
-    this.last_channel = 0;
-
-    this.frame_start = 0;
-    this.channels = (this.header.mode() == MP3Header.SINGLE_CHANNEL) ? 1 : 2;
-    this.max_gr = (this.header.version() == MP3Header.MPEG1) ? 2 : 1;
-    this.sfreq = (this.header.sample_frequency() + ((this.header.version() == MP3Header.MPEG1) ? 3 : (this.header.version() == MP3Header.MPEG25_LSF) ? 6 : 0)) | 0;
-    
-    if (this.channels == 2) {
-      this.first_channel = 0;
-      this.last_channel = 1;
-    } else {
-      this.first_channel = this.last_channel = 0;
-    }
-
-    this.part2_start = 0;
-
-    for (var ch = 0; ch < 2; ch++)
-      for (var j = 0; j < 576; j++)
-        this.prevblck[ch][j] = 0.0;
-
-    this.nonzero[0] = this.nonzero[1] = 576;
-
-    this.br = new BitReserve();
-    this.si = new III_side_info_t();
-
-    this.samples1 = new Float32Array(32);
-    this.samples2 = new Float32Array(32);
-
-    this.new_slen = new Int32Array(4);
-  }
-  MP3Layer3.reorder_table = null;
-  MP3Layer3.reorder = function(scalefac_band) {
-    var j = 0;
-    var ix = new Int32Array(576);
-    for (var sfb = 0; sfb < 13; sfb++) {
-      var start = scalefac_band[sfb];
-      var end = scalefac_band[sfb + 1];
-      for (var _window = 0; _window < 3; _window++)
-        for (var i = start; i < end; i++)
-          ix[3 * i + _window] = j++;
-    }
-    return ix;
-  }
-  MP3Layer3.SSLIMIT = 18;
-  MP3Layer3.SBLIMIT = 32;
-  MP3Layer3.slen = [
-    [0, 0, 0, 0, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4],
-    [0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 3, 1, 2, 3, 2, 3],
-  ];
-  MP3Layer3.pretab = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 2, 0];
-  MP3Layer3.d43 = 4 / 3;
-  MP3Layer3.t_43 = (function() {
-    var t43 = new Float32Array(8192);
-    var d43 = (4.0 / 3.0);
-    for (var i = 0; i < 8192; i++) {
-      t43[i] = Math.pow(i, d43);
-    }
-    return t43;
-  }());
-  MP3Layer3.prototype.decodeFrame = function() {
-    this.decode();
-  }
-  MP3Layer3.prototype.decode = function() {
-    var br = this.br;
-    var out_1d = this.out_1d;
-    var nSlots = this.header.slots();
-    var flush_main = 0;
-    var gr = 0, ch = 0, ss = 0, sb = 0, sb18 = 0;
-    var main_data_end = 0;
-    var bytes_to_discard = 0;
-    var i = 0;
-    if (this.header.crc() == 0) {
-      this.stream.get_bits(16);
-    }
-    this.get_side_info();
-    for (i = 0; i < nSlots; i++) this.br.hputbuf(this.stream.get_bits(8));
-    main_data_end = this.br.hsstell() >>> 3;
-    if ((flush_main = (this.br.hsstell() & 7)) != 0) {
-      this.br.hgetbits(8 - flush_main);
-      main_data_end++;
-    }
-    bytes_to_discard = this.frame_start - main_data_end - this.si.main_data_begin;
-    this.frame_start += nSlots;
-    if (bytes_to_discard < 0) {
-      return;
-    }
-    if (main_data_end > 4096) {
-      this.frame_start -= 4096;
-      this.br.rewindNbytes(4096);
-    }
-    for (; bytes_to_discard > 0; bytes_to_discard--) br.hgetbits(8);
-    for (gr = 0; gr < this.max_gr; gr++) {
-      for (ch = 0; ch < this.channels; ch++) {
-        this.part2_start = br.hsstell();
-        if (this.header.version() == MP3Header.MPEG1) this.get_scale_factors(ch, gr);
-        else this.get_LSF_scale_factors(ch, gr);
-        this.huffman_decode(ch, gr);
-        this.dequantize_sample(this.ro[ch], ch, gr);
-      }
-      this.stereo(gr);
-      for (ch = this.first_channel; ch <= this.last_channel; ch++) {
-        this.reorder(this.lr[ch], ch, gr);
-        this.antialias(ch, gr);
-        this.hybrid(ch, gr);
-        for (sb18 = 18; sb18 < 576; sb18 += 36)
-          for (ss = 1; ss < MP3Layer3.SSLIMIT; ss += 2)
-            out_1d[sb18 + ss] = -out_1d[sb18 + ss];
-        if (ch == 0) {
-          for (ss = 0; ss < MP3Layer3.SSLIMIT; ss++) {
-            sb = 0;
-            for (sb18 = 0; sb18 < 576; sb18 += 18) {
-              this.samples1[sb] = out_1d[sb18 + ss];
-              sb++;
-            }
-            this.filter1.input_samples(this.samples1);
-            this.filter1.calculate_pcm_samples(this.buffer);
-          }
-        } else {
-          for (ss = 0; ss < MP3Layer3.SSLIMIT; ss++) {
-            sb = 0;
-            for (sb18 = 0; sb18 < 576; sb18 += 18) {
-              this.samples2[sb] = out_1d[sb18 + ss];
-              sb++;
-            }
-            this.filter2.input_samples(this.samples2);
-            this.filter2.calculate_pcm_samples(this.buffer);
-          }
-        }
-      }
-    }
-  }
-  MP3Layer3.prototype.get_side_info = function() {
-    var channels = this.channels;
-    var si = this.si;
-    var stream = this.stream;
-    var ch = 0, gr = 0;
-    if (this.header.version() == MP3Header.MPEG1) {
-      si.main_data_begin = stream.get_bits(9);
-      if (channels == 1) si.private_bits = stream.get_bits(5);
-      else si.private_bits = stream.get_bits(3);
-      for (ch = 0; ch < channels; ch++) {
-        si.ch[ch].scfsi[0] = stream.get_bits(1);
-        si.ch[ch].scfsi[1] = stream.get_bits(1);
-        si.ch[ch].scfsi[2] = stream.get_bits(1);
-        si.ch[ch].scfsi[3] = stream.get_bits(1);
-      }
-      for (gr = 0; gr < 2; gr++) {
-        for (ch = 0; ch < channels; ch++) {
-          si.ch[ch].gr[gr].part2_3_length = stream.get_bits(12);
-          si.ch[ch].gr[gr].big_values = stream.get_bits(9);
-          si.ch[ch].gr[gr].global_gain = stream.get_bits(8);
-          si.ch[ch].gr[gr].scalefac_compress = stream.get_bits(4);
-          si.ch[ch].gr[gr].window_switching_flag = stream.get_bits(1);
-          if ((si.ch[ch].gr[gr].window_switching_flag) != 0) {
-            si.ch[ch].gr[gr].block_type = stream.get_bits(2);
-            si.ch[ch].gr[gr].mixed_block_flag = stream.get_bits(1);
-            si.ch[ch].gr[gr].table_select[0] = stream.get_bits(5);
-            si.ch[ch].gr[gr].table_select[1] = stream.get_bits(5);
-            si.ch[ch].gr[gr].subblock_gain[0] = stream.get_bits(3);
-            si.ch[ch].gr[gr].subblock_gain[1] = stream.get_bits(3);
-            si.ch[ch].gr[gr].subblock_gain[2] = stream.get_bits(3);
-            if (si.ch[ch].gr[gr].block_type == 0) {
-              return false;
-            } else if (si.ch[ch].gr[gr].block_type == 2 && si.ch[ch].gr[gr].mixed_block_flag == 0) {
-              si.ch[ch].gr[gr].region0_count = 8;
-            } else {
-              si.ch[ch].gr[gr].region0_count = 7;
-            }
-            si.ch[ch].gr[gr].region1_count = 20 - si.ch[ch].gr[gr].region0_count;
-          } else {
-            si.ch[ch].gr[gr].table_select[0] = stream.get_bits(5);
-            si.ch[ch].gr[gr].table_select[1] = stream.get_bits(5);
-            si.ch[ch].gr[gr].table_select[2] = stream.get_bits(5);
-            si.ch[ch].gr[gr].region0_count = stream.get_bits(4);
-            si.ch[ch].gr[gr].region1_count = stream.get_bits(3);
-            si.ch[ch].gr[gr].block_type = 0;
-          }
-          si.ch[ch].gr[gr].preflag = stream.get_bits(1);
-          si.ch[ch].gr[gr].scalefac_scale = stream.get_bits(1);
-          si.ch[ch].gr[gr].count1table_select = stream.get_bits(1);
-        }
-      }
-    } else {
-      si.main_data_begin = stream.get_bits(8);
-      if (channels == 1) si.private_bits = stream.get_bits(1);
-      else si.private_bits = stream.get_bits(2);
-      for (ch = 0; ch < channels; ch++) {
-        si.ch[ch].gr[0].part2_3_length = stream.get_bits(12);
-        si.ch[ch].gr[0].big_values = stream.get_bits(9);
-        si.ch[ch].gr[0].global_gain = stream.get_bits(8);
-        si.ch[ch].gr[0].scalefac_compress = stream.get_bits(9);
-        si.ch[ch].gr[0].window_switching_flag = stream.get_bits(1);
-        if ((si.ch[ch].gr[0].window_switching_flag) != 0) {
-          si.ch[ch].gr[0].block_type = stream.get_bits(2);
-          si.ch[ch].gr[0].mixed_block_flag = stream.get_bits(1);
-          si.ch[ch].gr[0].table_select[0] = stream.get_bits(5);
-          si.ch[ch].gr[0].table_select[1] = stream.get_bits(5);
-          si.ch[ch].gr[0].subblock_gain[0] = stream.get_bits(3);
-          si.ch[ch].gr[0].subblock_gain[1] = stream.get_bits(3);
-          si.ch[ch].gr[0].subblock_gain[2] = stream.get_bits(3);
-          if (si.ch[ch].gr[0].block_type == 0) {
-            return false;
-          } else if (si.ch[ch].gr[0].block_type == 2 && si.ch[ch].gr[0].mixed_block_flag == 0) {
-            si.ch[ch].gr[0].region0_count = 8;
-          } else {
-            si.ch[ch].gr[0].region0_count = 7;
-            si.ch[ch].gr[0].region1_count = 20 - si.ch[ch].gr[0].region0_count;
-          }
-        } else {
-          si.ch[ch].gr[0].table_select[0] = stream.get_bits(5);
-          si.ch[ch].gr[0].table_select[1] = stream.get_bits(5);
-          si.ch[ch].gr[0].table_select[2] = stream.get_bits(5);
-          si.ch[ch].gr[0].region0_count = stream.get_bits(4);
-          si.ch[ch].gr[0].region1_count = stream.get_bits(3);
-          si.ch[ch].gr[0].block_type = 0;
-        }
-        si.ch[ch].gr[0].scalefac_scale = stream.get_bits(1);
-        si.ch[ch].gr[0].count1table_select = stream.get_bits(1);
-      }
-    }
-    return true;
-  }
-  MP3Layer3.prototype.get_scale_factors = function(ch, gr) {
-    var scalefac = this.scalefac;
-    var br = this.br;
-    var si = this.si;
-    var sfb = 0, _window = 0;
-    var gr_info = (si.ch[ch].gr[gr]);
-    var scale_comp = gr_info.scalefac_compress;
-    var length0 = MP3Layer3.slen[0][scale_comp];
-    var length1 = MP3Layer3.slen[1][scale_comp];
-    if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2)) {
-      if ((gr_info.mixed_block_flag) != 0) {
-        for (sfb = 0; sfb < 8; sfb++)
-          this.scalefac[ch].l[sfb] = br.hgetbits(MP3Layer3.slen[0][gr_info.scalefac_compress]);
-        for (sfb = 3; sfb < 6; sfb++)
-          for (_window = 0; _window < 3; _window++)
-            this.scalefac[ch].s[_window][sfb] = br.hgetbits(MP3Layer3.slen[0][gr_info.scalefac_compress]);
-        for (sfb = 6; sfb < 12; sfb++)
-          for (_window = 0; _window < 3; _window++)
-            this.scalefac[ch].s[_window][sfb] = br.hgetbits(MP3Layer3.slen[1][gr_info.scalefac_compress]);
-        for (sfb = 12, _window = 0; _window < 3; _window++)
-          this.scalefac[ch].s[_window][sfb] = 0;
-      } else {
-        scalefac[ch].s[0][0] = br.hgetbits(length0);
-        scalefac[ch].s[1][0] = br.hgetbits(length0);
-        scalefac[ch].s[2][0] = br.hgetbits(length0);
-        scalefac[ch].s[0][1] = br.hgetbits(length0);
-        scalefac[ch].s[1][1] = br.hgetbits(length0);
-        scalefac[ch].s[2][1] = br.hgetbits(length0);
-        scalefac[ch].s[0][2] = br.hgetbits(length0);
-        scalefac[ch].s[1][2] = br.hgetbits(length0);
-        scalefac[ch].s[2][2] = br.hgetbits(length0);
-        scalefac[ch].s[0][3] = br.hgetbits(length0);
-        scalefac[ch].s[1][3] = br.hgetbits(length0);
-        scalefac[ch].s[2][3] = br.hgetbits(length0);
-        scalefac[ch].s[0][4] = br.hgetbits(length0);
-        scalefac[ch].s[1][4] = br.hgetbits(length0);
-        scalefac[ch].s[2][4] = br.hgetbits(length0);
-        scalefac[ch].s[0][5] = br.hgetbits(length0);
-        scalefac[ch].s[1][5] = br.hgetbits(length0);
-        scalefac[ch].s[2][5] = br.hgetbits(length0);
-        scalefac[ch].s[0][6] = br.hgetbits(length1);
-        scalefac[ch].s[1][6] = br.hgetbits(length1);
-        scalefac[ch].s[2][6] = br.hgetbits(length1);
-        scalefac[ch].s[0][7] = br.hgetbits(length1);
-        scalefac[ch].s[1][7] = br.hgetbits(length1);
-        scalefac[ch].s[2][7] = br.hgetbits(length1);
-        scalefac[ch].s[0][8] = br.hgetbits(length1);
-        scalefac[ch].s[1][8] = br.hgetbits(length1);
-        scalefac[ch].s[2][8] = br.hgetbits(length1);
-        scalefac[ch].s[0][9] = br.hgetbits(length1);
-        scalefac[ch].s[1][9] = br.hgetbits(length1);
-        scalefac[ch].s[2][9] = br.hgetbits(length1);
-        scalefac[ch].s[0][10] = br.hgetbits(length1);
-        scalefac[ch].s[1][10] = br.hgetbits(length1);
-        scalefac[ch].s[2][10] = br.hgetbits(length1);
-        scalefac[ch].s[0][11] = br.hgetbits(length1);
-        scalefac[ch].s[1][11] = br.hgetbits(length1);
-        scalefac[ch].s[2][11] = br.hgetbits(length1);
-        scalefac[ch].s[0][12] = 0;
-        scalefac[ch].s[1][12] = 0;
-        scalefac[ch].s[2][12] = 0;
-      }
-    } else {
-      if ((si.ch[ch].scfsi[0] == 0) || (gr == 0)) {
-        scalefac[ch].l[0] = br.hgetbits(length0);
-        scalefac[ch].l[1] = br.hgetbits(length0);
-        scalefac[ch].l[2] = br.hgetbits(length0);
-        scalefac[ch].l[3] = br.hgetbits(length0);
-        scalefac[ch].l[4] = br.hgetbits(length0);
-        scalefac[ch].l[5] = br.hgetbits(length0);
-      }
-      if ((si.ch[ch].scfsi[1] == 0) || (gr == 0)) {
-        scalefac[ch].l[6] = br.hgetbits(length0);
-        scalefac[ch].l[7] = br.hgetbits(length0);
-        scalefac[ch].l[8] = br.hgetbits(length0);
-        scalefac[ch].l[9] = br.hgetbits(length0);
-        scalefac[ch].l[10] = br.hgetbits(length0);
-      }
-      if ((si.ch[ch].scfsi[2] == 0) || (gr == 0)) {
-        scalefac[ch].l[11] = br.hgetbits(length1);
-        scalefac[ch].l[12] = br.hgetbits(length1);
-        scalefac[ch].l[13] = br.hgetbits(length1);
-        scalefac[ch].l[14] = br.hgetbits(length1);
-        scalefac[ch].l[15] = br.hgetbits(length1);
-      }
-      if ((si.ch[ch].scfsi[3] == 0) || (gr == 0)) {
-        scalefac[ch].l[16] = br.hgetbits(length1);
-        scalefac[ch].l[17] = br.hgetbits(length1);
-        scalefac[ch].l[18] = br.hgetbits(length1);
-        scalefac[ch].l[19] = br.hgetbits(length1);
-        scalefac[ch].l[20] = br.hgetbits(length1);
-      }
-      scalefac[ch].l[21] = 0;
-      scalefac[ch].l[22] = 0;
-    }
-  }
-  MP3Layer3.prototype.get_LSF_scale_data = function(ch, gr) {
-    var new_slen = this.new_slen;
-    var si = this.si;
-    var br = this.br;
-    var scalefac_comp = 0, int_scalefac_comp = 0;
-    var mode_ext = this.header.mode_extension();
-    var m;
-    var blocktypenumber = 0;
-    var blocknumber = 0;
-    var gr_info = (si.ch[ch].gr[gr]);
-    scalefac_comp = gr_info.scalefac_compress;
-    if (gr_info.block_type == 2) {
-      if (gr_info.mixed_block_flag == 0) blocktypenumber = 1;
-      else if (gr_info.mixed_block_flag == 1) blocktypenumber = 2;
-      else blocktypenumber = 0;
-    } else {
-      blocktypenumber = 0;
-    }
-    if (!(((mode_ext == 1) || (mode_ext == 3)) && (ch == 1))) {
-      if (scalefac_comp < 400) {
-        new_slen[0] = (scalefac_comp >>> 4) / 5;
-        new_slen[1] = (scalefac_comp >>> 4) % 5;
-        new_slen[2] = (scalefac_comp & 0xF) >>> 2;
-        new_slen[3] = (scalefac_comp & 3);
-        si.ch[ch].gr[gr].preflag = 0;
-        blocknumber = 0;
-      } else if (scalefac_comp < 500) {
-        new_slen[0] = ((scalefac_comp - 400) >>> 2) / 5;
-        new_slen[1] = ((scalefac_comp - 400) >>> 2) % 5;
-        new_slen[2] = (scalefac_comp - 400) & 3;
-        new_slen[3] = 0;
-        si.ch[ch].gr[gr].preflag = 0;
-        blocknumber = 1;
-      } else if (scalefac_comp < 512) {
-        new_slen[0] = (scalefac_comp - 500) / 3;
-        new_slen[1] = (scalefac_comp - 500) % 3;
-        new_slen[2] = 0;
-        new_slen[3] = 0;
-        si.ch[ch].gr[gr].preflag = 1;
-        blocknumber = 2;
-      }
-    }
-    if ((((mode_ext == 1) || (mode_ext == 3)) && (ch == 1))) {
-      int_scalefac_comp = scalefac_comp >>> 1;
-      if (int_scalefac_comp < 180) {
-        new_slen[0] = int_scalefac_comp / 36;
-        new_slen[1] = (int_scalefac_comp % 36) / 6;
-        new_slen[2] = (int_scalefac_comp % 36) % 6;
-        new_slen[3] = 0;
-        si.ch[ch].gr[gr].preflag = 0;
-        blocknumber = 3;
-      } else if (int_scalefac_comp < 244) {
-        new_slen[0] = ((int_scalefac_comp - 180) & 0x3F) >>> 4;
-        new_slen[1] = ((int_scalefac_comp - 180) & 0xF) >>> 2;
-        new_slen[2] = (int_scalefac_comp - 180) & 3;
-        new_slen[3] = 0;
-        si.ch[ch].gr[gr].preflag = 0;
-        blocknumber = 4;
-      } else if (int_scalefac_comp < 255) {
-        new_slen[0] = (int_scalefac_comp - 244) / 3;
-        new_slen[1] = (int_scalefac_comp - 244) % 3;
-        new_slen[2] = 0;
-        new_slen[3] = 0;
-        si.ch[ch].gr[gr].preflag = 0;
-        blocknumber = 5;
-      }
-    }
-    for (var x = 0; x < 45; x++)
-      this.scalefac_buffer[x] = 0;
-    m = 0;
-    for (var i = 0; i < 4; i++) {
-      for (var j = 0; j < MP3Layer3.nr_of_sfb_block[blocknumber][blocktypenumber][i]; j++) {
-        this.scalefac_buffer[m] = (new_slen[i] == 0) ? 0 : br.hgetbits(new_slen[i]);
-        m++;
-      }
-    }
-  }
-  MP3Layer3.prototype.get_LSF_scale_factors = function(ch, gr) {
-    var si = this.si;
-    var scalefac = this.scalefac;
-    var m = 0;
-    var sfb = 0, _window = 0;
-    var gr_info = (si.ch[ch].gr[gr]);
-    this.get_LSF_scale_data(ch, gr);
-    if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2)) {
-      if (gr_info.mixed_block_flag != 0) { // MIXED
-        for (sfb = 0; sfb < 8; sfb++) {
-          scalefac[ch].l[sfb] = this.scalefac_buffer[m];
-          m++;
-        }
-        for (sfb = 3; sfb < 12; sfb++) {
-          for (_window = 0; _window < 3; _window++) {
-            scalefac[ch].s[_window][sfb] = this.scalefac_buffer[m];
-            m++;
-          }
-        }
-        for (_window = 0; _window < 3; _window++)
-          scalefac[ch].s[_window][12] = 0;
-
-      } else { // SHORT
-        for (sfb = 0; sfb < 12; sfb++) {
-          for (_window = 0; _window < 3; _window++) {
-            scalefac[ch].s[_window][sfb] = this.scalefac_buffer[m];
-            m++;
-          }
-        }
-        for (_window = 0; _window < 3; _window++)
-          scalefac[ch].s[_window][12] = 0;
-      }
-    } else { // LONG types 0,1,3
-      for (sfb = 0; sfb < 21; sfb++) {
-        scalefac[ch].l[sfb] = this.scalefac_buffer[m];
-        m++;
-      }
-      scalefac[ch].l[21] = 0; // Jeff
-      scalefac[ch].l[22] = 0;
-    }
-  }
-  var x = new Int32Array(1);
-  var y = new Int32Array(1);
-  var v = new Int32Array(1);
-  var w = new Int32Array(1);
-  MP3Layer3.prototype.huffman_decode = function(ch, gr) {
-    var br = this.br;
-    var si = this.si;
-    var is_1d = this.is_1d;
-    var sfreq = this.sfreq;
-    x[0] = 0;
-    y[0] = 0;
-    v[0] = 0;
-    w[0] = 0;
-    var part2_3_length = si.ch[ch].gr[gr].part2_3_length;
-    if (part2_3_length == 0) {
-      for (var i = 0; i < 580; i++) 
-        is_1d[i] = 0;
-      return;
-    }
-    var part2_3_end = this.part2_start + part2_3_length;
-    var num_bits = 0;
-    var region1Start = 0;
-    var region2Start = 0;
-    var index = 0;
-    var buf = 0, buf1 = 0;
-    var h = null;
-    if (((si.ch[ch].gr[gr].window_switching_flag) != 0) && (si.ch[ch].gr[gr].block_type == 2)) {
-      region1Start = (sfreq == 8) ? 72 : 36;
-      region2Start = 576;
-    } else {
-      buf = si.ch[ch].gr[gr].region0_count + 1;
-      buf1 = buf + si.ch[ch].gr[gr].region1_count + 1;
-      if (buf1 > MP3Layer3.sfBandIndex[sfreq].l.length - 1) {
-        buf1 = MP3Layer3.sfBandIndex[sfreq].l.length - 1;
-      }
-      region1Start = MP3Layer3.sfBandIndex[sfreq].l[buf];
-      region2Start = MP3Layer3.sfBandIndex[sfreq].l[buf1];
-    }
-    index = 0;
-    for (var i = 0; i < (si.ch[ch].gr[gr].big_values << 1); i += 2) {
-      if (i < region1Start) h = huffcodetab.ht[si.ch[ch].gr[gr].table_select[0]];
-      else if (i < region2Start) h = huffcodetab.ht[si.ch[ch].gr[gr].table_select[1]];
-      else h = huffcodetab.ht[si.ch[ch].gr[gr].table_select[2]];
-      huffcodetab.huffman_decoder(h, x, y, v, w, br);
-      is_1d[index++] = x[0];
-      is_1d[index++] = y[0];
-      this.checkSumHuff = this.checkSumHuff + x[0] + y[0];
-    }
-    h = huffcodetab.ht[si.ch[ch].gr[gr].count1table_select + 32];
-    num_bits = br.hsstell();
-    while ((num_bits < part2_3_end) && (index < 576)) {
-      huffcodetab.huffman_decoder(h, x, y, v, w, br);
-      is_1d[index++] = v[0];
-      is_1d[index++] = w[0];
-      is_1d[index++] = x[0];
-      is_1d[index++] = y[0];
-      this.checkSumHuff = this.checkSumHuff + v[0] + w[0] + x[0] + y[0];
-      num_bits = br.hsstell();
-    }
-    if (num_bits > part2_3_end) {
-      br.rewindNbits(num_bits - part2_3_end);
-      index -= 4;
-    }
-    num_bits = br.hsstell();
-    if (num_bits < part2_3_end)
-      br.hgetbits(part2_3_end - num_bits);
-    this.nonzero[ch] = Math.min(index, 576);
-    if (index < 0) index = 0;
-    for (; index < 576; index++)
-      is_1d[index] = 0;
-  }
-  MP3Layer3.prototype.dequantize_sample = function(xr, ch, gr) {
-    var scalefac = this.scalefac;
-    var sfreq = this.sfreq;
-    var is_1d = this.is_1d;
-    var si = this.si;
-    var gr_info = (si.ch[ch].gr[gr]);
-    var cb = 0;
-    var next_cb_boundary = 0;
-    var cb_begin = 0;
-    var cb_width = 0;
-    var index = 0, t_index = 0, j = 0;
-    var g_gain = 0;
-    var xr_1d = xr;
-    if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2)) {
-      if (gr_info.mixed_block_flag != 0)
-        next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].l[1];
-      else {
-        cb_width = MP3Layer3.sfBandIndex[sfreq].s[1];
-        next_cb_boundary = (cb_width << 2) - cb_width;
-        cb_begin = 0;
-      }
-    } else {
-      next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].l[1];
-    }
-    g_gain = Math.pow(2.0, (0.25 * (gr_info.global_gain - 210.0)));
-    for (j = 0; j < this.nonzero[ch]; j++) {
-      var reste = j % MP3Layer3.SSLIMIT;
-      var quotien = ((j - reste) / MP3Layer3.SSLIMIT) | 0;
-      if (is_1d[j] == 0) xr_1d[quotien][reste] = 0.0;
-      else {
-        var abv = is_1d[j];
-        if (abv < MP3Layer3.t_43.length) {
-          if (is_1d[j] > 0) xr_1d[quotien][reste] = g_gain * MP3Layer3.t_43[abv];
-          else {
-            if (-abv < MP3Layer3.t_43.length) xr_1d[quotien][reste] = -g_gain * MP3Layer3.t_43[-abv];
-            else xr_1d[quotien][reste] = -g_gain * Math.pow(-abv, MP3Layer3.d43);
-          }
-        } else {
-          if (is_1d[j] > 0) xr_1d[quotien][reste] = g_gain * Math.pow(abv, MP3Layer3.d43);
-          else xr_1d[quotien][reste] = -g_gain * Math.pow(-abv, MP3Layer3.d43);
-        }
-      }
-    }
-    for (j = 0; j < this.nonzero[ch]; j++) {
-      var reste = j % MP3Layer3.SSLIMIT;
-      var quotien = ((j - reste) / MP3Layer3.SSLIMIT) | 0;
-      if (index == next_cb_boundary) {
-        if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2)) {
-          if (gr_info.mixed_block_flag != 0) {
-            if (index == MP3Layer3.sfBandIndex[sfreq].l[8]) {
-              next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].s[4];
-              next_cb_boundary = (next_cb_boundary << 2) - next_cb_boundary;
-              cb = 3;
-              cb_width = MP3Layer3.sfBandIndex[sfreq].s[4] - MP3Layer3.sfBandIndex[sfreq].s[3];
-              cb_begin = MP3Layer3.sfBandIndex[sfreq].s[3];
-              cb_begin = (cb_begin << 2) - cb_begin;
-            } else if (index < MP3Layer3.sfBandIndex[sfreq].l[8]) {
-              next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].l[(++cb) + 1];
-            } else {
-              next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].s[(++cb) + 1];
-              next_cb_boundary = (next_cb_boundary << 2) - next_cb_boundary;
-              cb_begin = MP3Layer3.sfBandIndex[sfreq].s[cb];
-              cb_width = MP3Layer3.sfBandIndex[sfreq].s[cb + 1] - cb_begin;
-              cb_begin = (cb_begin << 2) - cb_begin;
-            }
-          } else {
-            next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].s[(++cb) + 1];
-            next_cb_boundary = (next_cb_boundary << 2) - next_cb_boundary;
-            cb_begin = MP3Layer3.sfBandIndex[sfreq].s[cb];
-            cb_width = MP3Layer3.sfBandIndex[sfreq].s[cb + 1] - cb_begin;
-            cb_begin = (cb_begin << 2) - cb_begin;
-          }
-        } else {
-          next_cb_boundary = MP3Layer3.sfBandIndex[sfreq].l[(++cb) + 1];
-        }
-      }
-      if ((gr_info.window_switching_flag != 0) && (((gr_info.block_type == 2) && (gr_info.mixed_block_flag == 0)) || ((gr_info.block_type == 2) && (gr_info.mixed_block_flag != 0) && (j >= 36)))) {
-        t_index = ((index - cb_begin) / cb_width) | 0;
-        var idx = scalefac[ch].s[t_index][cb] << gr_info.scalefac_scale;
-        idx += (gr_info.subblock_gain[t_index] << 2);
-        xr_1d[quotien][reste] *= MP3Layer3.two_to_negative_half_pow[idx];
-      } else {
-        var idx = scalefac[ch].l[cb];
-        if (gr_info.preflag != 0) idx += MP3Layer3.pretab[cb];
-        idx = idx << gr_info.scalefac_scale;
-        xr_1d[quotien][reste] *= MP3Layer3.two_to_negative_half_pow[idx];
-      }
-      index++;
-    }
-    for (j = this.nonzero[ch]; j < 576; j++) {
-      var reste = j % MP3Layer3.SSLIMIT;
-      var quotien = ((j - reste) / MP3Layer3.SSLIMIT) | 0;
-      if (reste < 0) reste = 0;
-      if (quotien < 0) quotien = 0;
-      xr_1d[quotien][reste] = 0.0;
-    }
-  }
-  MP3Layer3.nr_of_sfb_block = [[[6, 5, 5, 5], [9, 9, 9, 9], [6, 9, 9, 9]], [[6, 5, 7, 3], [9, 9, 12, 6], [6, 9, 12, 6]], [[11, 10, 0, 0], [18, 18, 0, 0], [15, 18, 0, 0]], [[7, 7, 7, 0], [12, 12, 12, 0], [6, 15, 12, 0]], [[6, 6, 6, 3], [12, 9, 9, 6], [6, 12, 9, 6]], [[8, 8, 5, 0], [15, 12, 9, 0], [6, 18, 9, 0]]];
-  var is_pos = new Int32Array(576);
-  var is_ratio = new Float32Array(576);
-  MP3Layer3.io = [new Float32Array([1.0000000000E+00, 8.4089641526E-01, 7.0710678119E-01, 5.9460355751E-01, 5.0000000001E-01, 4.2044820763E-01, 3.5355339060E-01, 2.9730177876E-01, 2.5000000001E-01, 2.1022410382E-01, 1.7677669530E-01, 1.4865088938E-01, 1.2500000000E-01, 1.0511205191E-01, 8.8388347652E-02, 7.4325444691E-02, 6.2500000003E-02, 5.2556025956E-02, 4.4194173826E-02, 3.7162722346E-02, 3.1250000002E-02, 2.6278012978E-02, 2.2097086913E-02, 1.8581361173E-02, 1.5625000001E-02, 1.3139006489E-02, 1.1048543457E-02, 9.2906805866E-03, 7.8125000006E-03, 6.5695032447E-03, 5.5242717285E-03, 4.6453402934E-03]), new Float32Array([1.0000000000E+00, 7.0710678119E-01, 5.0000000000E-01, 3.5355339060E-01, 2.5000000000E-01, 1.7677669530E-01, 1.2500000000E-01, 8.8388347650E-02, 6.2500000001E-02, 4.4194173825E-02, 3.1250000001E-02, 2.2097086913E-02, 1.5625000000E-02, 1.1048543456E-02, 7.8125000002E-03, 5.5242717282E-03, 3.9062500001E-03, 2.7621358641E-03, 1.9531250001E-03, 1.3810679321E-03, 9.7656250004E-04, 6.9053396603E-04, 4.8828125002E-04, 3.4526698302E-04, 2.4414062501E-04, 1.7263349151E-04, 1.2207031251E-04, 8.6316745755E-05, 6.1035156254E-05, 4.3158372878E-05, 3.0517578127E-05, 2.1579186439E-05])]
-  MP3Layer3.TAN12 = new Float32Array([0.0, 0.26794919, 0.57735027, 1.0, 1.73205081, 3.73205081, 9.9999999e10, -3.73205081, -1.73205081, -1.0, -0.57735027, -0.26794919, 0.0, 0.26794919, 0.57735027, 1.0]);
-  MP3Layer3.cs = new Float32Array([0.857492925712, 0.881741997318, 0.949628649103, 0.983314592492, 0.995517816065, 0.999160558175, 0.999899195243, 0.999993155067]);
-  MP3Layer3.ca = new Float32Array([-0.5144957554270, -0.4717319685650, -0.3133774542040, -0.1819131996110, -0.0945741925262, -0.0409655828852, -0.0141985685725, -0.00369997467375]);
-  MP3Layer3.two_to_negative_half_pow = new Float32Array([1.0000000000E+00, 7.0710678119E-01, 5.0000000000E-01, 3.5355339059E-01, 2.5000000000E-01, 1.7677669530E-01, 1.2500000000E-01, 8.8388347648E-02, 6.2500000000E-02, 4.4194173824E-02, 3.1250000000E-02, 2.2097086912E-02, 1.5625000000E-02, 1.1048543456E-02, 7.8125000000E-03, 5.5242717280E-03, 3.9062500000E-03, 2.7621358640E-03, 1.9531250000E-03, 1.3810679320E-03, 9.7656250000E-04, 6.9053396600E-04, 4.8828125000E-04, 3.4526698300E-04, 2.4414062500E-04, 1.7263349150E-04, 1.2207031250E-04, 8.6316745750E-05, 6.1035156250E-05, 4.3158372875E-05, 3.0517578125E-05, 2.1579186438E-05, 1.5258789062E-05, 1.0789593219E-05, 7.6293945312E-06, 5.3947966094E-06, 3.8146972656E-06, 2.6973983047E-06, 1.9073486328E-06, 1.3486991523E-06, 9.5367431641E-07, 6.7434957617E-07, 4.7683715820E-07, 3.3717478809E-07, 2.3841857910E-07, 1.6858739404E-07, 1.1920928955E-07, 8.4293697022E-08, 5.9604644775E-08, 4.2146848511E-08, 2.9802322388E-08, 2.1073424255E-08, 1.4901161194E-08, 1.0536712128E-08, 7.4505805969E-09, 5.2683560639E-09, 3.7252902985E-09, 2.6341780319E-09, 1.8626451492E-09, 1.3170890160E-09, 9.3132257462E-10, 6.5854450798E-10, 4.6566128731E-10, 3.2927225399E-10]);
-  MP3Layer3.prototype.i_stereo_k_values = function(is_pos, io_type, i) {
-    var k = this.k;
-    if (is_pos == 0) {
-      k[0][i] = 1.0;
-      k[1][i] = 1.0;
-    } else if ((is_pos & 1) != 0) {
-      k[0][i] = MP3Layer3.io[io_type][(is_pos + 1) >>> 1];
-      k[1][i] = 1.0;
-    } else {
-      k[0][i] = 1.0;
-      k[1][i] = MP3Layer3.io[io_type][is_pos >>> 1];
-    }
-  }
-  MP3Layer3.prototype.stereo = function(gr) {
-    var sfreq = this.sfreq;
-    var scalefac = this.scalefac;
-    var ro = this.ro;
-    var lr = this.lr;
-    var si = this.si;
-    var k = this.k;
-    var sb = 0, ss = 0;
-    if (this.channels == 1) {
-      for (sb = 0; sb < MP3Layer3.SBLIMIT; sb++)
-        for (ss = 0; ss < MP3Layer3.SSLIMIT; ss += 3) {
-          lr[0][sb][ss] = ro[0][sb][ss];
-          lr[0][sb][ss + 1] = ro[0][sb][ss + 1];
-          lr[0][sb][ss + 2] = ro[0][sb][ss + 2];
-        }
-    } else {
-      var gr_info = si.ch[0].gr[gr];
-      var mode_ext = this.header.mode_extension();
-      var sfb = 0;
-      var i = 0;
-      var lines = 0, temp = 0, temp2 = 0;
-      var ms_stereo = ((this.header.mode() == MP3Header.JOINT_STEREO) && ((mode_ext & 0x2) != 0));
-      var i_stereo = ((this.header.mode() == MP3Header.JOINT_STEREO) && ((mode_ext & 0x1) != 0));
-      var lsf = ((this.header.version() == MP3Header.MPEG2_LSF || this.header.version() == MP3Header.MPEG25_LSF));
-      var io_type = (gr_info.scalefac_compress & 1);
-      for (; i < 576; i++) {
-        is_pos[i] = 7;
-        is_ratio[i] = 0;
-      }
-      i = 0;
-      if (i_stereo) {
-        if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2)) {
-          if (gr_info.mixed_block_flag != 0) {
-            var max_sfb = 0;
-            for (var j = 0; j < 3; j++) {
-              var sfbcnt = 0;
-              sfbcnt = 2;
-              for (sfb = 12; sfb >= 3; sfb--) {
-                i = MP3Layer3.sfBandIndex[sfreq].s[sfb];
-                lines = MP3Layer3.sfBandIndex[sfreq].s[sfb + 1] - i;
-                i = (i << 2) - i + (j + 1) * lines - 1;
-                while (lines > 0) {
-                  if (ro[1][(i / 18) | 0][i % 18] != 0.0) {
-                    sfbcnt = sfb;
-                    sfb = -10;
-                    lines = -10;
-                  }
-                  lines--;
-                  i--;
-                }
-              }
-              sfb = sfbcnt + 1;
-              if (sfb > max_sfb)
-                max_sfb = sfb;
-              while (sfb < 12) {
-                temp = MP3Layer3.sfBandIndex[sfreq].s[sfb];
-                sb = MP3Layer3.sfBandIndex[sfreq].s[sfb + 1] - temp;
-                i = (temp << 2) - temp + j * sb;
-                for (; sb > 0; sb--) {
-                  is_pos[i] = scalefac[1].s[j][sfb];
-                  if (is_pos[i] != 7)
-                    if (lsf)
-                      this.i_stereo_k_values(is_pos[i], io_type, i);
-                    else
-                      is_ratio[i] = MP3Layer3.TAN12[is_pos[i]];
-                  i++;
-                }
-                sfb++;
-              }
-              sfb = MP3Layer3.sfBandIndex[sfreq].s[10];
-              sb = MP3Layer3.sfBandIndex[sfreq].s[11] - sfb;
-              sfb = (sfb << 2) - sfb + j * sb;
-              temp = MP3Layer3.sfBandIndex[sfreq].s[11];
-              sb = MP3Layer3.sfBandIndex[sfreq].s[12] - temp;
-              i = (temp << 2) - temp + j * sb;
-              for (; sb > 0; sb--) {
-                is_pos[i] = is_pos[sfb];
-                if (lsf) {
-                                    k[0][i] = k[0][sfb];
-                                    k[1][i] = k[1][sfb];
-                } else {
-                  is_ratio[i] = is_ratio[sfb];
-                }
-                i++;
-              }
-            }
-            if (max_sfb <= 3) {
-              i = 2;
-              ss = 17;
-              sb = -1;
-              while (i >= 0) {
-                if (ro[1][i][ss] != 0.0) {
-                  sb = (i << 4) + (i << 1) + ss;
-                  i = -1;
-                } else {
-                  ss--;
-                  if (ss < 0) {
-                    i--;
-                    ss = 17;
-                  }
-                }
-              }
-              i = 0;
-              while (MP3Layer3.sfBandIndex[sfreq].l[i] <= sb)
-                i++;
-              sfb = i;
-              i = MP3Layer3.sfBandIndex[sfreq].l[i];
-              for (; sfb < 8; sfb++) {
-                sb = MP3Layer3.sfBandIndex[sfreq].l[sfb + 1] - MP3Layer3.sfBandIndex[sfreq].l[sfb];
-                for (; sb > 0; sb--) {
-                  is_pos[i] = scalefac[1].l[sfb];
-                  if (is_pos[i] != 7)
-                    if (lsf)
-                      this.i_stereo_k_values(is_pos[i], io_type, i);
-                    else
-                      is_ratio[i] = MP3Layer3.TAN12[is_pos[i]];
-                  i++;
-                }
-              }
-            }
-          } else {
-            for (var j = 0; j < 3; j++) {
-              var sfbcnt = 0;
-              sfbcnt = -1;
-              for (sfb = 12; sfb >= 0; sfb--) {
-                temp = MP3Layer3.sfBandIndex[sfreq].s[sfb];
-                lines = MP3Layer3.sfBandIndex[sfreq].s[sfb + 1] - temp;
-                i = (temp << 2) - temp + (j + 1) * lines - 1;
-                while (lines > 0) {
-                  if (ro[1][(i / 18) | 0][i % 18] != 0.0) {
-                    sfbcnt = sfb;
-                    sfb = -10;
-                    lines = -10;
-                  }
-                  lines--;
-                  i--;
-                }
-              }
-              sfb = sfbcnt + 1;
-              while (sfb < 12) {
-                temp = MP3Layer3.sfBandIndex[sfreq].s[sfb];
-                sb = MP3Layer3.sfBandIndex[sfreq].s[sfb + 1] - temp;
-                i = (temp << 2) - temp + j * sb;
-                for (; sb > 0; sb--) {
-                  is_pos[i] = scalefac[1].s[j][sfb];
-                  if (is_pos[i] != 7)
-                    if (lsf)
-                      this.i_stereo_k_values(is_pos[i], io_type, i);
-                    else
-                      is_ratio[i] = MP3Layer3.TAN12[is_pos[i]];
-                  i++;
-                }
-                sfb++;
-              }
-              temp = MP3Layer3.sfBandIndex[sfreq].s[10];
-              temp2 = MP3Layer3.sfBandIndex[sfreq].s[11];
-              sb = temp2 - temp;
-              sfb = (temp << 2) - temp + j * sb;
-              sb = MP3Layer3.sfBandIndex[sfreq].s[12] - temp2;
-              i = (temp2 << 2) - temp2 + j * sb;
-              for (; sb > 0; sb--) {
-                is_pos[i] = is_pos[sfb];
-                if (lsf) {
-                  k[0][i] = k[0][sfb];
-                  k[1][i] = k[1][sfb];
-                } else {
-                  is_ratio[i] = is_ratio[sfb];
-                }
-                i++;
-              }
-            }
-          }
-        } else {
-          i = 31;
-          ss = 17;
-          sb = 0;
-          while (i >= 0) {
-            if (ro[1][i][ss] != 0.0) {
-              sb = (i << 4) + (i << 1) + ss;
-              i = -1;
-            } else {
-              ss--;
-              if (ss < 0) {
-                i--;
-                ss = 17;
-              }
-            }
-          }
-          i = 0;
-          while (MP3Layer3.sfBandIndex[sfreq].l[i] <= sb)
-            i++;
-          sfb = i;
-          i = MP3Layer3.sfBandIndex[sfreq].l[i];
-          for (; sfb < 21; sfb++) {
-            sb = MP3Layer3.sfBandIndex[sfreq].l[sfb + 1] - MP3Layer3.sfBandIndex[sfreq].l[sfb];
-            for (; sb > 0; sb--) {
-              is_pos[i] = scalefac[1].l[sfb];
-              if (is_pos[i] != 7)
-                if (lsf)
-                  this.i_stereo_k_values(is_pos[i], io_type, i);
-                else
-                  is_ratio[i] = MP3Layer3.TAN12[is_pos[i]];
-              i++;
-            }
-          }
-          sfb = MP3Layer3.sfBandIndex[sfreq].l[20];
-          for (sb = 576 - MP3Layer3.sfBandIndex[sfreq].l[21]; (sb > 0) && (i < 576); sb--) {
-            is_pos[i] = is_pos[sfb];
-            if (lsf) {
-              k[0][i] = k[0][sfb];
-              k[1][i] = k[1][sfb];
-            } else {
-              is_ratio[i] = is_ratio[sfb];
-            }
-            i++;
-          }
-        }
-      }
-      i = 0;
-      for (sb = 0; sb < MP3Layer3.SBLIMIT; sb++)
-        for (ss = 0; ss < MP3Layer3.SSLIMIT; ss++) {
-          if (is_pos[i] == 7) {
-            if (ms_stereo) {
-              lr[0][sb][ss] = (ro[0][sb][ss] + ro[1][sb][ss]) * 0.707106781;
-              lr[1][sb][ss] = (ro[0][sb][ss] - ro[1][sb][ss]) * 0.707106781;
-            } else {
-              lr[0][sb][ss] = ro[0][sb][ss];
-              lr[1][sb][ss] = ro[1][sb][ss];
-            }
-          } else if (i_stereo) {
-            if (lsf) {
-              lr[0][sb][ss] = ro[0][sb][ss] * k[0][i];
-              lr[1][sb][ss] = ro[0][sb][ss] * k[1][i];
-            } else {
-              lr[1][sb][ss] = ro[0][sb][ss] / (1 + is_ratio[i]);
-              lr[0][sb][ss] = lr[1][sb][ss] * is_ratio[i];
-            }
-          }
-          i++;
-        }
-    }
-  }
-  MP3Layer3.prototype.do_downmix = function() {
-    var lr = this.lr;
-    for (var sb = 0; sb < MP3Layer3.SSLIMIT; sb++) {
-      for (var ss = 0; ss < MP3Layer3.SSLIMIT; ss += 3) {
-        lr[0][sb][ss] = (lr[0][sb][ss] + lr[1][sb][ss]) * 0.5;
-        lr[0][sb][ss + 1] = (lr[0][sb][ss + 1] + lr[1][sb][ss + 1]) * 0.5;
-        lr[0][sb][ss + 2] = (lr[0][sb][ss + 2] + lr[1][sb][ss + 2]) * 0.5;
-      }
-    }
-  }
-  MP3Layer3.prototype.reorder = function(xr, ch, gr) {
-    var sfreq = this.sfreq;
-    var si = this.si;
-    var out_1d = this.out_1d;
-    var gr_info = (si.ch[ch].gr[gr]);
-    var freq = 0, freq3 = 0;
-    var index = 0;
-    var sfb = 0, sfb_start = 0, sfb_lines = 0;
-    var src_line = 0, des_line = 0;
-    var xr_1d = xr;
-    if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2)) {
-      for (index = 0; index < 576; index++)
-        out_1d[index] = 0.0;
-      if (gr_info.mixed_block_flag != 0) {
-        for (index = 0; index < 36; index++) {
-          var reste = index % MP3Layer3.SSLIMIT;
-          var quotien = ((index - reste) / MP3Layer3.SSLIMIT) | 0;
-          out_1d[index] = xr_1d[quotien][reste];
-        }
-        for (sfb = 3; sfb < 13; sfb++) {
-          sfb_start = MP3Layer3.sfBandIndex[sfreq].s[sfb];
-          sfb_lines = MP3Layer3.sfBandIndex[sfreq].s[sfb + 1] - sfb_start;
-          var sfb_start3 = (sfb_start << 2) - sfb_start;
-          for (freq = 0, freq3 = 0; freq < sfb_lines; freq++, freq3 += 3) {
-            src_line = sfb_start3 + freq;
-            des_line = sfb_start3 + freq3;
-            var reste = src_line % MP3Layer3.SSLIMIT;
-            var quotien = ((src_line - reste) / MP3Layer3.SSLIMIT) | 0;
-            out_1d[des_line] = xr_1d[quotien][reste];
-            src_line += sfb_lines;
-            des_line++;
-            reste = src_line % MP3Layer3.SSLIMIT;
-            quotien = ((src_line - reste) / MP3Layer3.SSLIMIT) | 0;
-            out_1d[des_line] = xr_1d[quotien][reste];
-            src_line += sfb_lines;
-            des_line++;
-            reste = src_line % MP3Layer3.SSLIMIT;
-            quotien = ((src_line - reste) / MP3Layer3.SSLIMIT) | 0;
-            out_1d[des_line] = xr_1d[quotien][reste];
-          }
-        }
-      } else {
-        for (index = 0; index < 576; index++) {
-          var j = MP3Layer3.reorder_table[sfreq][index];
-          var reste = j % MP3Layer3.SSLIMIT;
-          var quotien = ((j - reste) / MP3Layer3.SSLIMIT) | 0;
-          out_1d[index] = xr_1d[quotien][reste];
-        }
-      }
-    } else {
-      for (index = 0; index < 576; index++) {
-        var reste = index % MP3Layer3.SSLIMIT;
-        var quotien = ((index - reste) / MP3Layer3.SSLIMIT) | 0;
-        out_1d[index] = xr_1d[quotien][reste];
-      }
-    }
-  }
-  MP3Layer3.prototype.antialias = function(ch, gr) {
-    var si = this.si;
-    var out_1d = this.out_1d;
-    var sb18 = 0, ss = 0, sb18lim = 0;
-    var gr_info = (si.ch[ch].gr[gr]);
-    if ((gr_info.window_switching_flag != 0) && (gr_info.block_type == 2) && !(gr_info.mixed_block_flag != 0))
-      return;
-    if ((gr_info.window_switching_flag != 0) && (gr_info.mixed_block_flag != 0) && (gr_info.block_type == 2)) {
-      sb18lim = 18;
-    } else {
-      sb18lim = 558;
-    }
-    for (sb18 = 0; sb18 < sb18lim; sb18 += 18) {
-      for (ss = 0; ss < 8; ss++) {
-        var src_idx1 = sb18 + 17 - ss;
-        var src_idx2 = sb18 + 18 + ss;
-        var bu = out_1d[src_idx1];
-        var bd = out_1d[src_idx2];
-        out_1d[src_idx1] = (bu * MP3Layer3.cs[ss]) - (bd * MP3Layer3.ca[ss]);
-        out_1d[src_idx2] = (bd * MP3Layer3.cs[ss]) + (bu * MP3Layer3.ca[ss]);
-      }
-    }
-  }
-  var tsOutCopy = new Float32Array(18);
-  var rawout = new Float32Array(36);
-  function arraycopy(_in, a, out, b, c) {
-    var _ = 0;
-    for (var i = b; i < c; i++) {
-      out[i] = _in[a + _];
-      _++;
-    }
-  }
-  MP3Layer3.prototype.hybrid = function(ch, gr) {
-    var si = this.si;
-    var out_1d = this.out_1d;
-    var bt = 0;
-    var sb18 = 0;
-    var gr_info = (si.ch[ch].gr[gr]);
-    var tsOut = null;
-    var prvblk = null;
-    for (sb18 = 0; sb18 < 576; sb18 += 18) {
-      bt = ((gr_info.window_switching_flag != 0) && (gr_info.mixed_block_flag != 0) && (sb18 < 36)) ? 0 : gr_info.block_type;
-      tsOut = out_1d;
-      arraycopy(tsOut, 0 + sb18, tsOutCopy, 0, 18);
-      this.inv_mdct(tsOutCopy, rawout, bt);
-      arraycopy(tsOutCopy, 0, tsOut, 0 + sb18, 18);
-      prvblk = this.prevblck;
-      tsOut[0 + sb18] = rawout[0] + prvblk[ch][sb18 + 0];
-      prvblk[ch][sb18 + 0] = rawout[18];
-      tsOut[1 + sb18] = rawout[1] + prvblk[ch][sb18 + 1];
-      prvblk[ch][sb18 + 1] = rawout[19];
-      tsOut[2 + sb18] = rawout[2] + prvblk[ch][sb18 + 2];
-      prvblk[ch][sb18 + 2] = rawout[20];
-      tsOut[3 + sb18] = rawout[3] + prvblk[ch][sb18 + 3];
-      prvblk[ch][sb18 + 3] = rawout[21];
-      tsOut[4 + sb18] = rawout[4] + prvblk[ch][sb18 + 4];
-      prvblk[ch][sb18 + 4] = rawout[22];
-      tsOut[5 + sb18] = rawout[5] + prvblk[ch][sb18 + 5];
-      prvblk[ch][sb18 + 5] = rawout[23];
-      tsOut[6 + sb18] = rawout[6] + prvblk[ch][sb18 + 6];
-      prvblk[ch][sb18 + 6] = rawout[24];
-      tsOut[7 + sb18] = rawout[7] + prvblk[ch][sb18 + 7];
-      prvblk[ch][sb18 + 7] = rawout[25];
-      tsOut[8 + sb18] = rawout[8] + prvblk[ch][sb18 + 8];
-      prvblk[ch][sb18 + 8] = rawout[26];
-      tsOut[9 + sb18] = rawout[9] + prvblk[ch][sb18 + 9];
-      prvblk[ch][sb18 + 9] = rawout[27];
-      tsOut[10 + sb18] = rawout[10] + prvblk[ch][sb18 + 10];
-      prvblk[ch][sb18 + 10] = rawout[28];
-      tsOut[11 + sb18] = rawout[11] + prvblk[ch][sb18 + 11];
-      prvblk[ch][sb18 + 11] = rawout[29];
-      tsOut[12 + sb18] = rawout[12] + prvblk[ch][sb18 + 12];
-      prvblk[ch][sb18 + 12] = rawout[30];
-      tsOut[13 + sb18] = rawout[13] + prvblk[ch][sb18 + 13];
-      prvblk[ch][sb18 + 13] = rawout[31];
-      tsOut[14 + sb18] = rawout[14] + prvblk[ch][sb18 + 14];
-      prvblk[ch][sb18 + 14] = rawout[32];
-      tsOut[15 + sb18] = rawout[15] + prvblk[ch][sb18 + 15];
-      prvblk[ch][sb18 + 15] = rawout[33];
-      tsOut[16 + sb18] = rawout[16] + prvblk[ch][sb18 + 16];
-      prvblk[ch][sb18 + 16] = rawout[34];
-      tsOut[17 + sb18] = rawout[17] + prvblk[ch][sb18 + 17];
-      prvblk[ch][sb18 + 17] = rawout[35];
-    }
-  }
-  MP3Layer3.win = [new Float32Array([-1.6141214951E-02, -5.3603178919E-02, -1.0070713296E-01, -1.6280817573E-01, -4.9999999679E-01, -3.8388735032E-01, -6.2061144372E-01, -1.1659756083E+00, -3.8720752656E+00, -4.2256286556E+00, -1.5195289984E+00, -9.7416483388E-01, -7.3744074053E-01, -1.2071067773E+00, -5.1636156596E-01, -4.5426052317E-01, -4.0715656898E-01, -3.6969460527E-01, -3.3876269197E-01, -3.1242222492E-01, -2.8939587111E-01, -2.6880081906E-01, -5.0000000266E-01, -2.3251417468E-01, -2.1596714708E-01, -2.0004979098E-01, -1.8449493497E-01, -1.6905846094E-01, -1.5350360518E-01, -1.3758624925E-01, -1.2103922149E-01, -2.0710679058E-01, -8.4752577594E-02, -6.4157525656E-02, -4.1131172614E-02, -1.4790705759E-02]), new Float32Array([-1.6141214951E-02, -5.3603178919E-02, -1.0070713296E-01, -1.6280817573E-01, -4.9999999679E-01, -3.8388735032E-01, -6.2061144372E-01, -1.1659756083E+00, -3.8720752656E+00, -4.2256286556E+00, -1.5195289984E+00, -9.7416483388E-01, -7.3744074053E-01, -1.2071067773E+00, -5.1636156596E-01, -4.5426052317E-01, -4.0715656898E-01, -3.6969460527E-01, -3.3908542600E-01, -3.1511810350E-01, -2.9642226150E-01, -2.8184548650E-01, -5.4119610000E-01, -2.6213228100E-01, -2.5387916537E-01, -2.3296291359E-01, -1.9852728987E-01, -1.5233534808E-01, -9.6496400054E-02, -3.3423828516E-02, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00]), new Float32Array([-4.8300800645E-02, -1.5715656932E-01, -2.8325045177E-01, -4.2953747763E-01, -1.2071067795E+00, -8.2426483178E-01, -1.1451749106E+00, -1.7695290101E+00, -4.5470225061E+00, -3.4890531002E+00, -7.3296292804E-01, -1.5076514758E-01, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00]), new Float32Array([0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, 0.0000000000E+00, -1.5076513660E-01, -7.3296291107E-01, -3.4890530566E+00, -4.5470224727E+00, -1.7695290031E+00, -1.1451749092E+00, -8.3137738100E-01, -1.3065629650E+00, -5.4142014250E-01, -4.6528974900E-01, -4.1066990750E-01, -3.7004680800E-01, -3.3876269197E-01, -3.1242222492E-01, -2.8939587111E-01, -2.6880081906E-01, -5.0000000266E-01, -2.3251417468E-01, -2.1596714708E-01, -2.0004979098E-01, -1.8449493497E-01, -1.6905846094E-01, -1.5350360518E-01, -1.3758624925E-01, -1.2103922149E-01, -2.0710679058E-01, -8.4752577594E-02, -6.4157525656E-02, -4.1131172614E-02, -1.4790705759E-02])];
-  MP3Layer3.prototype.inv_mdct = function(_in, out, block_type) {
-    var win_bt = 0;
-    var i = 0;
-    var tmpf_0, tmpf_1, tmpf_2, tmpf_3, tmpf_4, tmpf_5, tmpf_6, tmpf_7, tmpf_8, tmpf_9, tmpf_10, tmpf_11, tmpf_12, tmpf_13, tmpf_14, tmpf_15, tmpf_16, tmpf_17;
-    tmpf_0 = tmpf_1 = tmpf_2 = tmpf_3 = tmpf_4 = tmpf_5 = tmpf_6 = tmpf_7 = tmpf_8 = tmpf_9 = tmpf_10 = tmpf_11 = tmpf_12 = tmpf_13 = tmpf_14 = tmpf_15 = tmpf_16 = tmpf_17 = 0.0;
-    if (block_type == 2) {
-      out[0] = 0;
-      out[1] = 0;
-      out[2] = 0;
-      out[3] = 0;
-      out[4] = 0;
-      out[5] = 0;
-      out[6] = 0;
-      out[7] = 0;
-      out[8] = 0;
-      out[9] = 0;
-      out[10] = 0;
-      out[11] = 0;
-      out[12] = 0;
-      out[13] = 0;
-      out[14] = 0;
-      out[15] = 0;
-      out[16] = 0;
-      out[17] = 0;
-      out[18] = 0;
-      out[19] = 0;
-      out[20] = 0;
-      out[21] = 0;
-      out[22] = 0;
-      out[23] = 0;
-      out[24] = 0;
-      out[25] = 0;
-      out[26] = 0;
-      out[27] = 0;
-      out[28] = 0;
-      out[29] = 0;
-      out[30] = 0;
-      out[31] = 0;
-      out[32] = 0;
-      out[33] = 0;
-      out[34] = 0;
-      out[35] = 0;
-      var six_i = 0;
-      for (i = 0; i < 3; i++) {
-        _in[15 + i] += _in[12 + i];
-        _in[12 + i] += _in[9 + i];
-        _in[9 + i] += _in[6 + i];
-        _in[6 + i] += _in[3 + i];
-        _in[3 + i] += _in[0 + i];
-        _in[15 + i] += _in[9 + i];
-        _in[9 + i] += _in[3 + i];
-        var pp1, pp2, sum = 0;
-        pp2 = _in[12 + i] * 0.500000000;
-        pp1 = _in[6 + i] * 0.866025403;
-        sum = _in[0 + i] + pp2;
-        tmpf_1 = _in[0 + i] - _in[12 + i];
-        tmpf_0 = sum + pp1;
-        tmpf_2 = sum - pp1;
-        pp2 = _in[15 + i] * 0.500000000;
-        pp1 = _in[9 + i] * 0.866025403;
-        sum = _in[3 + i] + pp2;
-        tmpf_4 = _in[3 + i] - _in[15 + i];
-        tmpf_5 = sum + pp1;
-        tmpf_3 = sum - pp1;
-        tmpf_3 *= 1.931851653;
-        tmpf_4 *= 0.707106781;
-        tmpf_5 *= 0.517638090;
-        var save = tmpf_0;
-        tmpf_0 += tmpf_5;
-        tmpf_5 = save - tmpf_5;
-        save = tmpf_1;
-        tmpf_1 += tmpf_4;
-        tmpf_4 = save - tmpf_4;
-        save = tmpf_2;
-        tmpf_2 += tmpf_3;
-        tmpf_3 = save - tmpf_3;
-        tmpf_0 *= 0.504314480;
-        tmpf_1 *= 0.541196100;
-        tmpf_2 *= 0.630236207;
-        tmpf_3 *= 0.821339815;
-        tmpf_4 *= 1.306562965;
-        tmpf_5 *= 3.830648788;
-        tmpf_8 = -tmpf_0 * 0.793353340;
-        tmpf_9 = -tmpf_0 * 0.608761429;
-        tmpf_7 = -tmpf_1 * 0.923879532;
-        tmpf_10 = -tmpf_1 * 0.382683432;
-        tmpf_6 = -tmpf_2 * 0.991444861;
-        tmpf_11 = -tmpf_2 * 0.130526192;
-        tmpf_0 = tmpf_3;
-        tmpf_1 = tmpf_4 * 0.382683432;
-        tmpf_2 = tmpf_5 * 0.608761429;
-        tmpf_3 = -tmpf_5 * 0.793353340;
-        tmpf_4 = -tmpf_4 * 0.923879532;
-        tmpf_5 = -tmpf_0 * 0.991444861;
-        tmpf_0 *= 0.130526192;
-        out[six_i + 6] += tmpf_0;
-        out[six_i + 7] += tmpf_1;
-        out[six_i + 8] += tmpf_2;
-        out[six_i + 9] += tmpf_3;
-        out[six_i + 10] += tmpf_4;
-        out[six_i + 11] += tmpf_5;
-        out[six_i + 12] += tmpf_6;
-        out[six_i + 13] += tmpf_7;
-        out[six_i + 14] += tmpf_8;
-        out[six_i + 15] += tmpf_9;
-        out[six_i + 16] += tmpf_10;
-        out[six_i + 17] += tmpf_11;
-        six_i += 6;
-      }
-    } else {
-      _in[17] += _in[16];
-      _in[16] += _in[15];
-      _in[15] += _in[14];
-      _in[14] += _in[13];
-      _in[13] += _in[12];
-      _in[12] += _in[11];
-      _in[11] += _in[10];
-      _in[10] += _in[9];
-      _in[9] += _in[8];
-      _in[8] += _in[7];
-      _in[7] += _in[6];
-      _in[6] += _in[5];
-      _in[5] += _in[4];
-      _in[4] += _in[3];
-      _in[3] += _in[2];
-      _in[2] += _in[1];
-      _in[1] += _in[0];
-      _in[17] += _in[15];
-      _in[15] += _in[13];
-      _in[13] += _in[11];
-      _in[11] += _in[9];
-      _in[9] += _in[7];
-      _in[7] += _in[5];
-      _in[5] += _in[3];
-      _in[3] += _in[1];
-      var tmp0 = 0, tmp1 = 0, tmp2 = 0, tmp3 = 0, tmp4 = 0, tmp0_ = 0, tmp1_ = 0, tmp2_ = 0, tmp3_ = 0;
-      var tmp0o, tmp1o, tmp2o, tmp3o, tmp4o, tmp0_o, tmp1_o, tmp2_o, tmp3_o = 0;
-      var i00 = _in[0] + _in[0];
-      var iip12 = i00 + _in[12];
-      tmp0 = iip12 + _in[4] * 1.8793852415718 + _in[8] * 1.532088886238 + _in[16] * 0.34729635533386;
-      tmp1 = i00 + _in[4] - _in[8] - _in[12] - _in[12] - _in[16];
-      tmp2 = iip12 - _in[4] * 0.34729635533386 - _in[8] * 1.8793852415718 + _in[16] * 1.532088886238;
-      tmp3 = iip12 - _in[4] * 1.532088886238 + _in[8] * 0.34729635533386 - _in[16] * 1.8793852415718;
-      tmp4 = _in[0] - _in[4] + _in[8] - _in[12] + _in[16];
-      var i66_ = _in[6] * 1.732050808;
-      tmp0_ = _in[2] * 1.9696155060244 + i66_ + _in[10] * 1.2855752193731 + _in[14] * 0.68404028665134;
-      tmp1_ = (_in[2] - _in[10] - _in[14]) * 1.732050808;
-      tmp2_ = _in[2] * 1.2855752193731 - i66_ - _in[10] * 0.68404028665134 + _in[14] * 1.9696155060244;
-      tmp3_ = _in[2] * 0.68404028665134 - i66_ + _in[10] * 1.9696155060244 - _in[14] * 1.2855752193731;
-      var i0 = _in[0 + 1] + _in[0 + 1];
-      var i0p12 = i0 + _in[12 + 1];
-      tmp0o = i0p12 + _in[4 + 1] * 1.8793852415718 + _in[8 + 1] * 1.532088886238 + _in[16 + 1] * 0.34729635533386;
-      tmp1o = i0 + _in[4 + 1] - _in[8 + 1] - _in[12 + 1] - _in[12 + 1] - _in[16 + 1];
-      tmp2o = i0p12 - _in[4 + 1] * 0.34729635533386 - _in[8 + 1] * 1.8793852415718 + _in[16 + 1] * 1.532088886238;
-      tmp3o = i0p12 - _in[4 + 1] * 1.532088886238 + _in[8 + 1] * 0.34729635533386 - _in[16 + 1] * 1.8793852415718;
-      tmp4o = (_in[0 + 1] - _in[4 + 1] + _in[8 + 1] - _in[12 + 1] + _in[16 + 1]) * 0.707106781; // Twiddled
-      var i6_ = _in[6 + 1] * 1.732050808;
-      tmp0_o = _in[2 + 1] * 1.9696155060244 + i6_ + _in[10 + 1] * 1.2855752193731 + _in[14 + 1] * 0.68404028665134;
-      tmp1_o = (_in[2 + 1] - _in[10 + 1] - _in[14 + 1]) * 1.732050808;
-      tmp2_o = _in[2 + 1] * 1.2855752193731 - i6_ - _in[10 + 1] * 0.68404028665134 + _in[14 + 1] * 1.9696155060244;
-      tmp3_o = _in[2 + 1] * 0.68404028665134 - i6_ + _in[10 + 1] * 1.9696155060244 - _in[14 + 1] * 1.2855752193731;
-      var e, o = 0;
-      e = tmp0 + tmp0_;
-      o = (tmp0o + tmp0_o) * 0.501909918;
-      tmpf_0 = e + o;
-      tmpf_17 = e - o;
-      e = tmp1 + tmp1_;
-      o = (tmp1o + tmp1_o) * 0.517638090;
-      tmpf_1 = e + o;
-      tmpf_16 = e - o;
-      e = tmp2 + tmp2_;
-      o = (tmp2o + tmp2_o) * 0.551688959;
-      tmpf_2 = e + o;
-      tmpf_15 = e - o;
-      e = tmp3 + tmp3_;
-      o = (tmp3o + tmp3_o) * 0.610387294;
-      tmpf_3 = e + o;
-      tmpf_14 = e - o;
-      tmpf_4 = tmp4 + tmp4o;
-      tmpf_13 = tmp4 - tmp4o;
-      e = tmp3 - tmp3_;
-      o = (tmp3o - tmp3_o) * 0.871723397;
-      tmpf_5 = e + o;
-      tmpf_12 = e - o;
-      e = tmp2 - tmp2_;
-      o = (tmp2o - tmp2_o) * 1.183100792;
-      tmpf_6 = e + o;
-      tmpf_11 = e - o;
-      e = tmp1 - tmp1_;
-      o = (tmp1o - tmp1_o) * 1.931851653;
-      tmpf_7 = e + o;
-      tmpf_10 = e - o;
-      e = tmp0 - tmp0_;
-      o = (tmp0o - tmp0_o) * 5.736856623;
-      tmpf_8 = e + o;
-      tmpf_9 = e - o;
-      win_bt = MP3Layer3.win[block_type];
-      out[0] = -tmpf_9 * win_bt[0];
-      out[1] = -tmpf_10 * win_bt[1];
-      out[2] = -tmpf_11 * win_bt[2];
-      out[3] = -tmpf_12 * win_bt[3];
-      out[4] = -tmpf_13 * win_bt[4];
-      out[5] = -tmpf_14 * win_bt[5];
-      out[6] = -tmpf_15 * win_bt[6];
-      out[7] = -tmpf_16 * win_bt[7];
-      out[8] = -tmpf_17 * win_bt[8];
-      out[9] = tmpf_17 * win_bt[9];
-      out[10] = tmpf_16 * win_bt[10];
-      out[11] = tmpf_15 * win_bt[11];
-      out[12] = tmpf_14 * win_bt[12];
-      out[13] = tmpf_13 * win_bt[13];
-      out[14] = tmpf_12 * win_bt[14];
-      out[15] = tmpf_11 * win_bt[15];
-      out[16] = tmpf_10 * win_bt[16];
-      out[17] = tmpf_9 * win_bt[17];
-      out[18] = tmpf_8 * win_bt[18];
-      out[19] = tmpf_7 * win_bt[19];
-      out[20] = tmpf_6 * win_bt[20];
-      out[21] = tmpf_5 * win_bt[21];
-      out[22] = tmpf_4 * win_bt[22];
-      out[23] = tmpf_3 * win_bt[23];
-      out[24] = tmpf_2 * win_bt[24];
-      out[25] = tmpf_1 * win_bt[25];
-      out[26] = tmpf_0 * win_bt[26];
-      out[27] = tmpf_0 * win_bt[27];
-      out[28] = tmpf_1 * win_bt[28];
-      out[29] = tmpf_2 * win_bt[29];
-      out[30] = tmpf_3 * win_bt[30];
-      out[31] = tmpf_4 * win_bt[31];
-      out[32] = tmpf_5 * win_bt[32];
-      out[33] = tmpf_6 * win_bt[33];
-      out[34] = tmpf_7 * win_bt[34];
-      out[35] = tmpf_8 * win_bt[35];
-    }
-  }
-  var SampleBuffer = function(sample_frequency, number_of_channels) {
-    this.buffer = new Float32Array(SampleBuffer.OBUFFERSIZE);
-    this.bufferp = new Int32Array(SampleBuffer.MAXCHANNELS);
-    this.channels = number_of_channels;
-    this.frequency = sample_frequency;
-    for (var i = 0; i < number_of_channels; ++i)
-      this.bufferp[i] = i;
-  }
-  SampleBuffer.OBUFFERSIZE = 2 * 1152;
-  SampleBuffer.MAXCHANNELS = 2;
-  SampleBuffer.prototype.getChannelCount = function() {
-    return this.channels;
-  }
-  SampleBuffer.prototype.getSampleFrequency = function() {
-    return this.frequency;
-  }
-  SampleBuffer.prototype.getBuffer = function() {
-    return this.buffer;
-  }
-  SampleBuffer.prototype.getBufferLength = function() {
-    return this.bufferp[0];
-  }
-  SampleBuffer.prototype.write_buffer = function() {
-  }
-  SampleBuffer.prototype.clear_buffer = function() {
-    for (var i = 0; i < this.channels; ++i)
-      this.bufferp[i] = i;
-  }
-  SampleBuffer.prototype.appendSamples = function(channel, f) {
-    var pos = this.bufferp[channel];
-    var s;
-    var fs;
-    for (var i = 0; i < 32; ) {
-      fs = f[i++];
-      s = fs;
-      this.buffer[pos] = s;
-      pos += this.channels;
-    }
-    this.bufferp[channel] = pos;
-  }
-  var MP3Decoder = function() {
-    this.output = null;
-    this.initialized = false;
-  }
-  MP3Decoder.prototype.setOutputBuffer = function(out) {
-    this.output = out;
-  }
-  MP3Decoder.prototype.initialize = function(header) {
-    var scalefactor = 1;
-    var mode = header.mode();
-    var channels = mode == MP3Header.SINGLE_CHANNEL ? 1 : 2;
-    if (this.output == null) this.output = new SampleBuffer(header.frequency(), channels);
-    this.filter1 = new SynthesisFilter(0, scalefactor, null);
-    if (channels == 2) this.filter2 = new SynthesisFilter(1, scalefactor, null);
-    this.outputChannels = channels;
-    this.outputFrequency = header.frequency();
-    this.initialized = true;
-  }
-  MP3Decoder.prototype.decodeFrame = function(header, stream) {
-    if (!this.initialized) {
-      this.initialize(header);
-    }
-    this.output.clear_buffer();
-    var decoder = this.retrieveDecoder(header, stream);
-    decoder.decodeFrame();
-    this.output.write_buffer(1);
-    return this.output;
-  }
-  MP3Decoder.prototype.retrieveDecoder = function(header, stream) {
-    if (this.l3decoder == null) {
-      this.l3decoder = new MP3Layer3(stream, header, this.filter1, this.filter2, this.output);
-    }
-    return this.l3decoder;
-  }
-  return {
-    BitStream: BitStream,
-    Decoder: MP3Decoder,
-    Header: MP3Header
-  }
-}());
-
-var libtess = (function(){var n;function t(a,b){return a.b===b.b&&a.a===b.a}function u(a,b){return a.b<b.b||a.b===b.b&&a.a<=b.a}function v(a,b,c){var d=b.b-a.b,e=c.b-b.b;return 0<d+e?d<e?b.a-a.a+d/(d+e)*(a.a-c.a):b.a-c.a+e/(d+e)*(c.a-a.a):0}function x(a,b,c){var d=b.b-a.b,e=c.b-b.b;return 0<d+e?(b.a-c.a)*d+(b.a-a.a)*e:0}function z(a,b){return a.a<b.a||a.a===b.a&&a.b<=b.b}function aa(a,b,c){var d=b.a-a.a,e=c.a-b.a;return 0<d+e?d<e?b.b-a.b+d/(d+e)*(a.b-c.b):b.b-c.b+e/(d+e)*(c.b-a.b):0}function ba(a,b,c){var d=b.a-a.a,e=c.a-b.a;return 0<d+e?(b.b-c.b)*d+(b.b-a.b)*e:0}function ca(a){return u(a.b.a,a.a)}function da(a){return u(a.a,a.b.a)}function A(a,b,c,d){a=0>a?0:a;c=0>c?0:c;return a<=c?0===c?(b+d)/2:b+a/(a+c)*(d-b):d+c/(a+c)*(b-d)};function ea(a){var b=B(a.b);C(b,a.c);C(b.b,a.c);D(b,a.a);return b}function E(a,b){var c=!1,d=!1;a!==b&&(b.a!==a.a&&(d=!0,F(b.a,a.a)),b.d!==a.d&&(c=!0,G(b.d,a.d)),H(b,a),d||(C(b,a.a),a.a.c=a),c||(D(b,a.d),a.d.a=a))}function I(a){var b=a.b,c=!1;a.d!==a.b.d&&(c=!0,G(a.d,a.b.d));a.c===a?F(a.a,null):(a.b.d.a=J(a),a.a.c=a.c,H(a,J(a)),c||D(a,a.d));b.c===b?(F(b.a,null),G(b.d,null)):(a.d.a=J(b),b.a.c=b.c,H(b,J(b)));fa(a)}function K(a){var b=B(a),c=b.b;H(b,a.e);b.a=a.b.a;C(c,b.a);b.d=c.d=a.d;b=b.b;H(a.b,J(a.b));H(a.b,b);a.b.a=b.a;b.b.a.c=b.b;b.b.d=a.b.d;b.f=a.f;b.b.f=a.b.f;return b}function L(a,b){var c=!1,d=B(a),e=d.b;b.d!==a.d&&(c=!0,G(b.d,a.d));H(d,a.e);H(e,b);d.a=a.b.a;e.a=b.a;d.d=e.d=a.d;a.d.a=e;c||D(d,a.d);return d}function B(a){var b=new M,c=new M,d=a.b.h;c.h=d;d.b.h=b;b.h=a;a.b.h=c;b.b=c;b.c=b;b.e=c;c.b=b;c.c=c;return c.e=b}function H(a,b){var c=a.c,d=b.c;c.b.e=b;d.b.e=a;a.c=d;b.c=c}function C(a,b){var c=b.f,d=new N(b,c);c.e=d;b.f=d;c=d.c=a;do c.a=d,c=c.c;while(c!==a)}function D(a,b){var c=b.d,d=new ga(b,c);c.b=d;b.d=d;d.a=a;d.c=b.c;c=a;do c.d=d,c=c.e;while(c!==a)}function fa(a){var b=a.h;a=a.b.h;b.b.h=a;a.b.h=b}function F(a,b){var c=a.c,d=c;do d.a=b,d=d.c;while(d!==c);c=a.f;d=a.e;d.f=c;c.e=d}function G(a,b){var c=a.a,d=c;do d.d=b,d=d.e;while(d!==c);c=a.d;d=a.b;d.d=c;c.b=d};function ha(a){var b=0;Math.abs(a[1])>Math.abs(a[0])&&(b=1);Math.abs(a[2])>Math.abs(a[b])&&(b=2);return b};var O=4*1E150;function P(a,b){a.f+=b.f;a.b.f+=b.b.f}function ia(a,b,c){a=a.a;b=b.a;c=c.a;if(b.b.a===a)return c.b.a===a?u(b.a,c.a)?0>=x(c.b.a,b.a,c.a):0<=x(b.b.a,c.a,b.a):0>=x(c.b.a,a,c.a);if(c.b.a===a)return 0<=x(b.b.a,a,b.a);b=v(b.b.a,a,b.a);a=v(c.b.a,a,c.a);return b>=a}function Q(a){a.a.i=null;var b=a.e;b.a.c=b.c;b.c.a=b.a;a.e=null}function ja(a,b){I(a.a);a.c=!1;a.a=b;b.i=a}function ka(a){var b=a.a.a;do a=R(a);while(a.a.a===b);a.c&&(b=L(S(a).a.b,a.a.e),ja(a,b),a=R(a));return a}function la(a,b,c){var d=new ma;d.a=c;d.e=na(a.f,b.e,d);return c.i=d}function oa(a,b){switch(a.s){case 100130:return 0!==(b&1);case 100131:return 0!==b;case 100132:return 0<b;case 100133:return 0>b;case 100134:return 2<=b||-2>=b}return!1}function pa(a){var b=a.a,c=b.d;c.c=a.d;c.a=b;Q(a)}function T(a,b,c){a=b;for(b=b.a;a!==c;){a.c=!1;var d=S(a),e=d.a;if(e.a!==b.a){if(!d.c){pa(a);break}e=L(b.c.b,e.b);ja(d,e)}b.c!==e&&(E(J(e),e),E(b,e));pa(a);b=d.a;a=d}return b}function U(a,b,c,d,e,f){var g=!0;do la(a,b,c.b),c=c.c;while(c!==d);for(null===e&&(e=S(b).a.b.c);;){d=S(b);c=d.a.b;if(c.a!==e.a)break;c.c!==e&&(E(J(c),c),E(J(e),c));d.f=b.f-c.f;d.d=oa(a,d.f);b.b=!0;!g&&qa(a,b)&&(P(c,e),Q(b),I(e));g=!1;b=d;e=c}b.b=!0;f&&ra(a,b)}function sa(a,b,c,d,e){var f=[b.g[0],b.g[1],b.g[2]];b.d=null;b.d=a.o?a.o(f,c,d,a.c)||null:null;null===b.d&&(e?a.n||(V(a,100156),a.n=!0):b.d=c[0])}function ta(a,b,c){var d=[null,null,null,null];d[0]=b.a.d;d[1]=c.a.d;sa(a,b.a,d,[.5,.5,0,0],!1);E(b,c)}function ua(a,b,c,d,e){var f=Math.abs(b.b-a.b)+Math.abs(b.a-a.a),g=Math.abs(c.b-a.b)+Math.abs(c.a-a.a),h=e+1;d[e]=.5*g/(f+g);d[h]=.5*f/(f+g);a.g[0]+=d[e]*b.g[0]+d[h]*c.g[0];a.g[1]+=d[e]*b.g[1]+d[h]*c.g[1];a.g[2]+=d[e]*b.g[2]+d[h]*c.g[2]}function qa(a,b){var c=S(b),d=b.a,e=c.a;if(u(d.a,e.a)){if(0<x(e.b.a,d.a,e.a))return!1;if(!t(d.a,e.a))K(e.b),E(d,J(e)),b.b=c.b=!0;else if(d.a!==e.a){var c=a.e,f=d.a.h;if(0<=f){var c=c.b,g=c.d,h=c.e,k=c.c,l=k[f];g[l]=g[c.a];k[g[l]]=l;l<=--c.a&&(1>=l?W(c,l):u(h[g[l>>1]],h[g[l]])?W(c,l):va(c,l));h[f]=null;k[f]=c.b;c.b=f}else for(c.c[-(f+1)]=null;0<c.a&&null===c.c[c.d[c.a-1]];)--c.a;ta(a,J(e),d)}}else{if(0>x(d.b.a,e.a,d.a))return!1;R(b).b=b.b=!0;K(d.b);E(J(e),d)}return!0}function wa(a,b){var c=S(b),d=b.a,e=c.a,f=d.a,g=e.a,h=d.b.a,k=e.b.a,l=new N;x(h,a.a,f);x(k,a.a,g);if(f===g||Math.min(f.a,h.a)>Math.max(g.a,k.a))return!1;if(u(f,g)){if(0<x(k,f,g))return!1}else if(0>x(h,g,f))return!1;var r=h,p=f,q=k,y=g,m,w;u(r,p)||(m=r,r=p,p=m);u(q,y)||(m=q,q=y,y=m);u(r,q)||(m=r,r=q,q=m,m=p,p=y,y=m);u(q,p)?u(p,y)?(m=v(r,q,p),w=v(q,p,y),0>m+w&&(m=-m,w=-w),l.b=A(m,q.b,w,p.b)):(m=x(r,q,p),w=-x(r,y,p),0>m+w&&(m=-m,w=-w),l.b=A(m,q.b,w,y.b)):l.b=(q.b+p.b)/2;z(r,p)||(m=r,r=p,p=m);z(q,y)||(m=q,q=y,y=m);z(r,q)||(m=r,r=q,q=m,m=p,p=y,y=m);z(q,p)?z(p,y)?(m=aa(r,q,p),w=aa(q,p,y),0>m+w&&(m=-m,w=-w),l.a=A(m,q.a,w,p.a)):(m=ba(r,q,p),w=-ba(r,y,p),0>m+w&&(m=-m,w=-w),l.a=A(m,q.a,w,y.a)):l.a=(q.a+p.a)/2;u(l,a.a)&&(l.b=a.a.b,l.a=a.a.a);r=u(f,g)?f:g;u(r,l)&&(l.b=r.b,l.a=r.a);if(t(l,f)||t(l,g))return qa(a,b),!1;if(!t(h,a.a)&&0<=x(h,a.a,l)||!t(k,a.a)&&0>=x(k,a.a,l)){if(k===a.a)return K(d.b),E(e.b,d),b=ka(b),d=S(b).a,T(a,S(b),c),U(a,b,J(d),d,d,!0),!0;if(h===a.a){K(e.b);E(d.e,J(e));f=c=b;g=f.a.b.a;do f=R(f);while(f.a.b.a===g);b=f;f=S(b).a.b.c;c.a=J(e);e=T(a,c,null);U(a,b,e.c,d.b.c,f,!0);return!0}0<=x(h,a.a,l)&&(R(b).b=b.b=!0,K(d.b),d.a.b=a.a.b,d.a.a=a.a.a);0>=x(k,a.a,l)&&(b.b=c.b=!0,K(e.b),e.a.b=a.a.b,e.a.a=a.a.a);return!1}K(d.b);K(e.b);E(J(e),d);d.a.b=l.b;d.a.a=l.a;d.a.h=xa(a.e,d.a);d=d.a;e=[0,0,0,0];l=[f.d,h.d,g.d,k.d];d.g[0]=d.g[1]=d.g[2]=0;ua(d,f,h,e,0);ua(d,g,k,e,2);sa(a,d,l,e,!0);R(b).b=b.b=c.b=!0;return!1}function ra(a,b){for(var c=S(b);;){for(;c.b;)b=c,c=S(c);if(!b.b&&(c=b,b=R(b),null===b||!b.b))break;b.b=!1;var d=b.a,e=c.a,f;if(f=d.b.a!==e.b.a)a:{f=b;var g=S(f),h=f.a,k=g.a,l=void 0;if(u(h.b.a,k.b.a)){if(0>x(h.b.a,k.b.a,h.a)){f=!1;break a}R(f).b=f.b=!0;l=K(h);E(k.b,l);l.d.c=f.d}else{if(0<x(k.b.a,h.b.a,k.a)){f=!1;break a}f.b=g.b=!0;l=K(k);E(h.e,k.b);l.b.d.c=f.d}f=!0}f&&(c.c?(Q(c),I(e),c=S(b),e=c.a):b.c&&(Q(b),I(d),b=R(c),d=b.a));if(d.a!==e.a)if(d.b.a===e.b.a||b.c||c.c||d.b.a!==a.a&&e.b.a!==a.a)qa(a,b);else if(wa(a,b))break;d.a===e.a&&d.b.a===e.b.a&&(P(e,d),Q(b),I(d),b=R(c))}}function ya(a,b){a.a=b;for(var c=b.c;null===c.i;)if(c=c.c,c===b.c){var c=a,d=b,e=new ma;e.a=d.c.b;var f=c.f,g=f.a;do g=g.a;while(null!==g.b&&!f.c(f.b,e,g.b));var f=g.b,h=S(f),e=f.a,g=h.a;if(0===x(e.b.a,d,e.a))e=f.a,t(e.a,d)||t(e.b.a,d)||(K(e.b),f.c&&(I(e.c),f.c=!1),E(d.c,e),ya(c,d));else{var k=u(g.b.a,e.b.a)?f:h,h=void 0;f.d||k.c?(k===f?h=L(d.c.b,e.e):h=L(g.b.c.b,d.c).b,k.c?ja(k,h):(e=c,f=la(c,f,h),f.f=R(f).f+f.a.f,f.d=oa(e,f.f)),ya(c,d)):U(c,f,d.c,d.c,null,!0)}return}c=ka(c.i);e=S(c);f=e.a;e=T(a,e,null);if(e.c===f){var f=e,e=f.c,g=S(c),h=c.a,k=g.a,l=!1;h.b.a!==k.b.a&&wa(a,c);t(h.a,a.a)&&(E(J(e),h),c=ka(c),e=S(c).a,T(a,S(c),g),l=!0);t(k.a,a.a)&&(E(f,J(k)),f=T(a,g,null),l=!0);l?U(a,c,f.c,e,e,!0):(u(k.a,h.a)?d=J(k):d=h,d=L(f.c.b,d),U(a,c,d,d.c,d.c,!1),d.b.i.c=!0,ra(a,c))}else U(a,c,e.c,f,f,!0)}function za(a,b){var c=new ma,d=ea(a.b);d.a.b=O;d.a.a=b;d.b.a.b=-O;d.b.a.a=b;a.a=d.b.a;c.a=d;c.f=0;c.d=!1;c.c=!1;c.h=!0;c.b=!1;d=a.f;d=na(d,d.a,c);c.e=d};function Aa(a){this.a=new Ba;this.b=a;this.c=ia}function na(a,b,c){do b=b.c;while(null!==b.b&&!a.c(a.b,b.b,c));a=new Ba(c,b.a,b);b.a.c=a;return b.a=a};function Ba(a,b,c){this.b=a||null;this.a=b||this;this.c=c||this};function X(){this.d=Y;this.p=this.b=this.q=null;this.j=[0,0,0];this.s=100130;this.n=!1;this.o=this.a=this.e=this.f=null;this.m=!1;this.c=this.r=this.i=this.k=this.l=this.h=null}var Y=0;n=X.prototype;n.x=function(){Z(this,Y)};n.B=function(a,b){switch(a){case 100142:return;case 100140:switch(b){case 100130:case 100131:case 100132:case 100133:case 100134:this.s=b;return}break;case 100141:this.m=!!b;return;default:V(this,100900);return}V(this,100901)};n.y=function(a){switch(a){case 100142:return 0;case 100140:return this.s;case 100141:return this.m;default:V(this,100900)}return!1};n.A=function(a,b,c){this.j[0]=a;this.j[1]=b;this.j[2]=c};n.z=function(a,b){var c=b?b:null;switch(a){case 100100:case 100106:this.h=c;break;case 100104:case 100110:this.l=c;break;case 100101:case 100107:this.k=c;break;case 100102:case 100108:this.i=c;break;case 100103:case 100109:this.p=c;break;case 100105:case 100111:this.o=c;break;case 100112:this.r=c;break;default:V(this,100900)}};n.C=function(a,b){var c=!1,d=[0,0,0];Z(this,2);for(var e=0;3>e;++e){var f=a[e];-1E150>f&&(f=-1E150,c=!0);1E150<f&&(f=1E150,c=!0);d[e]=f}c&&V(this,100155);c=this.q;null===c?(c=ea(this.b),E(c,c.b)):(K(c),c=c.e);c.a.d=b;c.a.g[0]=d[0];c.a.g[1]=d[1];c.a.g[2]=d[2];c.f=1;c.b.f=-1;this.q=c};n.u=function(a){Z(this,Y);this.d=1;this.b=new Ca;this.c=a};n.t=function(){Z(this,1);this.d=2;this.q=null};n.v=function(){Z(this,2);this.d=1};n.w=function(){Z(this,1);this.d=Y;var a=this.j[0],b=this.j[1],c=this.j[2],d=!1,e=[a,b,c];if(0===a&&0===b&&0===c){for(var b=[-2*1E150,-2*1E150,-2*1E150],f=[2*1E150,2*1E150,2*1E150],c=[],g=[],d=this.b.c,a=d.e;a!==d;a=a.e)for(var h=0;3>h;++h){var k=a.g[h];k<f[h]&&(f[h]=k,g[h]=a);k>b[h]&&(b[h]=k,c[h]=a)}a=0;b[1]-f[1]>b[0]-f[0]&&(a=1);b[2]-f[2]>b[a]-f[a]&&(a=2);if(f[a]>=b[a])e[0]=0,e[1]=0,e[2]=1;else{b=0;f=g[a];c=c[a];g=[0,0,0];f=[f.g[0]-c.g[0],f.g[1]-c.g[1],f.g[2]-c.g[2]];h=[0,0,0];for(a=d.e;a!==d;a=a.e)h[0]=a.g[0]-c.g[0],h[1]=a.g[1]-c.g[1],h[2]=a.g[2]-c.g[2],g[0]=f[1]*h[2]-f[2]*h[1],g[1]=f[2]*h[0]-f[0]*h[2],g[2]=f[0]*h[1]-f[1]*h[0],k=g[0]*g[0]+g[1]*g[1]+g[2]*g[2],k>b&&(b=k,e[0]=g[0],e[1]=g[1],e[2]=g[2]);0>=b&&(e[0]=e[1]=e[2]=0,e[ha(f)]=1)}d=!0}g=ha(e);a=this.b.c;b=(g+1)%3;c=(g+2)%3;g=0<e[g]?1:-1;for(e=a.e;e!==a;e=e.e)e.b=e.g[b],e.a=g*e.g[c];if(d){e=0;d=this.b.a;for(a=d.b;a!==d;a=a.b)if(b=a.a,!(0>=b.f)){do e+=(b.a.b-b.b.a.b)*(b.a.a+b.b.a.a),b=b.e;while(b!==a.a)}if(0>e)for(e=this.b.c,d=e.e;d!==e;d=d.e)d.a=-d.a}this.n=!1;e=this.b.b;for(a=e.h;a!==e;a=d)if(d=a.h,b=a.e,t(a.a,a.b.a)&&a.e.e!==a&&(ta(this,b,a),I(a),a=b,b=a.e),b.e===a){if(b!==a){if(b===d||b===d.b)d=d.h;I(b)}if(a===d||a===d.b)d=d.h;I(a)}this.e=e=new Da;d=this.b.c;for(a=d.e;a!==d;a=a.e)a.h=xa(e,a);Ea(e);this.f=new Aa(this);za(this,-O);for(za(this,O);null!==(e=Fa(this.e));){for(;;){a:if(a=this.e,0===a.a)d=Ga(a.b);else if(d=a.c[a.d[a.a-1]],0!==a.b.a&&(a=Ga(a.b),u(a,d))){d=a;break a}if(null===d||!t(d,e))break;d=Fa(this.e);ta(this,e.c,d.c)}ya(this,e)}this.a=this.f.a.a.b.a.a;for(e=0;null!==(d=this.f.a.a.b);)d.h||++e,Q(d);this.f=null;e=this.e;e.b=null;e.d=null;this.e=e.c=null;e=this.b;for(a=e.a.b;a!==e.a;a=d)d=a.b,a=a.a,a.e.e===a&&(P(a.c,a),I(a));if(!this.n){e=this.b;if(this.m)for(a=e.b.h;a!==e.b;a=d)d=a.h,a.b.d.c!==a.d.c?a.f=a.d.c?1:-1:I(a);else for(a=e.a.b;a!==e.a;a=d)if(d=a.b,a.c){for(a=a.a;u(a.b.a,a.a);a=a.c.b);for(;u(a.a,a.b.a);a=a.e);b=a.c.b;for(c=void 0;a.e!==b;)if(u(a.b.a,b.a)){for(;b.e!==a&&(ca(b.e)||0>=x(b.a,b.b.a,b.e.b.a));)c=L(b.e,b),b=c.b;b=b.c.b}else{for(;b.e!==a&&(da(a.c.b)||0<=x(a.b.a,a.a,a.c.b.a));)c=L(a,a.c.b),a=c.b;a=a.e}for(;b.e.e!==a;)c=L(b.e,b),b=c.b}if(this.h||this.i||this.k||this.l)if(this.m)for(e=this.b,d=e.a.b;d!==e.a;d=d.b){if(d.c){this.h&&this.h(2,this.c);a=d.a;do this.k&&this.k(a.a.d,this.c),a=a.e;while(a!==d.a);this.i&&this.i(this.c)}}else{e=this.b;d=!!this.l;a=!1;b=-1;for(c=e.a.d;c!==e.a;c=c.d)if(c.c){a||(this.h&&this.h(4,this.c),a=!0);g=c.a;do d&&(f=g.b.d.c?0:1,b!==f&&(b=f,this.l&&this.l(!!b,this.c))),this.k&&this.k(g.a.d,this.c),g=g.e;while(g!==c.a)}a&&this.i&&this.i(this.c)}if(this.r){e=this.b;for(a=e.a.b;a!==e.a;a=d)if(d=a.b,!a.c){b=a.a;c=b.e;g=void 0;do g=c,c=g.e,g.d=null,null===g.b.d&&(g.c===g?F(g.a,null):(g.a.c=g.c,H(g,J(g))),f=g.b,f.c===f?F(f.a,null):(f.a.c=f.c,H(f,J(f))),fa(g));while(g!==b);b=a.d;a=a.b;a.d=b;b.b=a}this.r(this.b);this.c=this.b=null;return}}this.b=this.c=null};function Z(a,b){if(a.d!==b)for(;a.d!==b;)if(a.d<b)switch(a.d){case Y:V(a,100151);a.u(null);break;case 1:V(a,100152),a.t()}else switch(a.d){case 2:V(a,100154);a.v();break;case 1:V(a,100153),a.w()}}function V(a,b){a.p&&a.p(b,a.c)};function ga(a,b){this.b=a||this;this.d=b||this;this.a=null;this.c=!1};function M(){this.h=this;this.i=this.d=this.a=this.e=this.c=this.b=null;this.f=0}function J(a){return a.b.e};function Ca(){this.c=new N;this.a=new ga;this.b=new M;this.d=new M;this.b.b=this.d;this.d.b=this.b};function N(a,b){this.e=a||this;this.f=b||this;this.d=this.c=null;this.g=[0,0,0];this.h=this.a=this.b=0};function Da(){this.c=[];this.d=null;this.a=0;this.e=!1;this.b=new Ha}function Ea(a){a.d=[];for(var b=0;b<a.a;b++)a.d[b]=b;a.d.sort(function(a){return function(b,e){return u(a[b],a[e])?1:-1}}(a.c));a.e=!0;Ia(a.b)}function xa(a,b){if(a.e){var c=a.b,d=++c.a;2*d>c.f&&(c.f*=2,c.c=Ja(c.c,c.f+1));var e;0===c.b?e=d:(e=c.b,c.b=c.c[c.b]);c.e[e]=b;c.c[e]=d;c.d[d]=e;c.h&&va(c,d);return e}c=a.a++;a.c[c]=b;return-(c+1)}function Fa(a){if(0===a.a)return Ka(a.b);var b=a.c[a.d[a.a-1]];if(0!==a.b.a&&u(Ga(a.b),b))return Ka(a.b);do--a.a;while(0<a.a&&null===a.c[a.d[a.a-1]]);return b};function Ha(){this.d=Ja([0],33);this.e=[null,null];this.c=[0,0];this.a=0;this.f=32;this.b=0;this.h=!1;this.d[1]=1}function Ja(a,b){for(var c=Array(b),d=0;d<a.length;d++)c[d]=a[d];for(;d<b;d++)c[d]=0;return c}function Ia(a){for(var b=a.a;1<=b;--b)W(a,b);a.h=!0}function Ga(a){return a.e[a.d[1]]}function Ka(a){var b=a.d,c=a.e,d=a.c,e=b[1],f=c[e];0<a.a&&(b[1]=b[a.a],d[b[1]]=1,c[e]=null,d[e]=a.b,a.b=e,0<--a.a&&W(a,1));return f}function W(a,b){for(var c=a.d,d=a.e,e=a.c,f=b,g=c[f];;){var h=f<<1;h<a.a&&u(d[c[h+1]],d[c[h]])&&(h+=1);var k=c[h];if(h>a.a||u(d[g],d[k])){c[f]=g;e[g]=f;break}c[f]=k;e[k]=f;f=h}}function va(a,b){for(var c=a.d,d=a.e,e=a.c,f=b,g=c[f];;){var h=f>>1,k=c[h];if(0===h||u(d[k],d[g])){c[f]=g;e[g]=f;break}c[f]=k;e[k]=f;f=h}};function ma(){this.e=this.a=null;this.f=0;this.c=this.b=this.h=this.d=!1}function S(a){return a.e.c.b}function R(a){return a.e.a.b};var _={GluTesselator:X,windingRule:{GLU_TESS_WINDING_ODD:100130,GLU_TESS_WINDING_NONZERO:100131,GLU_TESS_WINDING_POSITIVE:100132,GLU_TESS_WINDING_NEGATIVE:100133,GLU_TESS_WINDING_ABS_GEQ_TWO:100134},primitiveType:{GL_LINE_LOOP:2,GL_TRIANGLES:4,GL_TRIANGLE_STRIP:5,GL_TRIANGLE_FAN:6},errorType:{GLU_TESS_MISSING_BEGIN_POLYGON:100151,GLU_TESS_MISSING_END_POLYGON:100153,GLU_TESS_MISSING_BEGIN_CONTOUR:100152,GLU_TESS_MISSING_END_CONTOUR:100154,GLU_TESS_COORD_TOO_LARGE:100155,GLU_TESS_NEED_COMBINE_CALLBACK:100156},gluEnum:{GLU_TESS_MESH:100112,GLU_TESS_TOLERANCE:100142,GLU_TESS_WINDING_RULE:100140,GLU_TESS_BOUNDARY_ONLY:100141,GLU_INVALID_ENUM:100900,GLU_INVALID_VALUE:100901,GLU_TESS_BEGIN:100100,GLU_TESS_VERTEX:100101,GLU_TESS_END:100102,GLU_TESS_ERROR:100103,GLU_TESS_EDGE_FLAG:100104,GLU_TESS_COMBINE:100105,GLU_TESS_BEGIN_DATA:100106,GLU_TESS_VERTEX_DATA:100107,GLU_TESS_END_DATA:100108,GLU_TESS_ERROR_DATA:100109,GLU_TESS_EDGE_FLAG_DATA:100110,GLU_TESS_COMBINE_DATA:100111}};X.prototype.gluDeleteTess=X.prototype.x;X.prototype.gluTessProperty=X.prototype.B;X.prototype.gluGetTessProperty=X.prototype.y;X.prototype.gluTessNormal=X.prototype.A;X.prototype.gluTessCallback=X.prototype.z;X.prototype.gluTessVertex=X.prototype.C;X.prototype.gluTessBeginPolygon=X.prototype.u;X.prototype.gluTessBeginContour=X.prototype.t;X.prototype.gluTessEndContour=X.prototype.v;X.prototype.gluTessEndPolygon=X.prototype.w;return _}());
-  
-/*
- * EAAQ2007
- * 
  * H.263 in javscript(ES5)
  */
-
-var AT_H263 = (function() {
-  function saturatingSub(a, b) {
-    return a - b;
-  }
-  function is_eof_error(type) {
-    return (type == "EndOfFile") || (type == "_");
-  }
-
-  var Picture = function() {
-    this.version = 0; // u8
-    this.temporal_reference = 0; // u16
-    this.format = null; // SourceFormat
-    this.options = null; // PictureOption
-    this.has_plusptype = false; // bool
-    this.has_opptype = false; // bool
-    this.picture_type = null; // PictureTypeCode
-    this.motion_vector_range = null; // MotionVectorRange
-    this.slice_submode = null; // SliceSubmode
-    this.scalability_layer = null; // ScalabilityLayer
-    this.reference_picture_selection_mode = null; // ReferencePictureSelectionMode
-    this.prediction_reference = 0; // u16
-    this.backchannel_message = null; // BackchannelMessage
-    this.reference_picture_resampling = null; // ReferencePictureResampling
-    this.quantizer = 0; // u8
-    this.multiplex_bitstream = 0; // u8
-    this.pb_reference = 0; // u8
-    this.pb_quantizer = null; // BPictureQuantizer
-    this.extra = []; // Vec u8
-  };
-
-  var PixelAspectRatio = function(type, value) {
-    this.type = type;
-    this.value = (value || null);
-  }
-  PixelAspectRatio.Square = 1;
-  PixelAspectRatio.Par12_11 = 2;
-  PixelAspectRatio.Par10_11 = 3;
-  PixelAspectRatio.Par16_11 = 4;
-  PixelAspectRatio.Par40_33 = 5;
-  PixelAspectRatio.Reserved = 6; // u8
-  PixelAspectRatio.Extended = 7; // { parWidth: u8, parHeight: u8 }
-
-  var CustomPictureFormat = function(pixelAspectRatio, pictureWidthIndication, pictureHeightIndication) {
-    this.pixelAspectRatio = pixelAspectRatio;
-    this.pictureWidthIndication = pictureWidthIndication;
-    this.pictureHeightIndication = pictureHeightIndication;
-  }
-
-  var MotionVectorRange = function(type) {
-    this.type = type;
-  }
-  MotionVectorRange.Extended = 0;
-  MotionVectorRange.Unlimited = 1;
-
-  var SourceFormat = function(type, value) {
-    this.type = type;
-    this.value = (value || null);
-  }
-
-  SourceFormat.SubQcif = 1;
-  SourceFormat.QuarterCif = 2;
-  SourceFormat.FullCif = 3;
-  SourceFormat.FourCif = 4;
-  SourceFormat.SixteenCif = 5;
-  SourceFormat.Reserved = 6;
-  SourceFormat.Extended = 7; // value CustomPictureFormat
-
-  SourceFormat.prototype.intoWidthAndHeight = function() {
-    switch(this.type) {
-      case SourceFormat.SubQcif:
-        return [128, 96];
-      case SourceFormat.QuarterCif:
-        return [176, 144];
-      case SourceFormat.FullCif:
-        return [352, 288];
-      case SourceFormat.FourCif:
-        return [704, 576];
-      case SourceFormat.SixteenCif:
-        return [1408, 1152];
-      case SourceFormat.Reserved:
-        return null;
-      case SourceFormat.Extended:
-        return [this.value.pictureWidthIndication, this.value.pictureHeightIndication];
-    }
-  }
-
-  var PictureTypeCode = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  PictureTypeCode.IFrame = 1;
-  PictureTypeCode.PFrame = 2;
-  PictureTypeCode.PbFrame = 3;
-  PictureTypeCode.ImprovedPbFrame = 4;
-  PictureTypeCode.BFrame = 5;
-  PictureTypeCode.EiFrame = 6;
-  PictureTypeCode.EpFrame = 7;
-  PictureTypeCode.Reserved = 8; // u8
-  PictureTypeCode.DisposablePFrame = 9;
-
-  PictureTypeCode.prototype.is_any_pbframe = function() {
-    return (this.type == PictureTypeCode.PbFrame) || (this.type == PictureTypeCode.ImprovedPbFrame);
-  }
-  PictureTypeCode.prototype.is_disposable = function() {
-    return this.type == PictureTypeCode.DisposablePFrame;
-  }
-  PictureTypeCode.prototype.getType = function() {
-    switch(this.type) {
-      case PictureTypeCode.IFrame:
-        return "IFrame";
-      case PictureTypeCode.PFrame:
-        return "PFrame";
-      case PictureTypeCode.PbFrame:
-        return "PbFrame";
-      case PictureTypeCode.EiFrame:
-        return "EiFrame";
-      case PictureTypeCode.EpFrame:
-        return "EpFrame";
-      case PictureTypeCode.Reserved:
-        return "Reserved";
-      case PictureTypeCode.DisposablePFrame:
-        return "DisposablePFrame";
-    }
-  }
-
-  var DecodedDctBlock = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  DecodedDctBlock.Zero = 1;
-  DecodedDctBlock.Dc = 2; // f32
-  DecodedDctBlock.Horiz = 3; // [f32; 8]
-  DecodedDctBlock.Vert = 4; // [f32; 8]
-  DecodedDctBlock.Full = 5; // [[f32; 8]; 8]
-
-  var PictureOption = function() {
-    this.USE_SPLIT_SCREEN = false;
-    this.USE_DOCUMENT_CAMERA = false;
-    this.RELEASE_FULL_PICTURE_FREEZE = false;
-    this.UNRESTRICTED_MOTION_VECTORS = false;
-    this.SYNTAX_BASED_ARITHMETIC_CODING = false;
-    this.ADVANCED_PREDICTION = false;
-    this.ADVANCED_INTRA_CODING = false;
-    this.DEBLOCKING_FILTER = false;
-    this.SLICE_STRUCTURED = false;
-    this.REFERENCE_PICTURE_SELECTION = false;
-    this.INDEPENDENT_SEGMENT_DECODING = false;
-    this.ALTERNATIVE_INTER_VLC = false;
-    this.MODIFIED_QUANTIZATION = false;
-    this.REFERENCE_PICTURE_RESAMPLING = false;
-    this.REDUCED_RESOLUTION_UPDATE = false;
-    this.ROUNDING_TYPE_ONE = false;
-    this.USE_DEBLOCKER = false;
-  }
-  PictureOption.empty = function() {
-    return new PictureOption();
-  }
-
-  function decodeSorensonPType(reader) {
-    // with_transaction
-    var source_format, bit_count;
-
-    var dgf = reader.readBits(3);
-
-    switch(dgf) {
-      case 0:
-        source_format = null;
-        bit_count = 8;
-        break;
-      case 1:
-        source_format = null;
-        bit_count = 16;
-        break;
-      case 2:
-        source_format = new SourceFormat(SourceFormat.FullCif);
-        bit_count = 0;
-        break;
-      case 3:
-        source_format = new SourceFormat(SourceFormat.QuarterCif);
-        bit_count = 0;
-        break;
-      case 4:
-        source_format = new SourceFormat(SourceFormat.SubQcif);
-        bit_count = 0;
-        break;
-      case 5:
-        source_format = new SourceFormat(SourceFormat.Extended, new CustomPictureFormat(new PixelAspectRatio(PixelAspectRatio.Square), 320, 240));
-        bit_count = 0;
-        break;
-      case 6:
-        source_format = new SourceFormat(SourceFormat.Extended, new CustomPictureFormat(new PixelAspectRatio(PixelAspectRatio.Square), 160, 120));
-        bit_count = 0;
-        break;
-      default:
-        source_format = new SourceFormat(SourceFormat.Reserved);
-        bit_count = 0;
-    }
-    if (source_format === null) { // source_format.is_none()
-      var customWidth = reader.readBits(bit_count);
-      var customHeight = reader.readBits(bit_count);
-
-      source_format = new SourceFormat(SourceFormat.Extended, new CustomPictureFormat(new PixelAspectRatio(PixelAspectRatio.Square), customWidth, customHeight));
-    }
-
-    var fdgd = reader.readBits(2);
-
-    var pictureType;
-    switch(fdgd) {
-      case 0:
-        pictureType = new PictureTypeCode(PictureTypeCode.IFrame);
-        break;
-      case 1:
-        pictureType = new PictureTypeCode(PictureTypeCode.PFrame);
-        break;
-      case 2:
-        pictureType = new PictureTypeCode(PictureTypeCode.DisposablePFrame);
-        break;
-      default:
-        pictureType = new PictureTypeCode(PictureTypeCode.Reserved, fdgd);
-        break;
-    }
-
-    var options = PictureOption.empty();
-
-    if (reader.readBits(1) == 1) {
-      options.USE_DEBLOCKER = true;
-    }
-
-    return [source_format, pictureType, options];
-  }
-
-  var DecodedPicture = function(picture_header, format) {
-    var wh = format.intoWidthAndHeight();
-
-    var luma_samples = wh[0] * wh[1];
-    var luma = new Uint8Array(luma_samples);
-
-    var chroma_w = Math.ceil(wh[0] / 2.0);
-    var chroma_h = Math.ceil(wh[1] / 2.0);
-
-    var chroma_samples = chroma_w * chroma_h;
-
-    var chroma_b = new Uint8Array(chroma_samples);
-    var chroma_r = new Uint8Array(chroma_samples);
-
-    this.picture_header = picture_header; // Picture
-    this.format = format; // SourceFormat
-    this.luma = luma; // Vec u8
-    this.chroma_b = chroma_b; // Vec u8
-    this.chroma_r = chroma_r; // Vec u8
-    this.chroma_samples_per_row = chroma_w;
-  }
-  DecodedPicture.prototype.as_yuv = function() {
-    return [this.luma, this.chroma_b, this.chroma_r];
-  }
-  DecodedPicture.prototype.as_header = function() {
-    return this.picture_header;
-  }
-  DecodedPicture.prototype.as_luma_mut = function() {
-    return this.luma;
-  }
-  DecodedPicture.prototype.as_chroma_b_mut = function() {
-    return this.chroma_b;
-  }
-  DecodedPicture.prototype.as_chroma_r_mut = function() {
-    return this.chroma_r;
-  }
-  DecodedPicture.prototype.as_luma = function() {
-    return this.luma;
-  }
-  DecodedPicture.prototype.as_chroma_b = function() {
-    return this.chroma_b;
-  }
-  DecodedPicture.prototype.as_chroma_r = function() {
-    return this.chroma_r;
-  }
-  DecodedPicture.prototype.luma_samples_per_row = function() {
-    return this.format.intoWidthAndHeight()[0];
-  }
-  function decodePei(reader) {
-    var data = [];
-    while(true) {
-      var hasPei = reader.readBits(1);
-      if (hasPei == 1) {
-        data.push(reader.readUint8());
-      } else {
-        break;
-      }
-    }
-    return data;
-  }
-
-  function decodePicture(reader, decoderOptions, previous_picture) {
-    //with_transaction_union
-
-    var skippedBits = reader.recognizeStartCode(false);
-    reader.skipBits(17 + skippedBits);
-    var gob_id = reader.readBits(5);
-    if (decoderOptions.sorensonSpark) {
-      var temporalReference = reader.readUint8();
-      var dpt = decodeSorensonPType(reader);
-      var source_format = dpt[0], pictureType = dpt[1], options = dpt[2];
-      var quantizer = reader.readBits(5);
-      var extra = decodePei(reader);
-      var result = new Picture();
-
-      result.version = gob_id;
-      result.temporal_reference = temporalReference;
-      result.format = source_format;
-      result.options = options;
-      result.has_plusptype = false;
-      result.has_opptype = false;
-      result.picture_type = pictureType;
-      result.quantizer = quantizer;
-      result.extra = extra;
-
-      result.motion_vector_range = new MotionVectorRange(MotionVectorRange.Unlimited);
-
-      result.slice_submode = null;
-      result.scalability_layer = null;
-      result.reference_picture_selection_mode = null;
-      result.prediction_reference = null;
-      result.backchannel_message = null;
-      result.reference_picture_resampling = null;
-      result.multiplex_bitstream = null;
-      result.pb_reference = null;
-      result.pb_quantizer = null;
-
-      return result;
-    }
-  }
-
-  var CodedBlockPattern = function(codes_luma, codes_chroma_b, codes_chroma_r) {
-    this.codes_luma = codes_luma;
-    this.codes_chroma_b = codes_chroma_b;
-    this.codes_chroma_r = codes_chroma_r;
-  }
-
-  function op_cmp(value) {
-    if (value > 0) {
-      return "less";
-    } else if (value < 0) {
-      return "greater";
-    } else {
-      return "equal";
-    }
-  }
-
-  var HalfPel = function(n) {
-    this.n = n; // i16
-  }
-  HalfPel.zero = function() {
-    return new HalfPel(0);
-  }
-  HalfPel.from = function(float) {
-    return new HalfPel(Math.floor(float * 2) | 0);
-  }
-  HalfPel.from_unit = function(unit) {
-    return new HalfPel(unit | 0);
-  }
-  HalfPel.prototype.is_mv_within_range = function(range) {
-    return -range.n <= this.n && this.n < range.n;
-  }
-  HalfPel.prototype.invert = function() {
-    switch(op_cmp(this.n)) {
-      case "greater":
-        return new HalfPel(this.n + 64);
-      case "less":
-        return new HalfPel(this.n - 64);
-      case "equal":
-        return this;
-    }
-  }
-  HalfPel.prototype.average_sum_of_mvs = function() {
-    var whole = (this.n >> 4) << 1; // div 8
-    var frac = this.n & 0x0F;
-    if (asfgdgdfg(frac, 0, 2)) {
-      return new HalfPel(whole);
-    } else if (asfgdgdfg(frac, 14, 15)) {
-      return new HalfPel(whole + 2);
-    } else {
-      return new HalfPel(whole + 1);
-    } 
-  }
-  HalfPel.prototype.median_of = function(mhs, rhs) {
-    var num_self = this.n;
-    var num_mhs = mhs.n;
-    var num_rhs = rhs.n;
-    if (num_self > num_mhs) {
-      if (num_rhs > num_mhs) {
-        if (num_rhs > num_self) {
-          return this;
-        } else {
-          return rhs;
-        }
-      } else {
-        return mhs;
-      }
-    } else if (num_mhs > num_rhs) {
-      if (num_rhs > num_self) {
-        return rhs;
-      } else {
-        return this;
-      }
-    } else {
-      return mhs;
-    }
-  }
-  HalfPel.prototype.into_lerp_parameters = function() {
-    if (this.n % 2 == 0) {
-      return [(this.n / 2) | 0, false];
-    } else if (this.n < 0) {
-      return [(this.n / 2 - 1) | 0, true];
-    } else {
-      return [(this.n / 2) | 0, true];
-    }
-  }
-  HalfPel.STANDARD_RANGE = new HalfPel(32);
-  HalfPel.EXTENDED_RANGE = new HalfPel(64);
-  HalfPel.EXTENDED_RANGE_QUADCIF = new HalfPel(128);
-  HalfPel.EXTENDED_RANGE_SIXTEENCIF = new HalfPel(256);
-  HalfPel.EXTENDED_RANGE_BEYONDCIF = new HalfPel(512);
-
-  var MotionVector = function(n1, n2) {
-    this.n1 = n1;
-    this.n2 = n2;
-  }
-  MotionVector.zero = function() {
-    return new MotionVector(HalfPel.zero(), HalfPel.zero());
-  }
-  MotionVector.prototype.median_of = function(mhs, rhs) {
-    return new MotionVector(
-      this.n1.median_of(mhs.n1, rhs.n1),
-      this.n2.median_of(mhs.n2, rhs.n2)
-    );
-  }
-  MotionVector.prototype.into_lerp_parameters = function() {
-    return [this.n1.into_lerp_parameters(), this.n2.into_lerp_parameters()];
-  }
-  MotionVector.prototype.add = function(rhs) {
-    var g1 = (this.n1.n + rhs.n1.n) | 0;
-    var g2 = (this.n2.n + rhs.n2.n) | 0;
-    return new MotionVector(new HalfPel(g1), new HalfPel(g2));
-  }
-  MotionVector.prototype.average_sum_of_mvs = function() {
-    return new MotionVector(this.n1.average_sum_of_mvs(), this.n2.average_sum_of_mvs());
-  }
-
-  var IntraDc = function(n) {
-    this.n = n; // u8
-  }
-  IntraDc.from_u8 = function(value) {
-    if (value == 0 || value == 128) {
-      return null;
-    } else {
-      return new IntraDc(value);
-    }
-  }
-  IntraDc.prototype.into_level = function() {
-    if (this.n == 0xFF) {
-      return 1024;
-    } else {
-      return (this.n << 3) | 0;
-    }
-  }
-
-  var TCoefficient = function(is_short, run, level) {
-    this.is_short = is_short;
-    this.run = run;
-    this.level = level;
-  }
-
-  var Block = function(intradc, tcoef) {
-    this.intradc = intradc;
-    this.tcoef = tcoef;
-  }
-
-  var VlcEntry = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  VlcEntry.End = 1;
-  VlcEntry.Fork = 2;
-
-  var MacroblockType = function(type) {
-    this.type = type;
-  }
-  MacroblockType.Inter = 1;
-  MacroblockType.InterQ = 2;
-  MacroblockType.Inter4V = 3;
-  MacroblockType.Intra = 4;
-  MacroblockType.IntraQ = 5;
-  MacroblockType.Inter4Vq = 6;
-  MacroblockType.prototype.is_inter = function() {
-    return this.type == MacroblockType.Inter || this.type == MacroblockType.InterQ || this.type == MacroblockType.Inter4V || this.type == MacroblockType.Inter4Vq;
-  }
-  MacroblockType.prototype.is_intra = function() {
-    return (this.type == MacroblockType.Intra) || (this.type == MacroblockType.IntraQ);
-  }
-  MacroblockType.prototype.has_fourvec = function() {
-    return this.type == MacroblockType.Inter4V || this.type == MacroblockType.Inter4Vq;
-  }
-  MacroblockType.prototype.has_quantizer = function() {
-    return this.type == MacroblockType.InterQ || this.type == MacroblockType.IntraQ || this.type == MacroblockType.Inter4Vq;
-  }
-
-  var Macroblock = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  Macroblock.Uncoded = 1;
-  Macroblock.Stuffing = 2;
-  Macroblock.Coded = 3;
-  Macroblock.prototype.macroblock_type = function() {
-
-  }
-
-  var BlockPatternEntry = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  BlockPatternEntry.Stuffing = 1;
-  BlockPatternEntry.Invalid = 2;
-  BlockPatternEntry.Valid = 3; // (MacroblockType, bool, bool)
-
-  var MCBPC_I_TABLE = [
-    new VlcEntry(VlcEntry.Fork, [2, 1]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(
-      BlockPatternEntry.Valid,
-      [new MacroblockType(MacroblockType.Intra), false, false]
-    )),
-    new VlcEntry(VlcEntry.Fork, [6, 3]),
-    new VlcEntry(VlcEntry.Fork, [4, 5]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(
-      BlockPatternEntry.Valid,
-      [new MacroblockType(MacroblockType.Intra), true, false]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(
-      BlockPatternEntry.Valid,
-      [new MacroblockType(MacroblockType.Intra), true, true]
-    )),
-    new VlcEntry(VlcEntry.Fork, [8, 7]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Intra),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [10, 9]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [14, 11]),
-    new VlcEntry(VlcEntry.Fork, [12, 13]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        true,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [16, 20]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Invalid)),
-    new VlcEntry(VlcEntry.Fork, [17, 15]),
-    new VlcEntry(VlcEntry.Fork, [18, 15]),
-    new VlcEntry(VlcEntry.Fork, [15, 19]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Stuffing)),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        false,
-        true
-      ]
-    )),
-  ];
-  var MCBPC_P_TABLE = [
-    new VlcEntry(VlcEntry.Fork, [2, 1]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [6, 3]),
-    new VlcEntry(VlcEntry.Fork, [4, 5]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4V),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.InterQ),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [10, 7]),
-    new VlcEntry(VlcEntry.Fork, [8, 9]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [16, 11]),
-    new VlcEntry(VlcEntry.Fork, [13, 12]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Intra),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [14, 15]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter),
-        true,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [24, 17]),
-    new VlcEntry(VlcEntry.Fork, [18, 21]),
-    new VlcEntry(VlcEntry.Fork, [19, 20]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4V),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4V),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [22, 23]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.InterQ),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.InterQ),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [30, 25]),
-    new VlcEntry(VlcEntry.Fork, [27, 26]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Intra),
-        true,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [28, 29]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Intra),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4V),
-        true,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [36, 31]),
-    new VlcEntry(VlcEntry.Fork, [33, 32]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Intra),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [34, 35]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.InterQ),
-        true,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [40, 37]),
-    new VlcEntry(VlcEntry.Fork, [38, 39]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        true,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.IntraQ),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [42, 41]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Stuffing)),
-    new VlcEntry(VlcEntry.Fork, [43, 44]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Invalid)),
-    new VlcEntry(VlcEntry.Fork, [45, 46]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4Vq),
-        false,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.Fork, [47, 50]),
-    new VlcEntry(VlcEntry.Fork, [48, 49]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4Vq),
-        false,
-        true
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Invalid)),
-    new VlcEntry(VlcEntry.Fork, [51, 52]),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4Vq),
-        true,
-        false
-      ]
-    )),
-    new VlcEntry(VlcEntry.End, new BlockPatternEntry(BlockPatternEntry.Valid,
-      [
-        new MacroblockType(MacroblockType.Inter4Vq),
-        true,
-        true
-      ]
-    )),
-  ];
-
-  var MODB_TABLE = [
-    new VlcEntry(VlcEntry.Fork, [1, 2]),
-    new VlcEntry(VlcEntry.End, [false, false]),
-    new VlcEntry(VlcEntry.Fork, [3, 4]),
-    new VlcEntry(VlcEntry.End, [false, true]),
-    new VlcEntry(VlcEntry.End, [true, true])
-  ];
-
-  function decode_cbpb(reader) {
-    var cbp0 = reader.readBits(1) == 1;
-    var cbp1 = reader.readBits(1) == 1;
-    var cbp2 = reader.readBits(1) == 1;
-    var cbp3 = reader.readBits(1) == 1;
-    var cbp4 = reader.readBits(1) == 1;
-    var cbp5 = reader.readBits(1) == 1;
-    return new CodedBlockPattern([cbp0, cbp1, cbp2, cbp3], cbp4, cbp5);
-  }
-
-  var CBPY_TABLE_INTRA = [
-    new VlcEntry(VlcEntry.Fork, [1, 24]),
-    new VlcEntry(VlcEntry.Fork, [2, 17]),
-    new VlcEntry(VlcEntry.Fork, [3, 12]),
-    new VlcEntry(VlcEntry.Fork, [4, 9]),
-    new VlcEntry(VlcEntry.Fork, [5, 6]),
-    new VlcEntry(VlcEntry.End, null), // not a valid prefix
-    new VlcEntry(VlcEntry.Fork, [7, 8]),
-    new VlcEntry(VlcEntry.End, [false, true, true, false]),
-    new VlcEntry(VlcEntry.End, [true, false, false, true]),
-    new VlcEntry(VlcEntry.Fork, [10, 11]),
-    new VlcEntry(VlcEntry.End, [true, false, false, false]),
-    new VlcEntry(VlcEntry.End, [false, true, false, false]),
-    new VlcEntry(VlcEntry.Fork, [13, 16]),
-    new VlcEntry(VlcEntry.Fork, [14, 15]),
-    new VlcEntry(VlcEntry.End, [false, false, true, false]),
-    new VlcEntry(VlcEntry.End, [false, false, false, true]),
-    new VlcEntry(VlcEntry.End, [false, false, false, false]),
-    new VlcEntry(VlcEntry.Fork, [18, 21]),
-    new VlcEntry(VlcEntry.Fork, [19, 20]),
-    new VlcEntry(VlcEntry.End, [true, true, false, false]),
-    new VlcEntry(VlcEntry.End, [true, false, true, false]),
-    new VlcEntry(VlcEntry.Fork, [22, 23]),
-    new VlcEntry(VlcEntry.End, [true, true, true, false]),
-    new VlcEntry(VlcEntry.End, [false, true, false, true]),
-    new VlcEntry(VlcEntry.Fork, [25, 32]),
-    new VlcEntry(VlcEntry.Fork, [26, 29]),
-    new VlcEntry(VlcEntry.Fork, [27, 28]),
-    new VlcEntry(VlcEntry.End, [true, true, false, true]),
-    new VlcEntry(VlcEntry.End, [false, false, true, true]),
-    new VlcEntry(VlcEntry.Fork, [30, 31]),
-    new VlcEntry(VlcEntry.End, [true, false, true, true]),
-    new VlcEntry(VlcEntry.End, [false, true, true, true]),
-    new VlcEntry(VlcEntry.End, [true, true, true, true]),
-  ];
-  function decode_dquant(reader) {
-    switch(reader.readBits(2)) {
-      case 0:
-        return -1;
-      case 1:
-        return -2;
-      case 2:
-        return 1;
-      case 3:
-        return 2;
-      default:
-        throw new Error("InternalDecoderError");
-    }
-  }
-
-  var MVD_TABLE = [
-    new VlcEntry(VlcEntry.Fork, [2, 1]),
-    new VlcEntry(VlcEntry.End, 0.0),
-    new VlcEntry(VlcEntry.Fork, [6, 3]),
-    new VlcEntry(VlcEntry.Fork, [4, 5]),
-    new VlcEntry(VlcEntry.End, 0.5),
-    new VlcEntry(VlcEntry.End, -0.5),
-    new VlcEntry(VlcEntry.Fork, [10, 7]),
-    new VlcEntry(VlcEntry.Fork, [8, 9]),
-    new VlcEntry(VlcEntry.End, 1.0),
-    new VlcEntry(VlcEntry.End, -1.0),
-    new VlcEntry(VlcEntry.Fork, [14, 11]),
-    new VlcEntry(VlcEntry.Fork, [12, 13]),
-    new VlcEntry(VlcEntry.End, 1.5),
-    new VlcEntry(VlcEntry.End, -1.5),
-    new VlcEntry(VlcEntry.Fork, [26, 15]),
-    new VlcEntry(VlcEntry.Fork, [19, 16]),
-    new VlcEntry(VlcEntry.Fork, [17, 18]),
-    new VlcEntry(VlcEntry.End, 2.0),
-    new VlcEntry(VlcEntry.End, -2.0),
-    new VlcEntry(VlcEntry.Fork, [23, 20]),
-    new VlcEntry(VlcEntry.Fork, [21, 22]),
-    new VlcEntry(VlcEntry.End, 2.5),
-    new VlcEntry(VlcEntry.End, -2.5),
-    new VlcEntry(VlcEntry.Fork, [24, 25]),
-    new VlcEntry(VlcEntry.End, 3.0),
-    new VlcEntry(VlcEntry.End, -3.0),
-    new VlcEntry(VlcEntry.Fork, [50, 27]),
-    new VlcEntry(VlcEntry.Fork, [31, 28]),
-    new VlcEntry(VlcEntry.Fork, [29, 30]),
-    new VlcEntry(VlcEntry.End, 3.5),
-    new VlcEntry(VlcEntry.End, -3.5),
-    new VlcEntry(VlcEntry.Fork, [39, 32]),
-    new VlcEntry(VlcEntry.Fork, [36, 33]),
-    new VlcEntry(VlcEntry.Fork, [34, 35]),
-    new VlcEntry(VlcEntry.End, 4.0),
-    new VlcEntry(VlcEntry.End, -4.0),
-    new VlcEntry(VlcEntry.Fork, [37, 38]),
-    new VlcEntry(VlcEntry.End, 4.5),
-    new VlcEntry(VlcEntry.End, -4.5),
-    new VlcEntry(VlcEntry.Fork, [43, 40]),
-    new VlcEntry(VlcEntry.Fork, [41, 42]),
-    new VlcEntry(VlcEntry.End, 5.0),
-    new VlcEntry(VlcEntry.End, -5.0),
-    new VlcEntry(VlcEntry.Fork, [47, 44]),
-    new VlcEntry(VlcEntry.Fork, [45, 46]),
-    new VlcEntry(VlcEntry.End, 5.5),
-    new VlcEntry(VlcEntry.End, -5.5),
-    new VlcEntry(VlcEntry.Fork, [48, 49]),
-    new VlcEntry(VlcEntry.End, 6.0),
-    new VlcEntry(VlcEntry.End, -6.0),
-    new VlcEntry(VlcEntry.Fork, [82, 51]),
-    new VlcEntry(VlcEntry.Fork, [67, 52]),
-    new VlcEntry(VlcEntry.Fork, [60, 53]),
-    new VlcEntry(VlcEntry.Fork, [57, 54]),
-    new VlcEntry(VlcEntry.Fork, [55, 56]),
-    new VlcEntry(VlcEntry.End, 6.5),
-    new VlcEntry(VlcEntry.End, -6.5),
-    new VlcEntry(VlcEntry.Fork, [58, 59]),
-    new VlcEntry(VlcEntry.End, 7.0),
-    new VlcEntry(VlcEntry.End, -7.0),
-    new VlcEntry(VlcEntry.Fork, [64, 61]),
-    new VlcEntry(VlcEntry.Fork, [62, 63]),
-    new VlcEntry(VlcEntry.End, 7.5),
-    new VlcEntry(VlcEntry.End, -7.5),
-    new VlcEntry(VlcEntry.Fork, [65, 66]),
-    new VlcEntry(VlcEntry.End, 8.0),
-    new VlcEntry(VlcEntry.End, -8.0),
-    new VlcEntry(VlcEntry.Fork, [75, 68]),
-    new VlcEntry(VlcEntry.Fork, [72, 69]),
-    new VlcEntry(VlcEntry.Fork, [70, 71]),
-    new VlcEntry(VlcEntry.End, 8.5),
-    new VlcEntry(VlcEntry.End, -8.5),
-    new VlcEntry(VlcEntry.Fork, [73, 74]),
-    new VlcEntry(VlcEntry.End, 9.0),
-    new VlcEntry(VlcEntry.End, -9.0),
-    new VlcEntry(VlcEntry.Fork, [79, 76]),
-    new VlcEntry(VlcEntry.Fork, [77, 78]),
-    new VlcEntry(VlcEntry.End, 9.5),
-    new VlcEntry(VlcEntry.End, -9.5),
-    new VlcEntry(VlcEntry.Fork, [80, 81]),
-    new VlcEntry(VlcEntry.End, 10.0),
-    new VlcEntry(VlcEntry.End, -10.0),
-    new VlcEntry(VlcEntry.Fork, [98, 83]),
-    new VlcEntry(VlcEntry.Fork, [91, 84]),
-    new VlcEntry(VlcEntry.Fork, [88, 85]),
-    new VlcEntry(VlcEntry.Fork, [86, 87]),
-    new VlcEntry(VlcEntry.End, 10.5),
-    new VlcEntry(VlcEntry.End, -10.5),
-    new VlcEntry(VlcEntry.Fork, [89, 90]),
-    new VlcEntry(VlcEntry.End, 11.0),
-    new VlcEntry(VlcEntry.End, -11.0),
-    new VlcEntry(VlcEntry.Fork, [95, 92]),
-    new VlcEntry(VlcEntry.Fork, [93, 94]),
-    new VlcEntry(VlcEntry.End, 11.5),
-    new VlcEntry(VlcEntry.End, -11.5),
-    new VlcEntry(VlcEntry.Fork, [96, 97]),
-    new VlcEntry(VlcEntry.End, 12.0),
-    new VlcEntry(VlcEntry.End, -12.0),
-    new VlcEntry(VlcEntry.Fork, [114, 99]),
-    new VlcEntry(VlcEntry.Fork, [107, 100]),
-    new VlcEntry(VlcEntry.Fork, [104, 101]),
-    new VlcEntry(VlcEntry.Fork, [102, 103]),
-    new VlcEntry(VlcEntry.End, 12.5),
-    new VlcEntry(VlcEntry.End, -12.5),
-    new VlcEntry(VlcEntry.Fork, [105, 106]),
-    new VlcEntry(VlcEntry.End, 13.0),
-    new VlcEntry(VlcEntry.End, -13.0),
-    new VlcEntry(VlcEntry.Fork, [111, 108]),
-    new VlcEntry(VlcEntry.Fork, [109, 110]),
-    new VlcEntry(VlcEntry.End, 13.5),
-    new VlcEntry(VlcEntry.End, -13.5),
-    new VlcEntry(VlcEntry.Fork, [112, 113]),
-    new VlcEntry(VlcEntry.End, 14.0),
-    new VlcEntry(VlcEntry.End, -14.0),
-    new VlcEntry(VlcEntry.Fork, [122, 115]),
-    new VlcEntry(VlcEntry.Fork, [119, 116]),
-    new VlcEntry(VlcEntry.Fork, [117, 118]),
-    new VlcEntry(VlcEntry.End, 14.5),
-    new VlcEntry(VlcEntry.End, -14.5),
-    new VlcEntry(VlcEntry.Fork, [120, 121]),
-    new VlcEntry(VlcEntry.End, 15.0),
-    new VlcEntry(VlcEntry.End, -15.0),
-    new VlcEntry(VlcEntry.Fork, [129, 123]),
-    new VlcEntry(VlcEntry.Fork, [127, 124]),
-    new VlcEntry(VlcEntry.Fork, [125, 126]),
-    new VlcEntry(VlcEntry.End, 15.5),
-    new VlcEntry(VlcEntry.End, -15.5),
-    new VlcEntry(VlcEntry.Fork, [129, 128]),
-    new VlcEntry(VlcEntry.End, -16.0),
-    new VlcEntry(VlcEntry.End, null)
-  ];
-  function decode_motion_vector(reader, picture, running_options) {
-    if (running_options.UNRESTRICTED_MOTION_VECTORS && picture.has_plusptype) {
-      var x = reader.read_umv();
-      var y = reader.read_umv();
-      return new MotionVector(x, y);
-    } else {
-      var res_x = reader.readVLC(MVD_TABLE);
-      var res_Y = reader.readVLC(MVD_TABLE);
-      if (res_x === null || res_Y === null) {
-        throw new Error("InvalidMvd");
-      }
-      var x = HalfPel.from(res_x);
-      var y = HalfPel.from(res_Y);
-      return new MotionVector(x, y);
-    }
-  }
-
-  function decode_macroblock(reader, picture, running_options) {
-    return reader.withTransaction(function(reader) {
-      // with_transaction
-      var is_coded = 0;
-      if (picture.picture_type.type == PictureTypeCode.IFrame) { // matches!(picture.picture_type, PictureTypeCode::IFrame)
-        is_coded = 0;
-      } else {
-        is_coded = reader.readBits(1);
-      }
-
-      if (is_coded == 0) {
-        var mcbpc = null;
-
-        var picture_type = picture.picture_type;
-
-        switch(picture_type.type) {
-          case PictureTypeCode.IFrame:
-            mcbpc = reader.readVLC(MCBPC_I_TABLE);
-            break;
-          case PictureTypeCode.PFrame:
-            mcbpc = reader.readVLC(MCBPC_P_TABLE);
-            break;
-          default:
-            throw new Error("UnimplementedDecoding");
-        }
-
-        var mb_type = null;
-        var codes_chroma_b = null;
-        var codes_chroma_r = null;
-
-        switch(mcbpc.type) {
-          case BlockPatternEntry.Stuffing:
-            return new Macroblock(Macroblock.Stuffing);
-          case BlockPatternEntry.Invalid:
-            throw new Error("InvalidMacroblockHeader");
-          case BlockPatternEntry.Valid:
-            mb_type = mcbpc.value[0];
-            codes_chroma_b = mcbpc.value[1];
-            codes_chroma_r = mcbpc.value[2];
-            break;
-        }
-
-        var has_cbpb = null;
-        var has_mvdb = null;
-
-        if (picture_type.type == PictureTypeCode.PbFrame) {
-          var ergf = reader.readVLC(MODB_TABLE);
-          has_cbpb = ergf[0];
-          has_mvdb = ergf[1];
-        } else {
-          has_cbpb = false;
-          has_mvdb = false;
-        }
-
-        var codes_luma = null;
-        if (mb_type.is_intra()) {
-          var dfgs = reader.readVLC(CBPY_TABLE_INTRA);
-          if (dfgs === null)
-            throw new Error("InvalidMacroblockCodedBits");
-          codes_luma = dfgs;
-        } else {
-          var dfgs = reader.readVLC(CBPY_TABLE_INTRA);;
-          if (dfgs === null)
-            throw new Error("InvalidMacroblockCodedBits");
-          codes_luma = [!dfgs[0], !dfgs[1], !dfgs[2], !dfgs[3]];
-        }
-
-        var coded_block_pattern_b = null;
-        if (has_cbpb) {
-          coded_block_pattern_b = decode_cbpb(reader);
-        }
-
-        var d_quantizer = null;
-
-        if (running_options.MODIFIED_QUANTIZATION) {
-          throw new Error("UnimplementedDecoding");
-        } else if (mb_type.has_quantizer()) {
-          d_quantizer = decode_dquant(reader);
-        }
-
-        var motion_vector = null;
-        if (mb_type.is_inter() || picture_type.is_any_pbframe()) {
-          motion_vector = decode_motion_vector(reader, picture, running_options);
-        }
-
-        var addl_motion_vectors = null;
-        if (mb_type.has_fourvec()) {
-          var mv2 = decode_motion_vector(reader, picture, running_options);
-          var mv3 = decode_motion_vector(reader, picture, running_options);
-          var mv4 = decode_motion_vector(reader, picture, running_options);
-          addl_motion_vectors = [mv2, mv3, mv4];
-        }
-        var motion_vectors_b = null;
-        if (has_mvdb) {
-          var mv1 = decode_motion_vector(reader, picture, running_options);
-          var mv2 = decode_motion_vector(reader, picture, running_options);
-          var mv3 = decode_motion_vector(reader, picture, running_options);
-          var mv4 = decode_motion_vector(reader, picture, running_options);
-          motion_vectors_b = [mv1, mv2, mv3, mv4];
-        }
-        return new Macroblock(Macroblock.Coded, {
-          mb_type: mb_type,
-          coded_block_pattern: {
-            codes_luma: codes_luma,
-            codes_chroma_b: codes_chroma_b,
-            codes_chroma_r: codes_chroma_r
-          },
-          coded_block_pattern_b: coded_block_pattern_b,
-          d_quantizer: d_quantizer,
-          motion_vector: motion_vector,
-          addl_motion_vectors: addl_motion_vectors,
-          motion_vectors_b: motion_vectors_b,
-        });
-      } else {
-        return new Macroblock(Macroblock.Uncoded);
-      }
-    });
-  }
-
-  var ShortTCoefficient = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  ShortTCoefficient.EscapeToLong = 1;
-  ShortTCoefficient.Run = 2;
-
-  var TCOEF_TABLE = [
-    new VlcEntry(VlcEntry.Fork, [8, 1]),
-    new VlcEntry(VlcEntry.Fork, [2, 3]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [4, 5]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 1,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [6, 7]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 2,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [28, 9]),
-    new VlcEntry(VlcEntry.Fork, [15, 10]),
-    new VlcEntry(VlcEntry.Fork, [12, 11]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 0,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [13, 14]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 4,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 3,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [16, 23]),
-    new VlcEntry(VlcEntry.Fork, [17, 20]),
-    new VlcEntry(VlcEntry.Fork, [18, 19]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 9,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 8,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [21, 22]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 7,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 6,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [25, 24]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 5,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [26, 27]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 1,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.Fork, [52, 29]),
-    new VlcEntry(VlcEntry.Fork, [37, 30]),
-    new VlcEntry(VlcEntry.Fork, [31, 34]),
-    new VlcEntry(VlcEntry.Fork, [32, 33]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 4,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 3,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [35, 36]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 2,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 1,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [38, 45]),
-    new VlcEntry(VlcEntry.Fork, [39, 42]),
-    new VlcEntry(VlcEntry.Fork, [40, 41]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 8,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 7,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [43, 44]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 6,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 5,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [46, 49]),
-    new VlcEntry(VlcEntry.Fork, [47, 48]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 12,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 11,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [50, 51]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 10,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 4,
-    })),
-    new VlcEntry(VlcEntry.Fork, [90, 53]),
-    new VlcEntry(VlcEntry.Fork, [69, 54]),
-    new VlcEntry(VlcEntry.Fork, [55, 62]),
-    new VlcEntry(VlcEntry.Fork, [56, 59]),
-    new VlcEntry(VlcEntry.Fork, [57, 58]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 11,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 10,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [60, 61]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 9,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 14,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [63, 66]),
-    new VlcEntry(VlcEntry.Fork, [64, 65]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 13,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 2,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [67, 68]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 1,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 5,
-    })),
-    new VlcEntry(VlcEntry.Fork, [77, 70]),
-    new VlcEntry(VlcEntry.Fork, [71, 74]),
-    new VlcEntry(VlcEntry.Fork, [72, 73]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 15,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 14,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [75, 76]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 13,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 12,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [78, 85]),
-    new VlcEntry(VlcEntry.Fork, [79, 82]),
-    new VlcEntry(VlcEntry.Fork, [80, 81]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 16,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 15,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [83, 84]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 4,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 3,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [86, 89]),
-    new VlcEntry(VlcEntry.Fork, [87, 88]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 7,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 6,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 16,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [124, 91]),
-    new VlcEntry(VlcEntry.Fork, [92, 109]),
-    new VlcEntry(VlcEntry.Fork, [93, 102]),
-    new VlcEntry(VlcEntry.Fork, [94, 99]),
-    new VlcEntry(VlcEntry.Fork, [95, 98]),
-    new VlcEntry(VlcEntry.Fork, [96, 97]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 9,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 8,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 24,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [100, 101]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 23,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 22,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [103, 106]),
-    new VlcEntry(VlcEntry.Fork, [104, 105]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 21,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 20,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [107, 108]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 19,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 18,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [110, 117]),
-    new VlcEntry(VlcEntry.Fork, [111, 114]),
-    new VlcEntry(VlcEntry.Fork, [112, 113]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 17,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 0,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [115, 116]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 22,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 21,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [118, 121]),
-    new VlcEntry(VlcEntry.Fork, [119, 120]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 20,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 19,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [122, 123]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 18,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 17,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [174, 125]),
-    new VlcEntry(VlcEntry.Fork, [127, 126]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.EscapeToLong)),
-    new VlcEntry(VlcEntry.Fork, [128, 143]),
-    new VlcEntry(VlcEntry.Fork, [129, 136]),
-    new VlcEntry(VlcEntry.Fork, [130, 133]),
-    new VlcEntry(VlcEntry.Fork, [131, 132]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 12,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 1,
-      level: 5,
-    })),
-    new VlcEntry(VlcEntry.Fork, [134, 135]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 23,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 24,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [137, 140]),
-    new VlcEntry(VlcEntry.Fork, [138, 139]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 29,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 30,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [141, 142]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 31,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 32,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [144, 159]),
-    new VlcEntry(VlcEntry.Fork, [145, 152]),
-    new VlcEntry(VlcEntry.Fork, [146, 149]),
-    new VlcEntry(VlcEntry.Fork, [147, 148]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 1,
-      level: 6,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 2,
-      level: 4,
-    })),
-    new VlcEntry(VlcEntry.Fork, [150, 151]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 4,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 5,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.Fork, [153, 156]),
-    new VlcEntry(VlcEntry.Fork, [154, 155]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 6,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 10,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [157, 158]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 25,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 26,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [160, 167]),
-    new VlcEntry(VlcEntry.Fork, [161, 164]),
-    new VlcEntry(VlcEntry.Fork, [162, 163]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 33,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 34,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [165, 166]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 35,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 36,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [168, 171]),
-    new VlcEntry(VlcEntry.Fork, [169, 170]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 37,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 38,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [172, 173]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 39,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 40,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [190, 175]),
-    new VlcEntry(VlcEntry.Fork, [176, 183]),
-    new VlcEntry(VlcEntry.Fork, [177, 180]),
-    new VlcEntry(VlcEntry.Fork, [178, 179]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 9,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 8,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [181, 182]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 7,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 6,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.Fork, [184, 187]),
-    new VlcEntry(VlcEntry.Fork, [185, 186]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 5,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 3,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.Fork, [188, 189]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 2,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 1,
-      level: 4,
-    })),
-    new VlcEntry(VlcEntry.Fork, [198, 191]),
-    new VlcEntry(VlcEntry.Fork, [192, 195]),
-    new VlcEntry(VlcEntry.Fork, [193, 194]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 28,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 27,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [196, 197]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 26,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 25,
-      level: 1,
-    })),
-    new VlcEntry(VlcEntry.Fork, [206, 199]),
-    new VlcEntry(VlcEntry.Fork, [200, 203]),
-    new VlcEntry(VlcEntry.Fork, [201, 202]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 1,
-      level: 2,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: true,
-      run: 0,
-      level: 3,
-    })),
-    new VlcEntry(VlcEntry.Fork, [204, 205]),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 11,
-    })),
-    new VlcEntry(VlcEntry.End, new ShortTCoefficient(ShortTCoefficient.Run, {
-      last: false,
-      run: 0,
-      level: 10,
-    })),
-    new VlcEntry(VlcEntry.End, null)
-  ]
-
-  function decode_block(reader, decoder_options, picture, running_options, macroblock_type, tcoef_present) {
-    return reader.withTransaction(function(reader) {
-      var intradc = null;
-      if (macroblock_type.is_intra()) {
-        intradc = IntraDc.from_u8(reader.readUint8());
-        if (intradc === null) 
-          throw new Error("InvalidIntraDc");
-      }
-      var tcoef = [];
-      while(tcoef_present) {
-        var short_tcoef = reader.readVLC(TCOEF_TABLE);
-        if (short_tcoef === null) 
-          throw new Error("InvalidShortCoefficient");
-        switch(short_tcoef.type) {
-          case ShortTCoefficient.EscapeToLong:
-            var level_width = null;
-            if (decoder_options.sorensonSpark && (picture.version == 1)) {
-              if (reader.readBits(1) == 1) {
-                level_width = 11;
-              } else {
-                level_width = 7;
-              }
-            } else {
-              level_width = 8;
-            }
-            var last = reader.readBits(1) == 1;
-            var run = reader.readBits(6);
-            var level = reader.readSignedBits(level_width);
-            if (level == 0) {
-              throw new Error("InvalidLongCoefficient");
-            }
-            tcoef.push(new TCoefficient(false, run, level));
-            tcoef_present = !last;
-            break;
-          case ShortTCoefficient.Run:
-            var res = short_tcoef.value;
-            var sign = reader.readBits(1);
-            if (sign == 0) {
-              tcoef.push(new TCoefficient(true, res.run, res.level));
-            } else {
-              tcoef.push(new TCoefficient(true, res.run, -res.level));
-            }
-            tcoef_present = !res.last;
-            break;
-        }  
-      }
-      return new Block(intradc, tcoef);
-    });
-  }
-
-  var num_signum = function(num) {
-    if (num > 0) {
-      return 1;
-    } else if (num == 0) {
-      return 0;
-    } else {
-      return -1;
-    }
-  }
-
-  var DEZIGZAG_MAPPING = [[0, 0], [1, 0], [0, 1], [0, 2], [1, 1], [2, 0], [3, 0], [2, 1], [1, 2], [0, 3], [0, 4], [1, 3], [2, 2], [3, 1], [4, 0], [5, 0], [4, 1], [3, 2], [2, 3], [1, 4], [0, 5], [0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0], [7, 0], [6, 1], [5, 2], [4, 3], [3, 4], [2, 5], [1, 6], [0, 7], [1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1], [7, 2], [6, 3], [5, 4], [4, 5], [3, 6], [2, 7], [3, 7], [4, 6], [5, 5], [6, 4], [7, 3], [7, 4], [6, 5], [5, 6], [4, 7], [5, 7], [6, 6], [7, 5], [7, 6], [6, 7], [7, 7]]
-
-  function inverse_rle(encoded_block, levels, pos, blk_per_line, quant) {
-    var block_id = (pos[0] / 8) + ((pos[1] / 8) * blk_per_line);
-    if (encoded_block.tcoef.length == 0) {
-      if (encoded_block.intradc) {
-        var dc_level = encoded_block.intradc.into_level();
-        if (dc_level == 0) {
-          levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Zero);
-        } else {
-          levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Dc, dc_level);
-        }
-      } else {
-        levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Zero);
-      }
-    } else {
-      var block_data = [new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8)];
-      var is_horiz = true;
-      var is_vert = true;
-      var zigzag_index = 0;
-      if (encoded_block.intradc) {
-        block_data[0][0] = encoded_block.intradc.into_level();
-        zigzag_index += 1;
-      }
-      for (var i = 0; i < encoded_block.tcoef.length; i++) {
-        var tcoef = encoded_block.tcoef[i];
-        zigzag_index += tcoef.run;
-        if (zigzag_index >= DEZIGZAG_MAPPING.length) return;
-        var zig = DEZIGZAG_MAPPING[zigzag_index];
-        var dequantized_level = quant * ((2 * Math.abs(tcoef.level)) + 1);
-        var parity = null;
-        if (quant % 2 == 1) {
-          parity = 0;
-        } else {
-          parity = -1;
-        }
-        var val = Math.max(Math.min(num_signum(tcoef.level) * (dequantized_level + parity), 2047), -2048);
-        block_data[zig[1]][zig[0]] = val;
-        zigzag_index += 1;
-        if (val != 0.0) {
-          if (zig[1] > 0) {
-            is_horiz = false;
-          }
-          if (zig[0] > 0) {
-            is_vert = false;
-          }
-        }
-      }
-      if ((is_horiz == true) && (is_vert == true)) {
-        if (block_data[0][0] == 0) {
-          levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Zero);
-        } else {
-          levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Dc, block_data[0][0]);
-        }
-      } else if ((is_horiz == true) && (is_vert == false)) {
-        levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Horiz, block_data[0]);
-      } else if ((is_horiz == false) && (is_vert == true)) {
-        var r = new Float32Array(8);
-        r[0] = block_data[0][0];
-        r[1] = block_data[1][0];
-        r[2] = block_data[2][0];
-        r[3] = block_data[3][0];
-        r[4] = block_data[4][0];
-        r[5] = block_data[5][0];
-        r[6] = block_data[6][0];
-        r[7] = block_data[7][0];
-        levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Vert, r);
-      } else if ((is_horiz == false) && (is_vert == false)) {
-        levels[block_id] = new DecodedDctBlock(DecodedDctBlock.Full, block_data);
-      }
-    }
-  }
-
-  function decode_gob(reader, _decoder_options) {
-    // with_transaction_union
-    return reader.withTransactionUnion(function(reader) {
-      var skipped_bits = reader.recognizeStartCode(false);
-      if (skipped_bits === null) {
-        throw new Error("InvalidGobHeader");
-      }
-      reader.skipBits(17 + skipped_bits);
-      var gob_id = reader.readBits(5);
-      if (gob_id == 0 || gob_id == 15) {
-        return null;
-      }
-      throw new Error("UnimplementedDecoding");
-    });
-  }
-
-  function read_sample(pixel_array, samples_per_row, num_rows, pos) {
-    var _x = num_clamp(pos[0], 0, samples_per_row - 1);
-    var _y = num_clamp(pos[1], 0, num_rows - 1);
-    return pixel_array[_x + (_y * samples_per_row)];
-  }
-  function lerp(sample_a, sample_b, middle) {
-    if (middle) {
-      return (((sample_a + sample_b + 1) / 2) << 24) >>> 24;
-    } else {
-      return (sample_a << 24) >>> 24;
-    }
-  }
-
-  function asfgdgdfg(value, min, max) {
-    return (value >= min) && (value <= max);
-  }
-
-  function gather_block(pixel_array, samples_per_row, pos, mv, target) {
-    var g = mv.into_lerp_parameters();
-    var src_x = pos[0] + g[0][0];
-    var src_y = pos[1] + g[1][0];
-    var array_height = (pixel_array.length / samples_per_row) | 0;
-    var block_cols = num_clamp((samples_per_row - pos[0]), 0, 8);
-    var block_rows = num_clamp((array_height - pos[1]), 0, 8);
-    if (!g[0][1] && !g[1][1]) {
-      if (block_cols == 8 && block_rows == 8 && asfgdgdfg(src_x, 0, samples_per_row - 8) && asfgdgdfg(src_y, 0, array_height - 8)) {
-        for (var j = 0; j < 8; j++) {
-          var src_offset = src_x + ((src_y + j) * samples_per_row);
-          var dest_offset = pos[0] + (pos[1] + j) * samples_per_row;
-          for (var _ = 0; _ < 8; _++) {
-            target[dest_offset + _] = pixel_array[src_offset + _];
-          }
-        }
-      } else {
-        for (var _j = 0; _j < block_rows; _j += 1) {
-          var j = _j;
-          var v = _j + src_y;
-          for (var _i = 0; _i < block_cols; _i += 1) {
-            var i = _i;
-            var u = _i + src_x;
-            target[pos[0] + i + ((pos[1] + j) * samples_per_row)] = read_sample(pixel_array, samples_per_row, array_height, [u, v]);
-          }
-        }
-      }
-    } else {
-      for (var _j = 0; _j < block_rows; _j += 1) {
-        var j = _j;
-        var v = _j + src_y;
-        for (var _i = 0; _i < block_cols; _i += 1) {
-          var i = _i;
-          var u = _i + src_x;
-          var sample_0_0 = read_sample(pixel_array, samples_per_row, array_height, [u, v]);
-          var sample_1_0 = read_sample(pixel_array, samples_per_row, array_height, [u + 1, v]);
-          var sample_0_1 = read_sample(pixel_array, samples_per_row, array_height, [u, v + 1]);
-          var sample_1_1 = read_sample(pixel_array, samples_per_row, array_height, [u + 1, v + 1]);
-          if (g[0][1] && g[1][1]) {
-            var sample = (((sample_0_0 + sample_1_0 + sample_0_1 + sample_1_1 + 2) / 4) << 24) >>> 24;
-            target[pos[0] + i + ((pos[1] + j) * samples_per_row)] = sample;
-          } else {
-            var sample_mid_0 = lerp(sample_0_0, sample_1_0, g[0][1]);
-            var sample_mid_1 = lerp(sample_0_1, sample_1_1, g[0][1]);
-            target[pos[0] + i + ((pos[1] + j) * samples_per_row)] = lerp(sample_mid_0, sample_mid_1, g[1][1]);
-          }
-        }
-      }
-    }
-  }
-
-  function gather(mb_types, reference_picture, mvs, mb_per_line, new_picture) {
-    for (var i = 0; i < mb_types.length; i++) {
-      var mb_type = mb_types[i];
-      var mv = mvs[i];
-      if (mb_type.is_inter()) {
-        if (!reference_picture)
-          throw new Error("UncodedIFrameBlocks");
-        var luma_samples_per_row = reference_picture.luma_samples_per_row();
-        var pos = [
-          Math.floor(i % mb_per_line) * 16,
-          Math.floor(i / mb_per_line) * 16
-        ];
-        gather_block(reference_picture.as_luma(), luma_samples_per_row, pos, mv[0], new_picture.as_luma_mut());
-        gather_block(reference_picture.as_luma(), luma_samples_per_row, [pos[0] + 8, pos[1]], mv[1], new_picture.as_luma_mut());
-        gather_block(reference_picture.as_luma(), luma_samples_per_row, [pos[0], pos[1] + 8], mv[2], new_picture.as_luma_mut());
-        gather_block(reference_picture.as_luma(), luma_samples_per_row, [pos[0] + 8, pos[1] + 8], mv[3], new_picture.as_luma_mut());
-        var mv_chr = mv[0].add(mv[1].add(mv[2].add(mv[3]))).average_sum_of_mvs();
-        var chroma_samples_per_row = reference_picture.chroma_samples_per_row;
-        var chroma_pos = [Math.floor(i % mb_per_line) * 8, Math.floor(i / mb_per_line) * 8];
-        gather_block(reference_picture.as_chroma_b(), chroma_samples_per_row, [chroma_pos[0], chroma_pos[1]], mv_chr, new_picture.as_chroma_b_mut());
-        gather_block(reference_picture.as_chroma_r(), chroma_samples_per_row, [chroma_pos[0], chroma_pos[1]], mv_chr, new_picture.as_chroma_r_mut());
-      }
-    }
-  }
-  function num_clamp(value, a, b) {
-    return Math.max(Math.min(value, b), a);
-  }
-  var BASIS_TABLE = [
-    new Float32Array([0.70710677, 0.70710677, 0.70710677, 0.70710677, 0.70710677, 0.70710677, 0.70710677, 0.70710677]),
-    new Float32Array([0.98078525, 0.8314696, 0.5555702, 0.19509023, -0.19509032, -0.55557036, -0.83146966, -0.9807853]),
-    new Float32Array([0.9238795, 0.38268343, -0.38268352, -0.9238796, -0.9238795, -0.38268313, 0.3826836, 0.92387956]),
-    new Float32Array([0.8314696, -0.19509032, -0.9807853, -0.55557, 0.55557007, 0.98078525, 0.19509007, -0.8314698]),
-    new Float32Array([0.70710677, -0.70710677, -0.70710665, 0.707107, 0.70710677, -0.70710725, -0.70710653,  0.7071068]),
-    new Float32Array([0.5555702, -0.9807853, 0.19509041, 0.83146936, -0.8314698, -0.19508928, 0.9807853, -0.55557007]),
-    new Float32Array([0.38268343, -0.9238795, 0.92387974, -0.3826839, -0.38268384, 0.9238793, -0.92387974,  0.3826839]),
-    new Float32Array([0.19509023, -0.55557, 0.83146936, -0.9807852, 0.98078525, -0.83147013, 0.55557114, -0.19508967])
-  ];
-  function idct_1d(input, output) {
-    for (var i = 0; i < output.length; i++) {
-      output[i] = 0;
-      for (var freq = 0; freq < 8; freq++) {
-        output[i] += input[freq] * BASIS_TABLE[freq][i];
-      }
-    }
-  }
-  var idct_intermediate = [new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8)];
-  var idct_output = [new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8), new Float32Array(8)];
-  function idct_channel(block_levels, output, blk_per_line, output_samples_per_line) {
-    var output_height = (output.length / output_samples_per_line) | 0;
-    var blk_height = (block_levels.length / blk_per_line) | 0;
-    for (var y_base = 0; y_base < blk_height; y_base++) {
-      for (var x_base = 0; x_base < blk_per_line; x_base++) {
-        var block_id = x_base + (y_base * blk_per_line);
-        if (block_id >= block_levels.length) continue;
-        var xs = num_clamp((output_samples_per_line - x_base * 8), 0, 8);
-        var ys = num_clamp((output_height - y_base * 8), 0, 8);
-        var b = block_levels[block_id];
-        switch(b.type) {
-          case DecodedDctBlock.Zero:
-            break;
-          case DecodedDctBlock.Dc:
-            var dc = b.value;
-            var clipped_idct = num_clamp((dc * 0.5 / 4.0 + num_signum(dc) * 0.5) | 0, -256, 255);
-            for (var y_offset = 0; y_offset < ys; y_offset++) 
-              for (var x_offset = 0; x_offset < xs; x_offset++) {
-                var x = x_base * 8 + x_offset;
-                var y = y_base * 8 + y_offset;
-                var mocomp_pixel = output[x + (y * output_samples_per_line)];
-                output[x + (y * output_samples_per_line)] = num_clamp(clipped_idct + mocomp_pixel, 0, 255);
-              }
-            break;
-          case DecodedDctBlock.Horiz:
-            var first_row = b.value;
-            idct_1d(first_row, idct_intermediate[0]);
-            for (var y_offset = 0; y_offset < ys; y_offset++) {
-              var _idcts = idct_intermediate[0];
-              for (var x_offset = 0; x_offset < xs; x_offset++) {
-                var idct = _idcts[x_offset];
-                var x = x_base * 8 + x_offset;
-                var y = y_base * 8 + y_offset;
-                var clipped_idct = num_clamp((idct * BASIS_TABLE[0][0] / 4.0 + num_signum(idct) * 0.5) | 0, -256, 255);
-                var mocomp_pixel = output[x + (y * output_samples_per_line)];
-                output[x + (y * output_samples_per_line)] = num_clamp((clipped_idct + mocomp_pixel), 0, 255);
-              }
-            }
-            break;
-          case DecodedDctBlock.Vert:
-            var first_col = b.value;
-            idct_1d(first_col, idct_intermediate[0]);
-            var _idcts = idct_intermediate[0];
-            for (var y_offset = 0; y_offset < ys; y_offset++) {
-              var idct = _idcts[y_offset];
-              for (var x_offset = 0; x_offset < xs; x_offset++) {
-                var x = x_base * 8 + x_offset;
-                var y = y_base * 8 + y_offset;
-                var clipped_idct = num_clamp((idct * BASIS_TABLE[0][0] / 4.0 + num_signum(idct) * 0.5) | 0, -256, 255);
-                var mocomp_pixel = output[x + (y * output_samples_per_line)];
-                output[x + (y * output_samples_per_line)] = num_clamp((clipped_idct + mocomp_pixel), 0, 255);
-              }
-            }
-            break;
-          case DecodedDctBlock.Full:
-            var block_data = b.value;
-            for (var row = 0; row < 8; row++) {
-              idct_1d(block_data[row], idct_output[row]);
-              for (var i = 0; i < idct_intermediate.length; i++) 
-                idct_intermediate[i][row] = idct_output[row][i];
-            }
-            for (var row = 0; row < 8; row++) 
-              idct_1d(idct_intermediate[row], idct_output[row]);
-            for (var x_offset = 0; x_offset < xs; x_offset++) {
-              var idct_row = idct_output[x_offset];
-              for (var y_offset = 0; y_offset < ys; y_offset++) {
-                var idct = idct_row[y_offset];
-                var x = x_base * 8 + x_offset;
-                var y = y_base * 8 + y_offset;
-                var clipped_idct = num_clamp((idct / 4.0 + num_signum(idct) * 0.5) | 0, -256, 255);
-                var mocomp_pixel = output[x + (y * output_samples_per_line)];
-                output[x + (y * output_samples_per_line)] = num_clamp((clipped_idct + mocomp_pixel), 0, 255);
-              }
-            }
-            break;
-        }
-      }
-    }
-  }
-
-  function predict_candidate(predictor_vectors, current_predictors, mb_per_line, index) {
-    var current_mb = predictor_vectors.length;
-    var col_index = current_mb % mb_per_line;
-    var mv1_pred = null;
-
-    switch(index) {
-      case 0:
-      case 2:
-        if (col_index == 0) {
-          mv1_pred = MotionVector.zero();
-        } else {
-          mv1_pred = predictor_vectors[current_mb - 1][index + 1];
-        }
-        break;
-      case 1:
-      case 3:
-        mv1_pred = current_predictors[index - 1];
-        break;
-      default:
-        throw new Error("unreachable");
-    }
-
-    /*
-    let mv1_pred = match index {
-        0 | 2 if col_index == 0 => MotionVector::zero(),
-        0 | 2 => predictor_vectors[current_mb - 1][index + 1],
-        1 | 3 => current_predictors[index - 1],
-        _ => unreachable!(),
-    };
-    */
-
-    var line_index = (current_mb / mb_per_line) | 0;
-    var last_line_mb = (saturatingSub(line_index, 1) * mb_per_line) + col_index;
-    var mv2_pred = null;
-    switch(index) {
-      case 0:
-      case 1:
-        if (line_index == 0) {
-          mv2_pred = mv1_pred;
-        } else {
-          var r = predictor_vectors[last_line_mb];
-          if (r) {
-            mv2_pred = r[index + 2];
-          } else {
-            mv2_pred = mv1_pred;
-          }
-        }
-        break;
-      case 2:
-      case 3:
-        mv2_pred = current_predictors[0];
-        break;
-      default:
-        throw new Error("unreachable");
-    }
-    var is_end_of_line = col_index == saturatingSub(mb_per_line, 1);
-    var mv3_pred = null;
-    switch(index) {
-      case 0:
-      case 1:
-        if (is_end_of_line) {
-          mv3_pred = MotionVector.zero();
-        } else {
-          if (line_index == 0) {
-            mv3_pred = mv1_pred;
-          } else {
-            var r = predictor_vectors[last_line_mb + 1];
-            if (r) {
-              mv3_pred = r[2];
-            } else {
-              mv3_pred = mv1_pred;
-            }
-          }
-        }
-        break;
-      case 2:
-      case 3:
-        mv3_pred = current_predictors[1];
-        break;
-      default:
-        throw new Error("unreachable");
-    }
-    return mv1_pred.median_of(mv2_pred, mv3_pred);
-  }
-
-  function halfpel_decode(current_picture, running_options, predictor, mvd, is_x) {
-    var range = HalfPel.STANDARD_RANGE;
-    var out = new HalfPel((mvd.n + predictor.n) | 0);
-    if (running_options.UNRESTRICTED_MOTION_VECTORS && !current_picture.as_header().has_plusptype) {
-      if (predictor.is_mv_within_range(HalfPel.STANDARD_RANGE)) {
-        return out;
-      } else {
-        range = HalfPel.EXTENDED_RANGE;
-      }
-    } else {
-      var rrh = current_picture.as_header().motion_vector_range;
-      if (rrh) rrh = rrh.type == MotionVectorRange.Extended;
-      if (running_options.UNRESTRICTED_MOTION_VECTORS && rrh) {
-        console.log(current_picture.format);
-      }
-    }
-    if (!out.is_mv_within_range(range)) {
-      out = new HalfPel((mvd.invert().n + predictor.n) | 0);
-    }
-    return out;
-  }
-
-  function mv_decode(current_picture, running_options, predictor, mvd) {
-    var mvx = mvd.n1;
-    var mvy = mvd.n2;
-    var cpx = predictor.n1;
-    var cpy = predictor.n2;
-    var out_x = halfpel_decode(current_picture, running_options, cpx, mvx, true);
-    var out_y = halfpel_decode(current_picture, running_options, cpy, mvy, false);
-    return new MotionVector(out_x, out_y);
-  }
-  function map_remove_entry(_, fg) {
-    return _.get(fg);
-  }
-  var State = function(decoderOptions) {
-    this.decoderOptions = decoderOptions;
-    this.last_picture = null;
-    this.reference_picture = null;
-    this.running_options = PictureOption.empty();
-    this.reference_states = new Map();
-  }
-  State.prototype.isSorenson = function() {
-    return this.decoderOptions.sorensonSpark;
-  }
-  State.prototype.getLastPicture = function() {
-    if (this.last_picture === null) { // self.last_picture.is_none()
-      return null;
-    } else {
-      return this.reference_states.get(this.last_picture);
-    }
-  }
-  State.prototype.getReferencePicture = function() {
-    if (this.reference_picture === null) {
-      return null;
-    } else {
-      return this.reference_states.get(this.reference_picture);
-    }
-  }
-  State.prototype.cleanup_buffers = function() {
-    var r1 = this.last_picture;
-    var last_picture = map_remove_entry(this.reference_states, r1);
-    var r2 = this.reference_picture;
-    var reference_picture = map_remove_entry(this.reference_states, r2);
-    this.reference_states = new Map();
-    if (last_picture) {
-      this.reference_states.set(r1, last_picture);
-    }
-    if (reference_picture) {
-      //this.reference_states.set(r2, reference_picture);
-    }
-  }
-  State.prototype.parsePicture = function(reader, previous_picture) {
-    return decodePicture(reader, this.decoderOptions, previous_picture);
-  }
-  State.prototype.decodeNextPicture = function(reader) {
-    // with_transaction
-    var next_picture = this.parsePicture(reader, this.getLastPicture());
-    var next_running_options = null;
-    if (next_picture.has_plusptype && next_picture.has_opptype) {
-      console.log("has_plusptype has_opptype");
-      next_running_options = next_picture.options;
-    } else if (next_picture.has_plusptype) {
-      console.log("has_plusptype");
-      // (next_picture.options & !*OPPTYPE_OPTIONS) | (self.running_options & *OPPTYPE_OPTIONS)
-    } else {
-      next_running_options = next_picture.options;
-    }
-    var format = null;
-    if (next_picture.format) {
-      format = next_picture.format;
-    } else if (next_picture.picture_type.type == PictureTypeCode.IFrame) {
-      throw new Error("PictureFormatMissing");
-    } else {
-      var ref_format = null;
-      var rfgh = this.getLastPicture();
-      if (rfgh !== null) {
-        ref_format = rfgh.format;
-      } else {
-        throw new Error("PictureFormatMissing");
-      }
-      format = ref_format;
-    }
-
-    var reference_picture = this.getReferencePicture();
-    var output_dimensions = format.intoWidthAndHeight();
-    var mb_per_line = Math.ceil(output_dimensions[0] / 16.0);
-    var mb_height = Math.ceil(output_dimensions[1] / 16.0);
-    var level_dimensions = [mb_per_line * 16, mb_height * 16];
-    var in_force_quantizer = next_picture.quantizer;
-    var MAX_L = mb_per_line * mb_height;
-    var predictor_vectors = []; // all previously decoded MVDs
-    var macroblock_types = [];
-    var next_decoded_picture = new DecodedPicture(next_picture, format);
-    var luma_levels = new Array(level_dimensions[0] * level_dimensions[1] / 64);
-    var chroma_b_levels = new Array(level_dimensions[0] * level_dimensions[1] / 4 / 64);
-    var chroma_r_levels = new Array(level_dimensions[0] * level_dimensions[1] / 4 / 64);
-    for (var i = 0; i < luma_levels.length; i++) 
-      luma_levels[i] = new DecodedDctBlock(DecodedDctBlock.Zero);
-    for (var i = 0; i < chroma_b_levels.length; i++) 
-      chroma_b_levels[i] = new DecodedDctBlock(DecodedDctBlock.Zero);
-    for (var i = 0; i < chroma_r_levels.length; i++) 
-      chroma_r_levels[i] = new DecodedDctBlock(DecodedDctBlock.Zero);
-    while((reader.bitAva() > 0) && (macroblock_types.length < MAX_L)) { // TODO
-      var mb;
-      try {
-        mb = decode_macroblock(reader, next_decoded_picture.as_header(), next_running_options);
-      } catch(e) {
-        mb = e.message;
-      }
-      var pos = [
-        Math.floor(macroblock_types.length % mb_per_line) * 16,
-        Math.floor(macroblock_types.length / mb_per_line) * 16
-      ];
-      var motion_vectors = [];
-      for (var i = 0; i < 4; i++) 
-        motion_vectors.push(MotionVector.zero());
-      var mb_type = null;
-      var isStuffing = false;
-      if (typeof mb == "string") {
-        if (is_eof_error(mb)) {
-          break;
-        } else {
-          throw new Error(mb);
-        }
-      } else {
-        switch(mb.type) {
-          case Macroblock.Stuffing:
-            isStuffing = true;
-            break;
-          case Macroblock.Uncoded: 
-            if (next_decoded_picture.as_header().picture_type.type == PictureTypeCode.IFrame) {
-              throw new Error("UncodedIFrameBlocks");
-            }
-            mb_type = new MacroblockType(MacroblockType.Inter);
-            break;
-          case Macroblock.Coded: 
-            var res = mb.value;
-            var quantizer = in_force_quantizer + ((res.d_quantizer === null) ? 0 : res.d_quantizer);
-            in_force_quantizer = num_clamp(quantizer, 1, 31);
-            if (res.mb_type.is_inter()) {
-              var mv1 = res.motion_vector;
-              if (mv1 === null) 
-                mv1 = MotionVector.zero();
-              var mpred1 = predict_candidate(predictor_vectors, motion_vectors, mb_per_line, 0);
-              motion_vectors[0] = mv_decode(next_decoded_picture, next_running_options, mpred1, mv1);
-              var addl_motion_vectors = res.addl_motion_vectors;
-              if (addl_motion_vectors) {
-                var mpred2 = predict_candidate(predictor_vectors, motion_vectors, mb_per_line, 1);
-                motion_vectors[1] = mv_decode(next_decoded_picture, next_running_options, mpred2, addl_motion_vectors[0]);
-
-                var mpred3 = predict_candidate(predictor_vectors, motion_vectors, mb_per_line, 2);
-                motion_vectors[2] = mv_decode(next_decoded_picture, next_running_options, mpred3, addl_motion_vectors[1]);
-
-                var mpred4 = predict_candidate(predictor_vectors, motion_vectors, mb_per_line, 3);
-                motion_vectors[3] = mv_decode(next_decoded_picture, next_running_options, mpred4, addl_motion_vectors[2]);
-              } else {
-                motion_vectors[1] = motion_vectors[0];
-                motion_vectors[2] = motion_vectors[0];
-                motion_vectors[3] = motion_vectors[0];
-              };
-            }
-
-            var luma0 = decode_block(reader, this.decoderOptions, next_decoded_picture.as_header(), next_running_options, res.mb_type, res.coded_block_pattern.codes_luma[0]);
-            inverse_rle(luma0, luma_levels, pos, level_dimensions[0] / 8, in_force_quantizer);
-            
-            var luma1 = decode_block(reader, this.decoderOptions, next_decoded_picture.as_header(), next_running_options, res.mb_type, res.coded_block_pattern.codes_luma[1]);
-            inverse_rle(luma1, luma_levels, [pos[0] + 8, pos[1]], level_dimensions[0] / 8, in_force_quantizer);
-           
-            var luma2 = decode_block(reader, this.decoderOptions, next_decoded_picture.as_header(), next_running_options, res.mb_type, res.coded_block_pattern.codes_luma[2]);
-            inverse_rle(luma2, luma_levels, [pos[0], pos[1] + 8], level_dimensions[0] / 8, in_force_quantizer);
-            
-            var luma3 = decode_block(reader, this.decoderOptions, next_decoded_picture.as_header(), next_running_options, res.mb_type, res.coded_block_pattern.codes_luma[3]);
-            inverse_rle(luma3, luma_levels, [pos[0] + 8, pos[1] + 8], level_dimensions[0] / 8, in_force_quantizer);
-
-            var chroma_b = decode_block(reader, this.decoderOptions, next_decoded_picture.as_header(), next_running_options, res.mb_type, res.coded_block_pattern.codes_chroma_b);
-            inverse_rle(chroma_b, chroma_b_levels, [pos[0] / 2, pos[1] / 2], mb_per_line, in_force_quantizer);
-
-            var chroma_r = decode_block(reader, this.decoderOptions, next_decoded_picture.as_header(), next_running_options, res.mb_type, res.coded_block_pattern.codes_chroma_r);
-            inverse_rle(chroma_r, chroma_r_levels, [pos[0] / 2, pos[1] / 2], mb_per_line, in_force_quantizer);
-            
-            mb_type = res.mb_type;
-            break;
-        }
-        if (isStuffing) continue;
-      }
-      predictor_vectors.push(motion_vectors);
-      macroblock_types.push(mb_type);  
-    }
-    while (predictor_vectors.length < MAX_L) predictor_vectors.push(MotionVector.zero());
-    while (macroblock_types.length < MAX_L) macroblock_types.push(new MacroblockType(MacroblockType.Inter));
-    gather(macroblock_types, reference_picture, predictor_vectors, mb_per_line, next_decoded_picture);
-    idct_channel(luma_levels, next_decoded_picture.as_luma_mut(), mb_per_line * 2, (output_dimensions[0]));
-    var chroma_samples_per_row = next_decoded_picture.chroma_samples_per_row;
-    idct_channel(chroma_b_levels, next_decoded_picture.as_chroma_b_mut(), mb_per_line, chroma_samples_per_row);
-    idct_channel(chroma_r_levels, next_decoded_picture.as_chroma_r_mut(), mb_per_line, chroma_samples_per_row);
-    if (next_decoded_picture.as_header().picture_type.type == PictureTypeCode.IFrame) {
-      this.reference_picture = null;
-    }
-    var this_tr = next_decoded_picture.as_header().temporal_reference;
-    this.last_picture = this_tr;
-    if (!next_decoded_picture.as_header().picture_type.is_disposable()) {
-      this.reference_picture = this_tr;
-    }
-    this.reference_states.set(this_tr, next_decoded_picture);
-    this.cleanup_buffers();
-  }
-
-  var Reader = function(source) {
-    this.source = source;
-    this.bitsRead = 0;
-  }
-  Reader.prototype.readBits = function(bitsNeeded) {
-    var r = this.peekBits(bitsNeeded);
-    this.skipBits(bitsNeeded);
-    return r;
-  };
-  Reader.prototype.readSignedBits = function(bitsNeeded) {
-    var uval = this.readBits(bitsNeeded);
-    var shift = 32 - bitsNeeded;
-    return (uval << shift) >> shift;
-  };
-  Reader.prototype.peekBits = function(bitsNeeded) {
-    if (bitsNeeded == 0) {
-      return 0; // T::zero
-    }
-    var accum = 0; // T::zero
-    var i = bitsNeeded;
-    var last_bits_read = this.bitsRead;
-    while (i--) {
-      if (bitsNeeded == 0) 
-        break;
-      var bytes_read = Math.floor(this.bitsRead / 8);
-      var bits_read = (this.bitsRead % 8);
-      if (bytes_read >= this.source.length) {
-        throw new Error("EndOfFile");
-      }
-      var byte = this.source[bytes_read];
-      accum <<= 1;
-      accum |= ((byte >> (7 - bits_read)) & 0x1);
-      this.bitsRead++;
-    }
-
-    this.bitsRead = last_bits_read;
-
-    return accum;
-  }
-  Reader.prototype.skipBits = function(bits_to_skip) {
-    this.bitsRead += bits_to_skip;
-  }
-  Reader.prototype.readUint8 = function() {
-    return this.readBits(8);
-  }
-  Reader.prototype.recognizeStartCode = function(in_error) {
-    return this.withLookahead(function(reader) {
-      var max_skip_bits = reader.realignmentBits();
-      var skip_bits = 0;
-      var maybe_code = reader.peekBits(17);
-      while (maybe_code != 1) {
-        if (!in_error && skip_bits > max_skip_bits) {
-          return null;
-        }
-        reader.skipBits(1);
-        skip_bits += 1;
-        maybe_code = reader.peekBits(17);
-      }
-      return skip_bits;
-    })
-  }
-  Reader.prototype.realignmentBits = function() {
-    return (8 - (this.bitsRead % 8)) % 8;
-  }
-  Reader.prototype.checkpoint = function() {
-    return this.bitsRead;
-  }
-  Reader.prototype.readVLC = function(table) {
-    var index = 0;
-    while(true) {
-      var res = table[index];
-      if (res) {
-        switch(res.type) {
-          case VlcEntry.End:
-            return res.value; // clone
-          case VlcEntry.Fork:
-            var next_bit = this.readBits(1);
-            if (next_bit == 0) {
-              index = res.value[0];
-            } else {
-              index = res.value[1];
-            }
-            break;
-        }
-      } else {
-        throw new Error("InternalDecoderError");
-      }
-    }
-  }
-  Reader.prototype.read_umv = function() {
-    var start = this.readBits(1);
-    if (start == 1) 
-      return HalfPel.from_unit(0);
-    var mantissa = 0;
-    var bulk = 1; 
-    while (bulk < 4096) {
-      var r = this.readBits(2);
-      switch(r) {
-        case 0b00: 
-          return HalfPel.from_unit(mantissa + bulk);
-        case 0b10: 
-          return HalfPel.from_unit(-(mantissa + bulk));
-        case 0b01: 
-          mantissa <<= 1;
-          bulk <<= 1;
-          break;
-        case 0b11: 
-          mantissa = mantissa << 1 | 1;
-          bulk <<= 1;
-          break;
-      }
-    }
-    throw new Error("InvalidMvd");
-  }
-  Reader.prototype.bitAva = function() {
-    return (this.source.length * 8) - this.bitsRead;
-  }
-  Reader.prototype.rollback = function(checkpoint) {
-    if (checkpoint > (this.source.length * 8)) {
-      throw new Error("InternalDecoderError");
-    }
-    this.bitsRead = checkpoint;
-  }
-  Reader.prototype.withTransaction = function(f) {
-    var checkpoint = this.checkpoint();
-    var result;
-    try {
-      result = f(this);
-    } catch(e) {
-      this.rollback(checkpoint);
-      throw e;
-    }
-    return result;
-  }
-  Reader.prototype.withTransactionUnion = function(f) {
-    var checkpoint = this.checkpoint();
-    var result;
-    try {
-      result = f(this);
-      if (result === null) this.rollback(checkpoint);
-    } catch(e) {
-      this.rollback(checkpoint);
-      throw e;
-    }
-    return result;
-  }
-  Reader.prototype.withLookahead = function(f) {
-    var checkpoint = this.checkpoint();
-    var result = f(this);
-    this.rollback(checkpoint);
-    return result;
-  }
-  return {
-    Reader: Reader,
-    State: State
-  }
-}());
-
+var AT_H263=(function(){function fn1(a,b){return a-b};function fn2(type){return(type=="EndOfFile")||(type=="_")};var A=function(){this.version=0,this.temporal_reference=0,this.format=null,this.options=null,this.has_plusptype=false,this.has_opptype=false,this.picture_type=null,this.motion_vector_range=null,this.slice_submode=null,this.scalability_layer=null,this.reference_picture_selection_mode=null,this.prediction_reference=0,this.backchannel_message=null,this.reference_picture_resampling=null,this.quantizer=0,this.multiplex_bitstream=0,this.pb_reference=0,this.pb_quantizer=null,this.extra=[]};var B=function(a,b){this.type=a,this.value=b||null};B.Square=1,B.Par12_11=2,B.Par10_11=3,B.Par16_11=4,B.Par40_33=5,B.Reserved=6,B.Extended=7;var C=function(a,b,c){this.pixelAspectRatio=a,this.pictureWidthIndication=b,this.pictureHeightIndication=c};var D=function(_){this.type=_};D.Extended=0,D.Unlimited=1;var E=function(a,b){this.type=a,this.value=b||null};E.SubQcif=1,E.QuarterCif=2,E.FullCif=3,E.FourCif=4,E.SixteenCif=5,E.Reserved=6,E.Extended=7;E.prototype.intoWidthAndHeight=function(){switch(this.type){case E.SubQcif:return[128,96];case E.QuarterCif:return[176,144];case E.FullCif:return[352,288];case E.FourCif:return[704,576];case E.SixteenCif:return[1408,1152];case E.Reserved:return null;case E.Extended:return[this.value.pictureWidthIndication,this.value.pictureHeightIndication]}};var F=function(a,b){this.type=a,this.value=b};F.IFrame=1,F.PFrame=2,F.PbFrame=3,F.ImprovedPbFrame=4,F.BFrame=5,F.EiFrame=6,F.EpFrame=7,F.Reserved=8,F.DisposablePFrame=9;F.prototype.is_any_pbframe=function(){return(this.type==F.PbFrame)||(this.type==F.ImprovedPbFrame)};F.prototype.is_disposable=function(){return this.type==F.DisposablePFrame};F.prototype.getType=function(){switch(this.type){case F.IFrame:return "IFrame";case F.PFrame:return "PFrame";case F.PbFrame:return "PbFrame";case F.EiFrame:return "EiFrame";case F.EpFrame:return "EpFrame";case F.Reserved:return "Reserved";case F.DisposablePFrame:return "DisposablePFrame"}};var G=function(a,b){this.type=a,this.value=b};G.Zero=1,G.Dc=2,G.Horiz=3,G.Vert=4,G.Full=5;var H=function(){this.USE_SPLIT_SCREEN=false,this.USE_DOCUMENT_CAMERA=false,this.RELEASE_FULL_PICTURE_FREEZE=false,this.UNRESTRICTED_MOTION_VECTORS=false,this.SYNTAX_BASED_ARITHMETIC_CODING=false,this.ADVANCED_PREDICTION=false,this.ADVANCED_INTRA_CODING=false,this.DEBLOCKING_FILTER=false,this.SLICE_STRUCTURED=false,this.REFERENCE_PICTURE_SELECTION=false,this.INDEPENDENT_SEGMENT_DECODING=false,this.ALTERNATIVE_INTER_VLC=false,this.MODIFIED_QUANTIZATION=false,this.REFERENCE_PICTURE_RESAMPLING=false,this.REDUCED_RESOLUTION_UPDATE=false,this.ROUNDING_TYPE_ONE=false,this.USE_DEBLOCKER=false};H.empty=function(){return new H()};function fn3(_){var a,b,c=_.readBits(3);switch(c){case 0:a=null,b=8;break;case 1:a=null,b=16;break;case 2:a=new E(E.FullCif),b=0;break;case 3:a=new E(E.QuarterCif),b=0;break;case 4:a=new E(E.SubQcif),b=0;break;case 5:a=new E(E.Extended,new C(new B(B.Square),320,240)),b=0;break;case 6:a=new E(E.Extended,new C(new B(B.Square),160,120)),b=0;break;default:a=new E(E.Reserved),b=0}if(a===null){var c=_.readBits(b),d=_.readBits(b);a=new E(E.Extended,new C(new B(B.Square),c,d))}var c=_.readBits(2),e;switch(c){case 0:e=new F(F.IFrame);break;case 1:e=new F(F.PFrame);break;case 2:e=new F(F.DisposablePFrame);break;default:e=new F(F.Reserved,c);break}var d=H.empty();if(_.readBits(1)==1)d.USE_DEBLOCKER=true;return[a,e,d]};var J=function(a,b){var wh=b.intoWidthAndHeight();var c=wh[0]*wh[1];var d=new Uint8Array(c),e=Math.ceil(wh[0]/2.0),f=Math.ceil(wh[1]/2.0);var g=e*f;var h=new Uint8Array(g),j=new Uint8Array(g);this.picture_header=a,this.format=b,this.luma=d,this.chroma_b=h,this.chroma_r=j,this.chroma_samples_per_row=e};J.prototype.as_yuv=function(){return[this.luma,this.chroma_b,this.chroma_r]};J.prototype.as_header=function(){return this.picture_header};J.prototype.as_luma_mut=function(){return this.luma};J.prototype.as_chroma_b_mut=function(){return this.chroma_b};J.prototype.as_chroma_r_mut=function(){return this.chroma_r};J.prototype.as_luma=function(){return this.luma};J.prototype.as_chroma_b=function(){return this.chroma_b};J.prototype.as_chroma_r=function(){return this.chroma_r};J.prototype.luma_samples_per_row=function(){return this.format.intoWidthAndHeight()[0]};function fn4(_){var a=[];while(true){var b=_.readBits(1);if(b==1)a.push(_.readUint8());else break}return a};function fn5(_,a,b){var c=_.recognizeStartCode(false);_.skipBits(17+c);var d=_.readBits(5);if(a.sorensonSpark){var e=_.readUint8(),f=fn3(_);var g=f[0],h=f[1],i=f[2];var j=_.readBits(5),k=fn4(_),l=new A();return l.version=d,l.temporal_reference=e,l.format=g,l.options=i,l.has_plusptype=false,l.has_opptype=false,l.picture_type=h,l.quantizer=j,l.extra=k,l.motion_vector_range=new D(D.Unlimited),l.slice_submode=null,l.scalability_layer=null,l.reference_picture_selection_mode=null,l.prediction_reference=null,l.backchannel_message=null,l.reference_picture_resampling=null,l.multiplex_bitstream=null,l.pb_reference=null,l.pb_quantizer=null,l}};var K=function(a,b,c){this.codes_luma=a,this.codes_chroma_b=b,this.codes_chroma_r=c};function fn6(_){if(_>0)return "less";else if(_<0)return "greater";else return "equal"};var L=function(n){this.n=n};L.zero=function(){return new L(0)};L.from=function(_){return new L(Math.floor(_*2)|0)};L.from_unit=function(_){return new L(_|0)};L.prototype.is_mv_within_range=function(_){return -_.n<=this.n&&this.n<_.n};L.prototype.invert=function(){switch(fn6(this.n)){case "greater":return new L(this.n+64);case "less":return new L(this.n-64);case "equal":return this}};L.prototype.average_sum_of_mvs=function(){var a=(this.n>>4)<<1,b=this.n&0x0F;if(fnf(b,0,2))return new L(a);else if(fnf(b,14,15))return new L(a+2);else return new L(a+1)};L.prototype.median_of=function(a,b){var c=this.n,d=a.n,e=b.n;if(c>d)return(e>d)?((e>c)?this:b):a;else if(d>e)return(e>c)?b:this;else return a};L.prototype.into_lerp_parameters=function(){if(this.n%2==0)return[(this.n/2)|0,false];else if(this.n<0)return[(this.n/2-1)|0,true];else return[(this.n/2)|0,true]};L.STANDARD_RANGE=new L(32),L.EXTENDED_RANGE=new L(64),L.EXTENDED_RANGE_QUADCIF=new L(128),L.EXTENDED_RANGE_SIXTEENCIF=new L(256),L.EXTENDED_RANGE_BEYONDCIF=new L(512);var M=function(a,b){this.n1=a,this.n2=b};M.zero=function(){return new M(L.zero(),L.zero())};M.prototype.median_of=function(a,b){return new M(this.n1.median_of(a.n1,b.n1),this.n2.median_of(a.n2,b.n2))};M.prototype.into_lerp_parameters=function(){return[this.n1.into_lerp_parameters(),this.n2.into_lerp_parameters()]};M.prototype.add=function(a){var b=(this.n1.n+a.n1.n)|0,c=(this.n2.n+a.n2.n)|0;return new M(new L(b),new L(c))};M.prototype.average_sum_of_mvs=function(){return new M(this.n1.average_sum_of_mvs(),this.n2.average_sum_of_mvs())};var N=function(n){this.n=n};N.from_u8=function(_){if(_==0||_==128)return null;else return new N(_)};N.prototype.into_level=function(){if(this.n==0xFF)return 1024;else return(this.n<<3)|0};var O=function(a,b,c){this.is_short=a,this.run=b,this.level=c};var P=function(a,b){this.intradc=a,this.tcoef=b};var Q=function(a,b){this.type=a,this.value=b};Q.End=1,Q.Fork=2;var R=function(_){this.type=_};R.Inter=1,R.InterQ=2,R.Inter4V=3,R.Intra=4,R.IntraQ=5,R.Inter4Vq=6;R.prototype.is_inter=function(){return this.type==R.Inter||this.type==R.InterQ||this.type==R.Inter4V||this.type==R.Inter4Vq};R.prototype.is_intra=function(){return(this.type==R.Intra)||(this.type==R.IntraQ)};R.prototype.has_fourvec=function(){return this.type==R.Inter4V||this.type==R.Inter4Vq};R.prototype.has_quantizer=function(){return this.type==R.InterQ||this.type==R.IntraQ||this.type==R.Inter4Vq};var S=function(a,b){this.type=a,this.value=b};S.Uncoded=1,S.Stuffing=2,S.Coded=3;S.prototype.macroblock_type=function(){};var T=function(a,b){this.type=a,this.value=b};T.Stuffing=1,T.Invalid=2,T.Valid=3;var W1=[new Q(Q.Fork,[2,1]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),false,false])),new Q(Q.Fork,[6,3]),new Q(Q.Fork,[4,5]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),true,false])),new Q(Q.End,new T(T.Valid,[new R(R.Intra),true,true])),new Q(Q.Fork,[8,7]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),false,true])),new Q(Q.Fork,[10,9]),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),false,false])),new Q(Q.Fork,[14,11]),new Q(Q.Fork,[12,13]),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),true,false])),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),true,true])),new Q(Q.Fork,[16,20]),new Q(Q.End,new T(T.Invalid)),new Q(Q.Fork,[17,15]),new Q(Q.Fork,[18,15]),new Q(Q.Fork,[15,19]),new Q(Q.End,new T(T.Stuffing)),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),false,true]))];var W2=[new Q(Q.Fork,[2,1]),new Q(Q.End,new T(T.Valid,[new R(R.Inter),false,false])),new Q(Q.Fork,[6,3]),new Q(Q.Fork,[4,5]),new Q(Q.End,new T(T.Valid,[new R(R.Inter4V),false,false])),new Q(Q.End,new T(T.Valid,[new R(R.InterQ),false,false])),new Q(Q.Fork,[10,7]),new Q(Q.Fork,[8,9]),new Q(Q.End,new T(T.Valid,[new R(R.Inter),true,false])),new Q(Q.End,new T(T.Valid,[new R(R.Inter),false,true])),new Q(Q.Fork,[16,11]),new Q(Q.Fork,[13,12]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),false,false])),new Q(Q.Fork,[14,15]),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),false,false])),new Q(Q.End,new T(T.Valid,[new R(R.Inter),true,true])),new Q(Q.Fork,[24,17]),new Q(Q.Fork,[18,21]),new Q(Q.Fork,[19,20]),new Q(Q.End,new T(T.Valid,[new R(R.Inter4V),true,false])),new Q(Q.End,new T(T.Valid,[new R(R.Inter4V),false,true])),new Q(Q.Fork,[22,23]),new Q(Q.End,new T(T.Valid,[new R(R.InterQ),true,false])),new Q(Q.End,new T(T.Valid,[new R(R.InterQ),false,true])),new Q(Q.Fork,[30,25]),new Q(Q.Fork,[27,26]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),true,true])),new Q(Q.Fork,[28,29]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),false,true])),new Q(Q.End,new T(T.Valid,[new R(R.Inter4V),true,true])),new Q(Q.Fork,[36,31]),new Q(Q.Fork,[33,32]),new Q(Q.End,new T(T.Valid,[new R(R.Intra),true,false])),new Q(Q.Fork,[34,35]),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),false,true])),new Q(Q.End,new T(T.Valid,[new R(R.InterQ),true,true])),new Q(Q.Fork,[40,37]),new Q(Q.Fork,[38,39]),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),true,true])),new Q(Q.End,new T(T.Valid,[new R(R.IntraQ),true,false])),new Q(Q.Fork,[42,41]),new Q(Q.End,new T(T.Stuffing)),new Q(Q.Fork,[43,44]),new Q(Q.End,new T(T.Invalid)),new Q(Q.Fork,[45,46]),new Q(Q.End,new T(T.Valid,[new R(R.Inter4Vq),false,false])),new Q(Q.Fork,[47,50]),new Q(Q.Fork,[48,49]),new Q(Q.End,new T(T.Valid,[new R(R.Inter4Vq),false,true])),new Q(Q.End,new T(T.Invalid)),new Q(Q.Fork,[51,52]),new Q(Q.End,new T(T.Valid,[new R(R.Inter4Vq),true,false])),new Q(Q.End,new T(T.Valid,[new R(R.Inter4Vq),true,true]))];var W3=[new Q(Q.Fork,[1,2]),new Q(Q.End,[false,false]),new Q(Q.Fork,[3,4]),new Q(Q.End,[false,true]),new Q(Q.End,[true,true])];function fn7(_){var a=_.readBits(1)==1,b=_.readBits(1)==1,c=_.readBits(1)==1,d=_.readBits(1)==1,e=_.readBits(1)==1,f=_.readBits(1)==1;return new K([a,b,c,d],e,f)};var W4=[new Q(Q.Fork,[1,24]),new Q(Q.Fork,[2,17]),new Q(Q.Fork,[3,12]),new Q(Q.Fork,[4,9]),new Q(Q.Fork,[5,6]),new Q(Q.End,null),new Q(Q.Fork,[7,8]),new Q(Q.End,[false,true,true,false]),new Q(Q.End,[true,false,false,true]),new Q(Q.Fork,[10,11]),new Q(Q.End,[true,false,false,false]),new Q(Q.End,[false,true,false,false]),new Q(Q.Fork,[13,16]),new Q(Q.Fork,[14,15]),new Q(Q.End,[false,false,true,false]),new Q(Q.End,[false,false,false,true]),new Q(Q.End,[false,false,false,false]),new Q(Q.Fork,[18,21]),new Q(Q.Fork,[19,20]),new Q(Q.End,[true,true,false,false]),new Q(Q.End,[true,false,true,false]),new Q(Q.Fork,[22,23]),new Q(Q.End,[true,true,true,false]),new Q(Q.End,[false,true,false,true]),new Q(Q.Fork,[25,32]),new Q(Q.Fork,[26,29]),new Q(Q.Fork,[27,28]),new Q(Q.End,[true,true,false,true]),new Q(Q.End,[false,false,true,true]),new Q(Q.Fork,[30,31]),new Q(Q.End,[true,false,true,true]),new Q(Q.End,[false,true,true,true]),new Q(Q.End,[true,true,true,true])];function decode_dquant(_){switch(_.readBits(2)){case 0:return -1;case 1:return -2;case 2:return 1;case 3:return 2;default:throw new Error("InternalDecoderError")}};var W5=[new Q(Q.Fork,[2,1]),new Q(Q.End,0.0),new Q(Q.Fork,[6,3]),new Q(Q.Fork,[4,5]),new Q(Q.End,0.5),new Q(Q.End,-0.5),new Q(Q.Fork,[10,7]),new Q(Q.Fork,[8,9]),new Q(Q.End,1.0),new Q(Q.End,-1.0),new Q(Q.Fork,[14,11]),new Q(Q.Fork,[12,13]),new Q(Q.End,1.5),new Q(Q.End,-1.5),new Q(Q.Fork,[26,15]),new Q(Q.Fork,[19,16]),new Q(Q.Fork,[17,18]),new Q(Q.End,2.0),new Q(Q.End,-2.0),new Q(Q.Fork,[23,20]),new Q(Q.Fork,[21,22]),new Q(Q.End,2.5),new Q(Q.End,-2.5),new Q(Q.Fork,[24,25]),new Q(Q.End,3.0),new Q(Q.End,-3.0),new Q(Q.Fork,[50,27]),new Q(Q.Fork,[31,28]),new Q(Q.Fork,[29,30]),new Q(Q.End,3.5),new Q(Q.End,-3.5),new Q(Q.Fork,[39,32]),new Q(Q.Fork,[36,33]),new Q(Q.Fork,[34,35]),new Q(Q.End,4.0),new Q(Q.End,-4.0),new Q(Q.Fork,[37,38]),new Q(Q.End,4.5),new Q(Q.End,-4.5),new Q(Q.Fork,[43,40]),new Q(Q.Fork,[41,42]),new Q(Q.End,5.0),new Q(Q.End,-5.0),new Q(Q.Fork,[47,44]),new Q(Q.Fork,[45,46]),new Q(Q.End,5.5),new Q(Q.End,-5.5),new Q(Q.Fork,[48,49]),new Q(Q.End,6.0),new Q(Q.End,-6.0),new Q(Q.Fork,[82,51]),new Q(Q.Fork,[67,52]),new Q(Q.Fork,[60,53]),new Q(Q.Fork,[57,54]),new Q(Q.Fork,[55,56]),new Q(Q.End,6.5),new Q(Q.End,-6.5),new Q(Q.Fork,[58,59]),new Q(Q.End,7.0),new Q(Q.End,-7.0),new Q(Q.Fork,[64,61]),new Q(Q.Fork,[62,63]),new Q(Q.End,7.5),new Q(Q.End,-7.5),new Q(Q.Fork,[65,66]),new Q(Q.End,8.0),new Q(Q.End,-8.0),new Q(Q.Fork,[75,68]),new Q(Q.Fork,[72,69]),new Q(Q.Fork,[70,71]),new Q(Q.End,8.5),new Q(Q.End,-8.5),new Q(Q.Fork,[73,74]),new Q(Q.End,9.0),new Q(Q.End,-9.0),new Q(Q.Fork,[79,76]),new Q(Q.Fork,[77,78]),new Q(Q.End,9.5),new Q(Q.End,-9.5),new Q(Q.Fork,[80,81]),new Q(Q.End,10.0),new Q(Q.End,-10.0),new Q(Q.Fork,[98,83]),new Q(Q.Fork,[91,84]),new Q(Q.Fork,[88,85]),new Q(Q.Fork,[86,87]),new Q(Q.End,10.5),new Q(Q.End,-10.5),new Q(Q.Fork,[89,90]),new Q(Q.End,11.0),new Q(Q.End,-11.0),new Q(Q.Fork,[95,92]),new Q(Q.Fork,[93,94]),new Q(Q.End,11.5),new Q(Q.End,-11.5),new Q(Q.Fork,[96,97]),new Q(Q.End,12.0),new Q(Q.End,-12.0),new Q(Q.Fork,[114,99]),new Q(Q.Fork,[107,100]),new Q(Q.Fork,[104,101]),new Q(Q.Fork,[102,103]),new Q(Q.End,12.5),new Q(Q.End,-12.5),new Q(Q.Fork,[105,106]),new Q(Q.End,13.0),new Q(Q.End,-13.0),new Q(Q.Fork,[111,108]),new Q(Q.Fork,[109,110]),new Q(Q.End,13.5),new Q(Q.End,-13.5),new Q(Q.Fork,[112,113]),new Q(Q.End,14.0),new Q(Q.End,-14.0),new Q(Q.Fork,[122,115]),new Q(Q.Fork,[119,116]),new Q(Q.Fork,[117,118]),new Q(Q.End,14.5),new Q(Q.End,-14.5),new Q(Q.Fork,[120,121]),new Q(Q.End,15.0),new Q(Q.End,-15.0),new Q(Q.Fork,[129,123]),new Q(Q.Fork,[127,124]),new Q(Q.Fork,[125,126]),new Q(Q.End,15.5),new Q(Q.End,-15.5),new Q(Q.Fork,[129,128]),new Q(Q.End,-16.0),new Q(Q.End,null)];function fn8(_,a,b){if(b.UNRESTRICTED_MOTION_VECTORS&&a.has_plusptype){var x=_.read_umv(),y=_.read_umv();return new M(x,y)}else{var c=_.readVLC(W5),d=_.readVLC(W5);if(c===null||d===null)throw new Error("InvalidMvd");var x=L.from(c),y=L.from(d);return new M(x,y)}};function fn9(_,a,b){return _.withTransaction(function(_){var c=0;if(a.picture_type.type==F.IFrame)c=0;else c=_.readBits(1);if(c==0){var d=null,e=a.picture_type;switch(e.type){case F.IFrame:d=_.readVLC(W1);break;case F.PFrame:d=_.readVLC(W2);break;default:throw new Error("UnimplementedDecoding")}var f=null,g=null,h=null;switch(d.type){case T.Stuffing:return new S(S.Stuffing);case T.Invalid:throw new Error("InvalidMacroblockHeader");case T.Valid:f=d.value[0],g=d.value[1],h=d.value[2];break}var i=null,j=null;if(e.type==F.PbFrame){var v=_.readVLC(W3);i=v[0],j=v[1]}else i=false,j=false;var k=null;if(f.is_intra()){var l=_.readVLC(W4);if(l===null)throw new Error("InvalidMacroblockCodedBits");k=l}else{var l=_.readVLC(W4);if(l===null)throw new Error("InvalidMacroblockCodedBits");k=[!l[0],!l[1],!l[2],!l[3]]}var m=null;if(i)m=fn7(_);var n=null;if(b.MODIFIED_QUANTIZATION)throw new Error("UnimplementedDecoding");else if(f.has_quantizer())n=decode_dquant(_);var o=null;if(f.is_inter()||e.is_any_pbframe())o=fn8(_,a,b);var p=null;if(f.has_fourvec()){var s=fn8(_,a,b),t=fn8(_,a,b),u=fn8(_,a,b);p=[s,t,u]}var q=null;if(j){var r=fn8(_,a,b),s=fn8(_,a,b),t=fn8(_,a,b),u=fn8(_,a,b);q=[r,s,t,u]}return new S(S.Coded,{mb_type:f,coded_block_pattern:{codes_luma:k,codes_chroma_b:g,codes_chroma_r:h},coded_block_pattern_b:m,d_quantizer:n,motion_vector:o,addl_motion_vectors:p,motion_vectors_b:q})}else return new S(S.Uncoded)})};var U=function(a,b){this.type=a,this.value=b};U.EscapeToLong=1,U.Run=2;var W6=[new Q(Q.Fork,[8,1]),new Q(Q.Fork,[2,3]),new Q(Q.End,new U(U.Run,{last:false,run:0,level:1})),new Q(Q.Fork,[4,5]),new Q(Q.End,new U(U.Run,{last:false,run:1,level:1})),new Q(Q.Fork,[6,7]),new Q(Q.End,new U(U.Run,{last:false,run:2,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:2})),new Q(Q.Fork,[28,9]),new Q(Q.Fork,[15,10]),new Q(Q.Fork,[12,11]),new Q(Q.End,new U(U.Run,{last:true,run:0,level:1})),new Q(Q.Fork,[13,14]),new Q(Q.End,new U(U.Run,{last:false,run:4,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:3,level:1})),new Q(Q.Fork,[16,23]),new Q(Q.Fork,[17,20]),new Q(Q.Fork,[18,19]),new Q(Q.End,new U(U.Run,{last:false,run:9,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:8,level:1})),new Q(Q.Fork,[21,22]),new Q(Q.End,new U(U.Run,{last:false,run:7,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:6,level:1})),new Q(Q.Fork,[25,24]),new Q(Q.End,new U(U.Run,{last:false,run:5,level:1})),new Q(Q.Fork,[26,27]),new Q(Q.End,new U(U.Run,{last:false,run:1,level:2})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:3})),new Q(Q.Fork,[52,29]),new Q(Q.Fork,[37,30]),new Q(Q.Fork,[31,34]),new Q(Q.Fork,[32,33]),new Q(Q.End,new U(U.Run,{last:true,run:4,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:3,level:1})),new Q(Q.Fork,[35,36]),new Q(Q.End,new U(U.Run,{last:true,run:2,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:1,level:1})),new Q(Q.Fork,[38,45]),new Q(Q.Fork,[39,42]),new Q(Q.Fork,[40,41]),new Q(Q.End,new U(U.Run,{last:true,run:8,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:7,level:1})),new Q(Q.Fork,[43,44]),new Q(Q.End,new U(U.Run,{last:true,run:6,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:5,level:1})),new Q(Q.Fork,[46,49]),new Q(Q.Fork,[47,48]),new Q(Q.End,new U(U.Run,{last:false,run:12,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:11,level:1})),new Q(Q.Fork,[50,51]),new Q(Q.End,new U(U.Run,{last:false,run:10,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:4})),new Q(Q.Fork,[90,53]),new Q(Q.Fork,[69,54]),new Q(Q.Fork,[55,62]),new Q(Q.Fork,[56,59]),new Q(Q.Fork,[57,58]),new Q(Q.End,new U(U.Run,{last:true,run:11,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:10,level:1})),new Q(Q.Fork,[60,61]),new Q(Q.End,new U(U.Run,{last:true,run:9,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:14,level:1})),new Q(Q.Fork,[63,66]),new Q(Q.Fork,[64,65]),new Q(Q.End,new U(U.Run,{last:false,run:13,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:2,level:2})),new Q(Q.Fork,[67,68]),new Q(Q.End,new U(U.Run,{last:false,run:1,level:3})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:5})),new Q(Q.Fork,[77,70]),new Q(Q.Fork,[71,74]),new Q(Q.Fork,[72,73]),new Q(Q.End,new U(U.Run,{last:true,run:15,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:14,level:1})),new Q(Q.Fork,[75,76]),new Q(Q.End,new U(U.Run,{last:true,run:13,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:12,level:1})),new Q(Q.Fork,[78,85]),new Q(Q.Fork,[79,82]),new Q(Q.Fork,[80,81]),new Q(Q.End,new U(U.Run,{last:false,run:16,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:15,level:1})),new Q(Q.Fork,[83,84]),new Q(Q.End,new U(U.Run,{last:false,run:4,level:2})),new Q(Q.End,new U(U.Run,{last:false,run:3,level:2})),new Q(Q.Fork,[86,89]),new Q(Q.Fork,[87,88]),new Q(Q.End,new U(U.Run,{last:false,run:0,level:7})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:6})),new Q(Q.End,new U(U.Run,{last:true,run:16,level:1})),new Q(Q.Fork,[124,91]),new Q(Q.Fork,[92,109]),new Q(Q.Fork,[93,102]),new Q(Q.Fork,[94,99]),new Q(Q.Fork,[95,98]),new Q(Q.Fork,[96,97]),new Q(Q.End,new U(U.Run,{last:false,run:0,level:9})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:8})),new Q(Q.End,new U(U.Run,{last:true,run:24,level:1})),new Q(Q.Fork,[100,101]),new Q(Q.End,new U(U.Run,{last:true,run:23,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:22,level:1})),new Q(Q.Fork,[103,106]),new Q(Q.Fork,[104,105]),new Q(Q.End,new U(U.Run,{last:true,run:21,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:20,level:1})),new Q(Q.Fork,[107,108]),new Q(Q.End,new U(U.Run,{last:true,run:19,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:18,level:1})),new Q(Q.Fork,[110,117]),new Q(Q.Fork,[111,114]),new Q(Q.Fork,[112,113]),new Q(Q.End,new U(U.Run,{last:true,run:17,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:0,level:2})),new Q(Q.Fork,[115,116]),new Q(Q.End,new U(U.Run,{last:false,run:22,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:21,level:1})),new Q(Q.Fork,[118,121]),new Q(Q.Fork,[119,120]),new Q(Q.End,new U(U.Run,{last:false,run:20,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:19,level:1})),new Q(Q.Fork,[122,123]),new Q(Q.End,new U(U.Run,{last:false,run:18,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:17,level:1})),new Q(Q.Fork,[174,125]),new Q(Q.Fork,[127,126]),new Q(Q.End,new U(U.EscapeToLong)),new Q(Q.Fork,[128,143]),new Q(Q.Fork,[129,136]),new Q(Q.Fork,[130,133]),new Q(Q.Fork,[131,132]),new Q(Q.End,new U(U.Run,{last:false,run:0,level:12})),new Q(Q.End,new U(U.Run,{last:false,run:1,level:5})),new Q(Q.Fork,[134,135]),new Q(Q.End,new U(U.Run,{last:false,run:23,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:24,level:1})),new Q(Q.Fork,[137,140]),new Q(Q.Fork,[138,139]),new Q(Q.End,new U(U.Run,{last:true,run:29,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:30,level:1})),new Q(Q.Fork,[141,142]),new Q(Q.End,new U(U.Run,{last:true,run:31,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:32,level:1})),new Q(Q.Fork,[144,159]),new Q(Q.Fork,[145,152]),new Q(Q.Fork,[146,149]),new Q(Q.Fork,[147,148]),new Q(Q.End,new U(U.Run,{last:false,run:1,level:6})),new Q(Q.End,new U(U.Run,{last:false,run:2,level:4})),new Q(Q.Fork,[150,151]),new Q(Q.End,new U(U.Run,{last:false,run:4,level:3})),new Q(Q.End,new U(U.Run,{last:false,run:5,level:3})),new Q(Q.Fork,[153,156]),new Q(Q.Fork,[154,155]),new Q(Q.End,new U(U.Run,{last:false,run:6,level:3})),new Q(Q.End,new U(U.Run,{last:false,run:10,level:2})),new Q(Q.Fork,[157,158]),new Q(Q.End,new U(U.Run,{last:false,run:25,level:1})),new Q(Q.End,new U(U.Run,{last:false,run:26,level:1})),new Q(Q.Fork,[160,167]),new Q(Q.Fork,[161,164]),new Q(Q.Fork,[162,163]),new Q(Q.End,new U(U.Run,{last:true,run:33,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:34,level:1})),new Q(Q.Fork,[165,166]),new Q(Q.End,new U(U.Run,{last:true,run:35,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:36,level:1})),new Q(Q.Fork,[168,171]),new Q(Q.Fork,[169,170]),new Q(Q.End,new U(U.Run,{last:true,run:37,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:38,level:1})),new Q(Q.Fork,[172,173]),new Q(Q.End,new U(U.Run,{last:true,run:39,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:40,level:1})),new Q(Q.Fork,[190,175]),new Q(Q.Fork,[176,183]),new Q(Q.Fork,[177,180]),new Q(Q.Fork,[178,179]),new Q(Q.End,new U(U.Run,{last:false,run:9,level:2})),new Q(Q.End,new U(U.Run,{last:false,run:8,level:2})),new Q(Q.Fork,[181,182]),new Q(Q.End,new U(U.Run,{last:false,run:7,level:2})),new Q(Q.End,new U(U.Run,{last:false,run:6,level:2})),new Q(Q.Fork,[184,187]),new Q(Q.Fork,[185,186]),new Q(Q.End,new U(U.Run,{last:false,run:5,level:2})),new Q(Q.End,new U(U.Run,{last:false,run:3,level:3})),new Q(Q.Fork,[188,189]),new Q(Q.End,new U(U.Run,{last:false,run:2,level:3})),new Q(Q.End,new U(U.Run,{last:false,run:1,level:4})),new Q(Q.Fork,[198,191]),new Q(Q.Fork,[192,195]),new Q(Q.Fork,[193,194]),new Q(Q.End,new U(U.Run,{last:true,run:28,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:27,level:1})),new Q(Q.Fork,[196,197]),new Q(Q.End,new U(U.Run,{last:true,run:26,level:1})),new Q(Q.End,new U(U.Run,{last:true,run:25,level:1})),new Q(Q.Fork,[206,199]),new Q(Q.Fork,[200,203]),new Q(Q.Fork,[201,202]),new Q(Q.End,new U(U.Run,{last:true,run:1,level:2})),new Q(Q.End,new U(U.Run,{last:true,run:0,level:3})),new Q(Q.Fork,[204,205]),new Q(Q.End,new U(U.Run,{last:false,run:0,level:11})),new Q(Q.End,new U(U.Run,{last:false,run:0,level:10})),new Q(Q.End,null)];function fna(_,a,b,c,d,e){return _.withTransaction(function(_){var f=null;if(d.is_intra()){f=N.from_u8(_.readUint8());if(f===null)throw new Error("InvalidIntraDc")}var g=[];while(e){var h=_.readVLC(W6);if(h===null)throw new Error("InvalidShortCoefficient");switch(h.type){case U.EscapeToLong:var i=null;if(a.sorensonSpark&&(b.version==1)){if(_.readBits(1)==1)i=11;else i=7}else i=8;var j=_.readBits(1)==1,k=_.readBits(6),l=_.readSignedBits(i);if(l==0)throw new Error("InvalidLongCoefficient");g.push(new O(false,k,l));e=!j;break;case U.Run:var m=h.value,n=_.readBits(1);if(n==0)g.push(new O(true,m.run,m.level));else g.push(new O(true,m.run,-m.level));e=!m.last;break}}return new P(f,g)})};var fnb=function(_){if(_>0)return 1;else if(_==0)return 0;else return -1};var W7=[[0,0],[1,0],[0,1],[0,2],[1,1],[2,0],[3,0],[2,1],[1,2],[0,3],[0,4],[1,3],[2,2],[3,1],[4,0],[5,0],[4,1],[3,2],[2,3],[1,4],[0,5],[0,6],[1,5],[2,4],[3,3],[4,2],[5,1],[6,0],[7,0],[6,1],[5,2],[4,3],[3,4],[2,5],[1,6],[0,7],[1,7],[2,6],[3,5],[4,4],[5,3],[6,2],[7,1],[7,2],[6,3],[5,4],[4,5],[3,6],[2,7],[3,7],[4,6],[5,5],[6,4],[7,3],[7,4],[6,5],[5,6],[4,7],[5,7],[6,6],[7,5],[7,6],[6,7],[7,7]];function fnc(a,b,c,d,e){var f=(c[0]/8)+((c[1]/8)*d);if(a.tcoef.length==0){if(a.intradc){var g=a.intradc.into_level();if(g==0)b[f]=new G(G.Zero);else b[f]=new G(G.Dc,g)}else b[f]=new G(G.Zero)}else{var g=[new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8)],h=true,j=true,k=0;if(a.intradc)g[0][0]=a.intradc.into_level(),k+=1;for(var i=0;i<a.tcoef.length;i++){var l=a.tcoef[i];k+=l.run;if(k>=W7.length)return;var m=W7[k],n=e*((2*Math.abs(l.level))+1),o=null;if(e%2==1)o=0;else o=-1;var p=Math.max(Math.min(fnb(l.level)*(n+o),2047),-2048);g[m[1]][m[0]]=p;k+=1;if(p!=0.0){if(m[1]>0)h=false;if(m[0]>0)j=false}}if((h==true)&&(j==true)){if(g[0][0]==0)b[f]=new G(G.Zero);else b[f]=new G(G.Dc,g[0][0])}else if((h==true)&&(j==false))b[f]=new G(G.Horiz,g[0]);else if((h==false)&&(j==true)){var r=new Float32Array(8);r[0]=g[0][0],r[1]=g[1][0],r[2]=g[2][0],r[3]=g[3][0],r[4]=g[4][0],r[5]=g[5][0],r[6]=g[6][0],r[7]=g[7][0],b[f]=new G(G.Vert,r)}else if((h==false)&&(j==false))b[f]=new G(G.Full,g)}};function fnd(_,a,b,c){var d=fni(c[0],0,a-1),e=fni(c[1],0,b-1);return _[d+(e*a)]};function fne(a,b,c){if(c)return(((a+b+1)/2)<<24)>>>24;else return(a<<24)>>>24};function fnf(_,a,b){return(_>=a)&&(_<=b)};function fng(a,b,c,d,e){var g=d.into_lerp_parameters();var f=c[0]+g[0][0],h=c[1]+g[1][0],k=(a.length/b)|0;var l=fni((b-c[0]),0,8),m=fni((k-c[1]),0,8);if(!g[0][1]&&!g[1][1]){if(l==8&&m==8&&fnf(f,0,b-8)&&fnf(h,0,k-8)){for(var j=0;j<8;j++){var n=f+((h+j)*b),o=c[0]+(c[1]+j)*b;for(var _=0;_<8;_++)e[o+_]=a[n+_]}}else{for(var _j=0;_j<m;_j+=1){var j=_j,v=_j+h;for(var _i=0;_i<l;_i+=1){var i=_i,u=_i+f;e[c[0]+i+((c[1]+j)*b)]=fnd(a,b,k,[u,v])}}}}else{for(var _j=0;_j<m;_j+=1){var j=_j,v=_j+h;for(var _i=0;_i<l;_i+=1){var i=_i,u=_i+f;var n=fnd(a,b,k,[u,v]),o=fnd(a,b,k,[u+1,v]),p=fnd(a,b,k,[u,v+1]),q=fnd(a,b,k,[u+1,v+1]);if(g[0][1]&&g[1][1]){var r=(((n+o+p+q+2)/4)<<24)>>>24;e[c[0]+i+((c[1]+j)*b)]=r}else{var r=fne(n,o,g[0][1]),s=fne(p,q,g[0][1]);e[c[0]+i+((c[1]+j)*b)]=fne(r,s,g[1][1])}}}}};function fnh(a,b,c,d,e){for(var i=0;i<a.length;i++){var f=a[i],g=c[i];if(f.is_inter()){if(!b)throw new Error("UncodedIFrameBlocks");var h=b.luma_samples_per_row(),j=[Math.floor(i%d)*16,Math.floor(i/d)*16];fng(b.as_luma(),h,j,g[0],e.as_luma_mut());fng(b.as_luma(),h,[j[0]+8,j[1]],g[1],e.as_luma_mut());fng(b.as_luma(),h,[j[0],j[1]+8],g[2],e.as_luma_mut());fng(b.as_luma(),h,[j[0]+8,j[1]+8],g[3],e.as_luma_mut());var k=g[0].add(g[1].add(g[2].add(g[3]))).average_sum_of_mvs(),l=b.chroma_samples_per_row,m=[Math.floor(i%d)*8,Math.floor(i/d)*8];fng(b.as_chroma_b(),l,[m[0],m[1]],k,e.as_chroma_b_mut());fng(b.as_chroma_r(),l,[m[0],m[1]],k,e.as_chroma_r_mut())}}};function fni(_,a,b){return Math.max(Math.min(_,b),a)};var W8=[new Float32Array([0.70710677,0.70710677,0.70710677,0.70710677,0.70710677,0.70710677,0.70710677,0.70710677]),new Float32Array([0.98078525,0.8314696,0.5555702,0.19509023,-0.19509032,-0.55557036,-0.83146966,-0.9807853]),new Float32Array([0.9238795,0.38268343,-0.38268352,-0.9238796,-0.9238795,-0.38268313,0.3826836,0.92387956]),new Float32Array([0.8314696,-0.19509032,-0.9807853,-0.55557,0.55557007,0.98078525,0.19509007,-0.8314698]),new Float32Array([0.70710677,-0.70710677,-0.70710665,0.707107,0.70710677,-0.70710725,-0.70710653,0.7071068]),new Float32Array([0.5555702,-0.9807853,0.19509041,0.83146936,-0.8314698,-0.19508928,0.9807853,-0.55557007]),new Float32Array([0.38268343,-0.9238795,0.92387974,-0.3826839,-0.38268384,0.9238793,-0.92387974,0.3826839]),new Float32Array([0.19509023,-0.55557,0.83146936,-0.9807852,0.98078525,-0.83147013,0.55557114,-0.19508967])];function fnj(a,b){for(var i=0;i<b.length;i++){b[i]=0;for(var c=0;c<8;c++)b[i]+=a[c]*W8[c][i]}};var c1=[new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8)];var c2=[new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8),new Float32Array(8)];function fnk(a,c,d,e){var f=(c.length/e)|0,g=(a.length/d)|0;for(var h=0;h<g;h++){for(var j=0;j<d;j++){var k=j+(h*d);if(k>=a.length)continue;var l=fni((e-j*8),0,8),m=fni((f-h*8),0,8),b=a[k];switch(b.type){case G.Zero:break;case G.Dc:var n=b.value;var o=fni((n*0.5/4.0+fnb(n)*0.5)|0,-256,255);for(var u=0;u<m;u++)for(var v=0;v<l;v++){var x=j*8+v,y=h*8+u;var p=c[x+(y*e)];c[x+(y*e)]=fni(o+p,0,255);}break;case G.Horiz:var n=b.value;fnj(n,c1[0]);for(var u=0;u<m;u++){var q=c1[0];for(var v=0;v<l;v++){var r=q[v],x=j*8+v,y=h*8+u;var o=fni((r*W8[0][0]/4.0+fnb(r)*0.5)|0,-256,255);var p=c[x+(y*e)];c[x+(y*e)]=fni((o+p),0,255)}}break;case G.Vert:var n=b.value;fnj(n,c1[0]);var q=c1[0];for(var u=0;u<m;u++){var r=q[u];for(var v=0;v<l;v++){var x=j*8+v,y=h*8+u,o=fni((r*W8[0][0]/4.0+fnb(r)*0.5)|0,-256,255);var p=c[x+(y*e)];c[x+(y*e)]=fni((o+p),0,255)}}break;case G.Full:var n=b.value;for(var t=0;t<8;t++){fnj(n[t],c2[t]);for(var i=0;i<c1.length;i++)c1[i][t]=c2[t][i];};for(var t=0;t<8;t++)fnj(c1[t],c2[t]);for(var v=0;v<l;v++){var s=c2[v];for(var u=0;u<m;u++){var r=s[u],x=j*8+v,y=h*8+u;var o=fni((r/4.0+fnb(r)*0.5)|0,-256,255);var p=c[x+(y*e)];c[x+(y*e)]=fni((o+p),0,255)}}break}}}};function fnl(a,b,c,d){var e=a.length;var f=e%c,g=null;switch(d){case 0:case 2:if(f==0)g=M.zero();else g=a[e-1][d+1];break;case 1:case 3:g=b[d-1];break;default:throw new Error("unreachable")}var h=(e/c)|0;var i=(fn1(h,1)*c)+f,j=null;switch(d){case 0:case 1:if(h==0)j=g;else{var r=a[i];if(r)j=r[d+2];else j=g}break;case 2:case 3:j=b[0];break;default:throw new Error("unreachable")}var k=f==fn1(c,1),l=null;switch(d){case 0:case 1:if(k)l=M.zero();else{if(h==0)l=g;else{var r=a[i+1];if(r)l=r[2];else l=g}}break;case 2:case 3:l=b[1];break;default:throw new Error("unreachable")}return g.median_of(j,l)};function fnm(a,b,c,d,e){var f=L.STANDARD_RANGE,g=new L((d.n+c.n)|0);if(b.UNRESTRICTED_MOTION_VECTORS&&!a.as_header().has_plusptype){if(c.is_mv_within_range(L.STANDARD_RANGE))return g;else f=L.EXTENDED_RANGE}else{var h=a.as_header().motion_vector_range;if(h)h=h.type==D.Extended;if(b.UNRESTRICTED_MOTION_VECTORS&&h)console.log(a.format)};if(!g.is_mv_within_range(f))g=new L((d.invert().n+c.n)|0);return g};function fno(a,b,c,d){var e=d.n1,f=d.n2,g=c.n1,h=c.n2;var i=fnm(a,b,g,e,true),j=fnm(a,b,h,f,false);return new M(i,j)};function fnp(_,a){return _.get(a)};var V=function(_){this.decoderOptions=_,this.last_picture=null,this.reference_picture=null,this.running_options=H.empty(),this.reference_states=new Map()};V.prototype.isSorenson=function(){return this.decoderOptions.sorensonSpark};V.prototype.getLastPicture=function(){if(this.last_picture===null)return null;else return this.reference_states.get(this.last_picture)};V.prototype.getReferencePicture=function(){if(this.reference_picture===null)return null;else return this.reference_states.get(this.reference_picture)};V.prototype.cleanup_buffers=function(){var a=this.last_picture;var b=fnp(this.reference_states,a);var c=this.reference_picture;fnp(this.reference_states,c);this.reference_states=new Map();if(b)this.reference_states.set(a,b)};V.prototype.parsePicture=function(_,a){return fn5(_,this.decoderOptions,a)};V.prototype.decodeNextPicture=function(_){var a=this.parsePicture(_,this.getLastPicture()),b=null;if(a.has_plusptype&&a.has_opptype){console.log("has_plusptype has_opptype");b=a.options}else if(a.has_plusptype)console.log("has_plusptype");else b=a.options;var c=null;if(a.format)c=a.format;else if(a.picture_type.type==F.IFrame)throw new Error("PictureFormatMissing");else{var d=null,e=this.getLastPicture();if(e !== null)d=e.format;else throw new Error("PictureFormatMissing");c=d}var d=this.getReferencePicture(),e=c.intoWidthAndHeight();var f=Math.ceil(e[0]/16.0),g=Math.ceil(e[1]/16.0);var h=[f*16,g*16],j=a.quantizer,k=f*g,l=[],m=[],n=new J(a,c);var o=new Array(h[0]*h[1]/64),p=new Array(h[0]*h[1]/4/64),q=new Array(h[0]*h[1]/4/64);for(var i=0;i<o.length;i++)o[i]=new G(G.Zero);for(var i=0;i<p.length;i++)p[i]=new G(G.Zero);for(var i=0;i<q.length;i++)q[i]=new G(G.Zero);while((_.bitAva()>0)&&(m.length<k)){var r;try{r=fn9(_,n.as_header(),b)}catch(e){r=e.message};var s=[Math.floor(m.length%f)*16,Math.floor(m.length/f)*16],t=[];for(var i=0;i<4;i++)t.push(M.zero());var u=null,v=false;if(typeof r=="string"){if(fn2(r))break;else throw new Error(r)}else{switch(r.type){case S.Stuffing:v=true;break;case S.Uncoded:if(n.as_header().picture_type.type==F.IFrame)throw new Error("UncodedIFrameBlocks");u=new R(R.Inter);break;case S.Coded:var w=r.value;var x=j+((w.d_quantizer===null)? 0 :w.d_quantizer);j=fni(x,1,31);if(w.mb_type.is_inter()){var x=w.motion_vector;if(x===null)x=M.zero();var y=fnl(l,t,f,0);t[0]=fno(n,b,y,x);var y=w.addl_motion_vectors;if(y){var d1=fnl(l,t,f,1);t[1]=fno(n,b,d1,y[0]);var d2=fnl(l,t,f,2);t[2]=fno(n,b,d2,y[1]);var d3=fnl(l,t,f,3);t[3]=fno(n,b,d3,y[2])}else t[1]=t[0],t[2]=t[0],t[3]=t[0]}var x=fna(_,this.decoderOptions,n.as_header(),b,w.mb_type,w.coded_block_pattern.codes_luma[0]);fnc(x,o,s,h[0]/8,j);var x=fna(_,this.decoderOptions,n.as_header(),b,w.mb_type,w.coded_block_pattern.codes_luma[1]);fnc(x,o,[s[0]+8,s[1]],h[0]/8,j);var x=fna(_,this.decoderOptions,n.as_header(),b,w.mb_type,w.coded_block_pattern.codes_luma[2]);fnc(x,o,[s[0],s[1]+8],h[0]/8,j);var x=fna(_,this.decoderOptions,n.as_header(),b,w.mb_type,w.coded_block_pattern.codes_luma[3]);fnc(x,o,[s[0]+8,s[1]+8],h[0]/8,j);var x=fna(_,this.decoderOptions,n.as_header(),b,w.mb_type,w.coded_block_pattern.codes_chroma_b);fnc(x,p,[s[0]/2,s[1]/2],f,j);var x=fna(_,this.decoderOptions,n.as_header(),b,w.mb_type,w.coded_block_pattern.codes_chroma_r);fnc(x,q,[s[0]/2,s[1]/2],f,j);u=w.mb_type;break}if(v)continue}l.push(t);m.push(u)}while(l.length<k)l.push(M.zero());while(m.length<k)m.push(new R(R.Inter));fnh(m,d,l,f,n);fnk(o,n.as_luma_mut(),f*2,e[0]);var chroma_samples_per_row=n.chroma_samples_per_row;fnk(p,n.as_chroma_b_mut(),f,chroma_samples_per_row);fnk(q,n.as_chroma_r_mut(),f,chroma_samples_per_row);if(n.as_header().picture_type.type==F.IFrame)this.reference_picture=null;var r=n.as_header().temporal_reference;this.last_picture=r;if(!n.as_header().picture_type.is_disposable())this.reference_picture=r;this.reference_states.set(r,n);this.cleanup_buffers()};var Z=function(_){this.source=_,this.bitsRead=0};Z.prototype.readBits=function(_){var r=this.peekBits(_);return this.skipBits(_),r};Z.prototype.readSignedBits=function(_){var a=this.readBits(_),b=32-_;return(a<<b)>>b};Z.prototype.peekBits=function(_){if(_==0)return 0;var a=0,i=_,b=this.bitsRead;while(i--){if(_==0)break;var c=Math.floor(this.bitsRead/8);var d=this.bitsRead%8;if(c>=this.source.length)throw new Error("EndOfFile");var e=this.source[c];a<<=1,a|=((e>>(7-d))&0x1),this.bitsRead++}return this.bitsRead=b,a};Z.prototype.skipBits=function(_){this.bitsRead+=_};Z.prototype.readUint8=function(){return this.readBits(8)};Z.prototype.recognizeStartCode=function(_){return this.withLookahead(function(a){var b=a.realignmentBits(),c=0,d=a.peekBits(17);while(d!=1){if(!_&&c>b)return null;a.skipBits(1),c+=1,d=a.peekBits(17)}return c})};Z.prototype.realignmentBits=function(){return(8-(this.bitsRead%8))%8};Z.prototype.checkpoint=function(){return this.bitsRead};Z.prototype.readVLC=function(_){var a=0;while(true){var b=_[a];if(b){switch(b.type){case Q.End:return b.value;case Q.Fork:var c=this.readBits(1);if(c==0)a=b.value[0];else a=b.value[1];break}}else throw new Error("InternalDecoderError")}};Z.prototype.read_umv=function(){var a=this.readBits(1);if(a==1)return L.from_unit(0);var b=0,c=1;while(c<4096){var r=this.readBits(2);switch(r){case 0:return L.from_unit(b+c);case 2:return L.from_unit(-(b+c));case 1:b<<=1;c<<=1;break;case 3:b=b<<1|1;c<<=1;break}}throw new Error("InvalidMvd")};Z.prototype.bitAva=function(){return(this.source.length*8)-this.bitsRead};Z.prototype.rollback=function(_){if(_>(this.source.length*8))throw new Error("InternalDecoderError");this.bitsRead=_};Z.prototype.withTransaction=function(f){var a=this.checkpoint(),b;try{b=f(this)}catch(e){this.rollback(a);throw e}return b};Z.prototype.withTransactionUnion=function(f){var a=this.checkpoint(),b;try{b=f(this);if(b===null)this.rollback(a)}catch(e){this.rollback(a);throw e}return b};Z.prototype.withLookahead=function(f){var a=this.checkpoint(),b=f(this);return this.rollback(a),b};return{Reader:Z,State:V}}());
 /*
  * EAAQ2007
  *
  * NIHAV VP6 in javscript(ES5)
  */
+var AT_NIHAV_VP6=(function(){function fn0(_){if(!_)throw new Error("ValidationError")};function fn1(_){return(_<<24)>>>24};function fn3(_){return _>>>0};function fn2(_){return(_<<16)>>>16};var A=function(_){this.src=_,this.bytePos=0,this.bitPos=0};A.prototype.read=function(_){var a=0;while(_--)a<<=1,a|=this.readBit();return a};A.prototype.readBit=function(){var a=(this.src[this.bytePos]>>(7-this.bitPos++))&0x1;if(this.bitPos>7)this.bytePos++,this.bitPos=0;return a};A.prototype.read_bool=function(){return!!this.readBit()};A.prototype.tell=function(){return(this.bytePos*8)+this.bitPos};A.prototype.peek=function(_){var a=this.bytePos,b=this.bitPos,r=this.read(_);this.bytePos=a,this.bitPos=b;return r};A.prototype.skip=function(_){this.read(_)};A.prototype.read_huff=function(_){var a=this.peek(16);for(var i=0;i<_.codes.length;i++){var b=_.codes[i],c=_.bits[i];if(((a>>(16-c))>>>0)==b)return this.skip(c),i};throw new Error("InvalidData")};function fn4(_,xp,yp,bw,bh,dst,dstride,comp,i){var b=_.get_stride(comp),a=_.get_offset(comp),wh=_.get_dimensions(comp),_h=_.get_info().get_format().get_chromaton(comp).get_subsampling(),c=_.get_data();var d=c;var w,h;if(i==0)w=wh[0],h=wh[1];else{var wa=(i>_h[0])?(1<<(i-_h[0]))-1:0,ha=(i>_h[1])?(1<<(i-_h[1]))-1:0;w=(wh[0]+wa)-wa,h=(wh[1]+ha)-ha}for(var y=0;y<bh;y++){var f;if(y+yp<0)f=0;else if(y+yp>=h)f=h-1;else f=y+yp;for(var x=0;x<bw;x++){var e;if(x+xp<0)e=0;else if(x+xp>=w)e=w-1;else e=x+xp;dst[x+y*dstride]=d[a+e+f*b]}}};var MV=function(x,y){this.x=x,this.y=y};MV.prototype.add=function(_){return new MV(this.x+_.x,this.y+_.y)};MV.prototype.eq=function(_){return(this.x==_.x)&&(this.y==_.y)};var T1=new MV(0,0),T3=new Uint32Array([0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63]);var B=function(_){this.type=_};B.YCbCr=1,B.YIQ=2,B.YUVJ=3;var C=function(_,a){this.type=_,this.value=a};C.RGB=1,C.YUV=2,C.CMYK=3,C.HSV=4,C.LAB=5,C.XYZ=6;var D=function(_){this.h_ss=_.h_ss,this.v_ss=_.v_ss,this.packed=_.packed,this.depth=_.depth,this.shift=_.shift,this.comp_offs=_.comp_offs,this.next_elem=_.next_elem};D.prototype.get_subsampling=function(){return[this.h_ss,this.v_ss]};D.prototype.is_packed=function(){return this.packed};D.prototype.get_depth=function(){return this.depth};D.prototype.get_shift=function(){return this.shift};D.prototype.get_offset=function(){return this.comp_offs};D.prototype.get_step=function(){return this.next_elem};D.prototype.get_width=function(_){return(_+((1<<this.h_ss)-1))>>this.h_ss};D.prototype.get_height=function(_){return(_+((1<<this.v_ss)-1))>>this.v_ss};D.prototype.get_linesize=function(_){var d=this.depth;if(this.packed)return(this.get_width(_)*d+d-1)>>3;else return this.get_width(_)};var E=function(_){this.model=_.model,this.components=_.components,this.comp_info=_.comp_info,this.elem_size=_.elem_size,this.be=_.be,this.alpha=_.alpha,this.palette=_.palette};E.prototype.get_model=function(){return this.model};E.prototype.get_num_comp=function(){return this.components};E.prototype.get_chromaton=function(i){return this.comp_info[i]};E.prototype.is_be=function(){return this.be};E.prototype.has_alpha=function(){return this.alpha};E.prototype.is_paletted=function(){return this.palette};E.prototype.get_elem_size=function(){return this.elem_size};var T2=new E({model:new C(C.YUV,new B(B.YUVJ)),components:3,comp_info:[new D({h_ss:0,v_ss:0,packed:false,depth:8,shift:0,comp_offs:0,next_elem:1}),new D({h_ss:1,v_ss:1,packed:false,depth:8,shift:0,comp_offs:1,next_elem:1}),new D({h_ss:1,v_ss:1,packed:false,depth:8,shift:0,comp_offs:2,next_elem:1}),null,null],elem_size:0,be:false,alpha:false,palette:false});var F=function(w,h,a,b){this.width=w,this.height=h,this.flipped=a,this.format=b,this.bits=0};F.prototype.get_width=function(){return this.width};F.prototype.get_height=function(){return this.height};F.prototype.is_flipped=function(){return this.flipped};F.prototype.get_format=function(){return this.format};F.prototype.set_width=function(w){this.width=w};F.prototype.set_height=function(h){this.height=h};F.prototype.eq=function(_){return this.width==_.width&&this.height==_.height&&this.flipped==_.flipped};function fn5(_,a){var b=_.get_format().get_chromaton(a);if(b===null)return[0,0];var _h=b.get_subsampling();var w=(_.get_width()+((1<<_h[0])-1))>>_h[0],h=(_.get_height()+((1<<_h[1])-1))>>_h[1];return[w,h]};var G=function(_){this.info=_.info,this.data=_.data,this.offs=_.offs,this.strides=_.strides};G.prototype.get_num_refs=function(){return 1};G.prototype.get_info=function(){return this.info};G.prototype.get_data=function(){return this.data};G.prototype.get_dimensions=function(_){return fn5(this.info,_)};G.prototype.get_offset=function(_){if(_>=this.offs.length)return 0;else return this.offs[_]};G.prototype.get_stride=function(_){if(_>=this.strides.length)return 0;return this.strides[_]};G.prototype.cloned=function(){return new G({info:this.info,data:new Uint8Array(this.data.buffer.slice(0)),offs:this.offs,strides:this.strides})};var H=function(_,a){this.type=_,this.value=a};H.Video=1,H.Video16=2,H.Video32=3,H.VideoPacked=4,H.Data=5,H.None=6;H.prototype.get_vbuf=function(){return this.value};var T4=4;var J=function(_){this.width=_.width,this.height=_.height,this.flip=_.flip,this.stride=_.stride,this.offset=_.offset,this.components=_.components,this.data=_.data};J.from_video_buf=function(_){var a=_.get_info();var b=a.format.components;if(b>T4)return null;var w=new Uint32Array(T4),h=new Uint32Array(T4),s=new Uint32Array(T4),o=new Uint32Array(T4);for(var c=0;c<b;c++){var wh=_.get_dimensions(c);w[c]=wh[0],h[c]=wh[1],s[c]=_.get_stride(c),o[c]=_.get_offset(c)};var d=a.flipped;return new J({width:w,height:h,flip:d,stride:s,offset:o,components:b,data:_.data})};function fn6(_,a){var b=_.format,c=0,d=[],e=[];for(var i=0;i<b.get_num_comp();i++)if(!b.get_chromaton(i))throw new Error("AllocatorError::FormatError");var f=(1<<a)-1;var g=(_.width+f)-f,h=(_.height+f)-f,j=0,k=true,l=true;for(var i=0;i<b.get_num_comp();i++){var m=b.get_chromaton(i);if(!m)continue;var n=m;if(!n.is_packed())k=false;else if(((n.get_shift()+n.get_depth())&7)!=0)l=false;j=Math.max(j,n.get_depth())};var o=false;switch(b.get_elem_size()){case 2:case 4:o=true;break};o=!o;if(b.is_paletted())console.log("is_paletted");else if(!k){for(var i=0;i<b.get_num_comp();i++){var m=b.get_chromaton(i);if(!m)continue;var n=m;d.push(c);var p=n.get_linesize(g);var q=n.get_height(h);var r=p*q;var s=c+r;c=s;e.push(p)};if(j<=8){var p=new Uint8Array(c);var q=new G({data:p,info:_,offs:d,strides:e});return new H(H.Video,q)}else if(j<=16)console.log("16");else console.log("any")}else if(l||o)console.log("any");else console.log("none")};var K=function(_){this.pool=[],this.max_len=_,this.add_len=0};K.prototype.set_dec_bufs=function(_){this.add_len=_};K.prototype.reset=function(){this.pool=[]};K.prototype.prealloc_video=function(_,a){var b=this.max_len+this.add_len-this.pool.length;for(var _1=0;_1<b;_1++){var c=fn6(_,a);var d=c.value;this.pool.push(d)}};K.prototype.get_free=function(){for(var i=0;i<this.pool.length;i++){var e=this.pool[i];if(e.get_num_refs()==1)return e};return null};K.prototype.get_info=function(){if(this.pool.length)return this.pool[0].get_info();else return null};var L=function(){this.pool_u8=new K(0)};var V1=6,V2=8,V3=0,V4=3,V5=new Uint32Array([0,1,2,7,6,5,4]),V6=new Uint8Array([162,164]),V7=[new Uint8Array([247,210,135,68,138,220,239,246]),new Uint8Array([244,184,201,44,173,221,239,253])],V8=[new Uint8Array([225,146,172,147,214,39,156]),new Uint8Array([204,170,119,235,140,230,228])],V9=[new Uint8Array([198,197,196,146,198,204,169,142,130,136,149,149,191,249]),new Uint8Array([135,201,181,154,98,117,132,126,146,169,184,240,246,254])],VA=new Uint8Array([237,231]),VB=new Uint8Array([246,243]),VC=[new Uint8Array([253,253,254,254,254,254,254]),new Uint8Array([245,253,254,254,254,254,254])],VD=[new Uint8Array([254,254,254,254,254,250,250,252]),new Uint8Array([254,254,254,254,254,251,251,254])],VE=[new Uint8Array([146,255,181,207,232,243,238,251,244,250,249]),new Uint8Array([179,255,214,240,250,255,244,255,255,255,255])],VF=new Uint8Array([0,132,132,159,153,151,161,170,164,162,136,110,103,114,129,118,124,125,132,136,114,110,142,135,134,123,143,126,153,183,166,161,171,180,179,164,203,218,225,217,215,206,203,217,229,241,248,243,253,255,253,255,255,255,255,255,255,255,255,255,255,255,255,255]),VG=[new Uint8Array([219,246,238,249,232,239,249,255,248,253,239,244,241,248]),new Uint8Array([198,232,251,253,219,241,253,255,248,249,244,238,251,255])],VH=[[[new Uint8Array([227,246,230,247,244,255,255,255,255,255,255]),new Uint8Array([255,255,209,231,231,249,249,253,255,255,255]),new Uint8Array([255,255,225,242,241,251,253,255,255,255,255]),new Uint8Array([255,255,241,253,252,255,255,255,255,255,255]),new Uint8Array([255,255,248,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255])],[new Uint8Array([240,255,248,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,240,253,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255])]],[[new Uint8Array([206,203,227,239,247,255,253,255,255,255,255]),new Uint8Array([207,199,220,236,243,252,252,255,255,255,255]),new Uint8Array([212,219,230,243,244,253,252,255,255,255,255]),new Uint8Array([236,237,247,252,253,255,255,255,255,255,255]),new Uint8Array([240,240,248,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255])],[new Uint8Array([230,233,249,255,255,255,255,255,255,255,255]),new Uint8Array([238,238,250,255,255,255,255,255,255,255,255]),new Uint8Array([248,251,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255])]],[[new Uint8Array([225,239,227,231,244,253,243,255,255,253,255]),new Uint8Array([232,234,224,228,242,249,242,252,251,251,255]),new Uint8Array([235,249,238,240,251,255,249,255,253,253,255]),new Uint8Array([249,253,251,250,255,255,255,255,255,255,255]),new Uint8Array([251,250,249,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255])],[new Uint8Array([243,244,250,250,255,255,255,255,255,255,255]),new Uint8Array([249,248,250,253,255,255,255,255,255,255,255]),new Uint8Array([253,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255]),new Uint8Array([255,255,255,255,255,255,255,255,255,255,255])]]],VI=[[new Int16Array([122,133]),new Int16Array([133,51]),new Int16Array([142,-16])],[new Int16Array([0,1]),new Int16Array([0,1]),new Int16Array([0,1])],[new Int16Array([78,171]),new Int16Array([169,71]),new Int16Array([221,-30])],[new Int16Array([139,117]),new Int16Array([214,44]),new Int16Array([246,-3])],[new Int16Array([168,79]),new Int16Array([210,38]),new Int16Array([203,17])]],VJ=new Uint32Array([0,0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]),VK=[[new Int16Array([0,128,0,0]),new Int16Array([-3,122,9,0]),new Int16Array([-4,109,24,-1]),new Int16Array([-5,91,45,-3]),new Int16Array([-4,68,68,-4]),new Int16Array([-3,45,91,-5]),new Int16Array([-1,24,109,-4]),new Int16Array([0,9,122,-3])],[new Int16Array([0,128,0,0]),new Int16Array([-4,124,9,-1]),new Int16Array([-5,110,25,-2]),new Int16Array([-6,91,46,-3]),new Int16Array([-5,69,69,-5]),new Int16Array([-3,46,91,-6]),new Int16Array([-2,25,110,-5]),new Int16Array([-1,9,124,-4])],[new Int16Array([0,128,0,0]),new Int16Array([-4,123,10,-1]),new Int16Array([-6,110,26,-2]),new Int16Array([-7,92,47,-4]),new Int16Array([-6,70,70,-6]),new Int16Array([-4,47,92,-7]),new Int16Array([-2,26,110,-6]),new Int16Array([-1,10,123,-4])],[new Int16Array([0,128,0,0]),new Int16Array([-5,124,10,-1]),new Int16Array([-7,110,27,-2]),new Int16Array([-7,91,48,-4]),new Int16Array([-6,70,70,-6]),new Int16Array([-4,48,92,-8]),new Int16Array([-2,27,110,-7]),new Int16Array([-1,10,124,-5])],[new Int16Array([0,128,0,0]),new Int16Array([-6,124,11,-1]),new Int16Array([-8,111,28,-3]),new Int16Array([-8,92,49,-5]),new Int16Array([-7,71,71,-7]),new Int16Array([-5,49,92,-8]),new Int16Array([-3,28,111,-8]),new Int16Array([-1,11,124,-6])],[new Int16Array([0,128,0,0]),new Int16Array([-6,123,12,-1]),new Int16Array([-9,111,29,-3]),new Int16Array([-9,93,50,-6]),new Int16Array([-8,72,72,-8]),new Int16Array([-6,50,93,-9]),new Int16Array([-3,29,111,-9]),new Int16Array([-1,12,123,-6])],[new Int16Array([0,128,0,0]),new Int16Array([-7,124,12,-1]),new Int16Array([-10,111,30,-3]),new Int16Array([-10,93,51,-6]),new Int16Array([-9,73,73,-9]),new Int16Array([-6,51,93,-10]),new Int16Array([-3,30,111,-10]),new Int16Array([-1,12,124,-7])],[new Int16Array([0,128,0,0]),new Int16Array([-7,123,13,-1]),new Int16Array([-11,112,31,-4]),new Int16Array([-11,94,52,-7]),new Int16Array([-10,74,74,-10]),new Int16Array([-7,52,94,-11]),new Int16Array([-4,31,112,-11]),new Int16Array([-1,13,123,-7])],[new Int16Array([0,128,0,0]),new Int16Array([-8,124,13,-1]),new Int16Array([-12,112,32,-4]),new Int16Array([-12,94,53,-7]),new Int16Array([-10,74,74,-10]),new Int16Array([-7,53,94,-12]),new Int16Array([-4,32,112,-12]),new Int16Array([-1,13,124,-8])],[new Int16Array([0,128,0,0]),new Int16Array([-9,124,14,-1]),new Int16Array([-13,112,33,-4]),new Int16Array([-13,95,54,-8]),new Int16Array([-11,75,75,-11]),new Int16Array([-8,54,95,-13]),new Int16Array([-4,33,112,-13]),new Int16Array([-1,14,124,-9])],[new Int16Array([0,128,0,0]),new Int16Array([-9,123,15,-1]),new Int16Array([-14,113,34,-5]),new Int16Array([-14,95,55,-8]),new Int16Array([-12,76,76,-12]),new Int16Array([-8,55,95,-14]),new Int16Array([-5,34,112,-13]),new Int16Array([-1,15,123,-9])],[new Int16Array([0,128,0,0]),new Int16Array([-10,124,15,-1]),new Int16Array([-14,113,34,-5]),new Int16Array([-15,96,56,-9]),new Int16Array([-13,77,77,-13]),new Int16Array([-9,56,96,-15]),new Int16Array([-5,34,113,-14]),new Int16Array([-1,15,124,-10])],[new Int16Array([0,128,0,0]),new Int16Array([-10,123,16,-1]),new Int16Array([-15,113,35,-5]),new Int16Array([-16,98,56,-10]),new Int16Array([-14,78,78,-14]),new Int16Array([-10,56,98,-16]),new Int16Array([-5,35,113,-15]),new Int16Array([-1,16,123,-10])],[new Int16Array([0,128,0,0]),new Int16Array([-11,124,17,-2]),new Int16Array([-16,113,36,-5]),new Int16Array([-17,98,57,-10]),new Int16Array([-14,78,78,-14]),new Int16Array([-10,57,98,-17]),new Int16Array([-5,36,113,-16]),new Int16Array([-2,17,124,-11])],[new Int16Array([0,128,0,0]),new Int16Array([-12,125,17,-2]),new Int16Array([-17,114,37,-6]),new Int16Array([-18,99,58,-11]),new Int16Array([-15,79,79,-15]),new Int16Array([-11,58,99,-18]),new Int16Array([-6,37,114,-17]),new Int16Array([-2,17,125,-12])],[new Int16Array([0,128,0,0]),new Int16Array([-12,124,18,-2]),new Int16Array([-18,114,38,-6]),new Int16Array([-19,99,59,-11]),new Int16Array([-16,80,80,-16]),new Int16Array([-11,59,99,-19]),new Int16Array([-6,38,114,-18]),new Int16Array([-2,18,124,-12])],[new Int16Array([0,128,0,0]),new Int16Array([-4,118,16,-2]),new Int16Array([-7,106,34,-5]),new Int16Array([-8,90,53,-7]),new Int16Array([-8,72,72,-8]),new Int16Array([-7,53,90,-8]),new Int16Array([-5,34,106,-7]),new Int16Array([-2,16,118,-4])]],VL=new Uint32Array([0,0,1,1,1,2,2,2,2,2,2,3,3,4,4,4,5,5,5,5,6,6,7,7,7,7,7,8,8,9,9,9,9,9,9,10,10,11,11,11,11,11,11,12,12,12,12,12,12,13,13,13,13,13,14,14,14,14,15,15,15,15,15,15]),VO=new Uint32Array([0,1,0,1,1,2,5,3,2,2,2,2,4,7,8,10,9,7,5,4,2,3,5,6,8,9,11,12,13,12,11,10,9,7,5,4,6,7,9,11,12,12,13,13,14,12,11,9,7,9,11,12,14,14,14,15,13,11,13,15,15,15,15,15]),VT=new Uint8Array([1,2,3,4,5,11]);var AB=new E({model:new C(C.YUV,new B(B.YUVJ)),components:4,comp_info:[new D({h_ss:0,v_ss:0,packed:false,depth:8,shift:0,comp_offs:0,next_elem:1}),new D({h_ss:1,v_ss:1,packed:false,depth:8,shift:0,comp_offs:1,next_elem:1}),new D({h_ss:1,v_ss:1,packed:false,depth:8,shift:0,comp_offs:2,next_elem:1}),new D({h_ss:0,v_ss:0,packed:false,depth:8,shift:0,comp_offs:3,next_elem:1}),null],elem_size:0,be:false,alpha:true,palette:false});var VW=1,VX=2;var SA=function(_){this.type=_};SA.Intra=1,SA.InterNoMV=2,SA.InterMV=3,SA.InterNearest=4,SA.InterNear=5,SA.InterFourMV=6,SA.GoldenNoMV=7,SA.GoldenMV=8,SA.GoldenNearest=9,SA.GoldenNear=10;SA.prototype.is_intra=function(){return this.type==SA.Intra};SA.prototype.get_ref_id=function(){switch(this.type){case SA.Intra:return 0;case SA.InterNoMV:case SA.InterMV:case SA.InterNearest:case SA.InterNear:case SA.InterFourMV:return VW;default:return VX}};var SB=function(){this.lastframe=null,this.goldframe=null};SB.prototype.clear=function(){this.lastframe=null,this.goldframe=null};SB.prototype.add_frame=function(_){this.lastframe=null,this.lastframe=_};SB.prototype.add_golden_frame=function(_){this.goldframe=null,this.goldframe=_};SB.prototype.get_last=function(){return this.lastframe};SB.prototype.get_golden=function(){return this.goldframe};SB.prototype.has_refs=function(){return!!this.lastframe};var VY=new Int16Array([5,7,11,19,35,67]),VZ=[new Uint8Array([159,128,0,0,0,0,0,0,0,0,0,0]),new Uint8Array([165,145,128,0,0,0,0,0,0,0,0,0]),new Uint8Array([173,148,140,128,0,0,0,0,0,0,0,0]),new Uint8Array([176,155,140,135,128,0,0,0,0,0,0,0]),new Uint8Array([180,157,141,134,130,128,0,0,0,0,0,0]),new Uint8Array([254,254,243,230,196,177,153,140,133,130,129,128])],T5=new Uint8Array([8,7,6,6,5,5,5,5,4,4,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);var SC=function(_){if(_.length<3)throw new Error("DecoderError::ShortData");var a=fn3(fn3(_[0]<<24)|fn3(_[1]<<16)|fn3(_[2]<<8)|fn3(_[3]));this.src=_,this.pos=4,this.value=a,this.range=255,this.bits=8};SC.prototype.read_bool=function(){return this.read_prob(128)};SC.prototype.read_prob=function(_){this.renorm();var a=fn3(1+fn3((fn3(this.range-1)*fn3(_))>>8)),b;if(fn3(this.value)<fn3(a<<24))this.range=a,b=false;else this.range-=a,this.range=fn3(this.range),this.value-=fn3(a<<24),this.value=fn3(this.value),b=true;return b};SC.prototype.read_bits=function(_){var a=0;for(var i=0;i<_;i++)a=(a<<1)|fn3(this.read_prob(128)),a=fn3(a);return fn3(a)};SC.prototype.read_probability=function(){var _=this.read_bits(7);if(_==0)return 1;else return fn1(_<<1)};SC.prototype.renorm=function(){var a=T5[this.range];this.range<<=fn3(a),this.value<<=fn3(a),this.range=fn3(this.range),this.value=fn3(this.value),this.bits-=a;if((this.bits<=0)&&(this.pos<this.src.length))this.value|=this.src[this.pos]<<fn1(-this.bits),this.pos+=1,this.bits+=8};SC.prototype.skip_bytes=function(_){for(var i=0;i<_;i++){this.value<<=8;if(this.pos<this.src.length)this.value|=(this.src[this.pos]),this.pos+=1}};function fn7(a,b,c){return Math.max(Math.min((((a*b[0]+128)>>8)+b[1]),c),1)};var C1=64277,C2=60547,C3=54491,C4=46341,C5=36410,C6=25080,C7=12785;function fn8(a,b){return(a*b)>>16};var tmp=new Int32Array(64);function fn9(_){var a,b,c,d,e,f,g,h,i,j,k,l;for(i=0;i<64;i+=8)a=fn8(C1,(_[i+1]))+fn8(C7,_[i+7]),b=fn8(C7,(_[i+1]))-fn8(C1,_[i+7]),c=fn8(C3,(_[i+3]))+fn8(C5,_[i+5]),d=fn8(C3,(_[i+5]))-fn8(C5,_[i+3]),e=fn8(C4,a-c),f=fn8(C4,b-d),c=a+c,d=b+d,g=fn8(C4,(_[i]+_[i+4])),h=fn8(C4,(_[i]-_[i+4])),j=fn8(C2,(_[i+2]))+fn8(C6,(_[i+6])),k=fn8(C6,(_[i+2]))-fn8(C2,(_[i+6])),l=g-j,j=g+j,a=h+e,h=h-e,b=f-k,k=f+k,tmp[i]=j+c,tmp[i+1]=a+k,tmp[i+2]=a-k,tmp[i+3]=l+d,tmp[i+4]=l-d,tmp[i+5]=h+b,tmp[i+6]=h-b,tmp[i+7]=j-c;for(i=0;i<8;i++)a=fn8(C1,(tmp[8+i]))+fn8(C7,tmp[56+i]),b=fn8(C7,(tmp[8+i]))-fn8(C1,tmp[56+i]),c=fn8(C3,(tmp[24+i]))+fn8(C5,tmp[40+i]),d=fn8(C3,(tmp[40+i]))-fn8(C5,tmp[24+i]),e=fn8(C4,a-c),f=fn8(C4,b-d),c=a+c,d=b+d,g=fn8(C4,(tmp[i]+tmp[32+i]))+8,h=fn8(C4,(tmp[i]-tmp[32+i]))+8,j=fn8(C2,(tmp[16+i]))+fn8(C6,(tmp[48+i])),k=fn8(C6,(tmp[16+i]))-fn8(C2,(tmp[48+i])),l=g-j,j=g+j,a=h+e,h=h-e,b=f-k,k=f+k,_[i]=(j+c)>>4,_[8+i]=(a+k)>>4,_[16+i]=(a-k)>>4,_[24+i]=(l+d)>>4,_[32+i]=(l-d)>>4,_[40+i]=(h+b)>>4,_[48+i]=(h-b)>>4,_[56+i]=(j-c)>>4};function fna(_){var dc=(fn8(C4,fn8(C4,_[0]))+8)>>4;for(var i=0;i<64;i++)_[i]=dc};function fnb(_,bx,by,a,b){var c=b.data;fn9(_);var d=b.offset[a]+((bx*8)+((by*8)*b.stride[a]));for(var y=0;y<8;y++){for(var x=0;x<8;x++)c[d+x]=Math.max(Math.min((_[x+(y*8)]+128),255),0);d+=b.stride[a]}};function fnc(_,bx,by,a,b){var c=b.data;fn9(_);var d=b.offset[a]+bx*8+((by-1)*8+(by+1))*b.stride[a];for(var y=0;y<8;y++){for(var x=0;x<8;x++)c[d+x]=Math.max(Math.min((_[x+y*8]+128),255),0);d+=b.stride[a]*2}};function fnd(_,bx,by,a,b){var c=b.data;fna(_);var dc=Math.max(Math.min((_[0]+128),255),0),e=b.offset[a]+bx*8+by*8*b.stride[a];for(var y=0;y<8;y++){for(var x=0;x<8;x++)c[e+x]=dc;e+=b.stride[a]}};function fne(_,bx,by,a,b){var c=b.data;fn9(_);var d=b.offset[a]+bx*8+by*8*b.stride[a];for(var y=0;y<8;y++){for(var x=0;x<8;x++)c[d+x]=Math.max(Math.min((_[x+y*8]+c[d+x]),255),0);d+=b.stride[a]}};function fnf(_,bx,by,a,b){var c=b.data;fn9(_);var d=b.offset[a]+bx*8+((by-1)*8+(by+1))*b.stride[a];for(var y=0;y<8;y++){for(var x=0;x<8;x++)c[d+x]=Math.max(Math.min((_[x+y*8]+c[d+x]),255),0);d+=b.stride[a]*2}};function fng(_,bx,by,a,b){var c=b.data;fna(_);var dc=_[0],e=b.offset[a]+bx*8+by*8*b.stride[a];for(var y=0;y<8;y++){for(var x=0;x<8;x++)c[e+x]=Math.max(Math.min((dc+c[e+x]),255),0);e+=b.stride[a]}};function fnh(f,g,h,j,k,l){for(var _=0;_<k;_++){var a=f[g-h*2],b=f[g-h],c=f[g],d=f[g+h];var e=((a-d)+3*(c-b)+4)>>3;if(Math.abs(e)>=2*l)e=0;else if(Math.abs(e)>=l){if(e<0)e=-e-2*l;else e=-e+2*l};if(e!=0)f[g-h]=Math.min(Math.max((b+e),0),255),f[g]=Math.min(Math.max((c-e),0),255);g+=j}};var SE=function(){this.is_intra=false,this.is_golden=false,this.quant=0,this.multistream=false,this.use_huffman=false,this.version=0,this.profile=0,this.interlaced=false,this.offset=0,this.mb_w=0,this.mb_h=0,this.disp_w=0,this.disp_h=0,this.scale=0};var SF=function(_,a){this.type=_,this.value=a};SF.None=1,SF.Bool=2,SF.Huff=3;var SG=function(){this.nz_prob=0,this.sign_prob=0,this.raw_probs=new Uint8Array(8),this.tree_probs=new Uint8Array(7)};var SH=function(){this.probs=new Uint8Array(10)};var SI=function(){this.dc_token_probs=[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]],this.dc_value_probs=new Uint8Array(11),this.ac_ctype_probs=[[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]],[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]],[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]]],this.ac_type_probs=[[[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]],[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]],[[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)],[new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5),new Uint8Array(5)]]]],this.ac_val_probs=[[new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11)],[new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11)],[new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11),new Uint8Array(11)]]};var SJ=function(){this.scan_order=new Uint32Array(64),this.scan=new Uint32Array(64),this.zigzag=new Uint32Array(64),this.zero_run_probs=[new Uint8Array(14),new Uint8Array(14)]};var T6=12;var SD=function(){this.weight=0,this.sym=0,this.ch0=0,this.ch1=0};SD.prototype.clone=function(){var c=new SD();c.weight=this.weight,c.sym=this.sym,c.ch0=this.ch0,c.ch1=this.ch1;return c};SD.prototype.copy=function(_){this.weight=_.weight,this.sym=_.sym,this.ch0=_.ch0,this.ch1=_.ch1};function fni(a,b){var w=fn1((a*b)>>8);if(w==0)return 1;else return w};var SK=function(){this.codes=new Uint16Array(T6),this.bits=new Uint8Array(T6)};SK.prototype.build_codes=function(_){var a=new Uint8Array(12);a[11]=fni(_[0],_[1]),a[0]=fni(_[0],255-_[1]),a[1]=fni(255-_[0],_[2]);var b=fni(255-_[0],255-_[2]);var c=fni(b,_[3]);var d=fni(b,255-_[3]);a[2]=fni(c,_[4]);var e=fni(c,255-_[4]);a[3]=fni(e,_[5]),a[4]=fni(e,255-_[5]);var f=fni(d,_[6]);var g=fni(d,255-_[6]);a[5]=fni(f,_[7]),a[6]=fni(f,255-_[7]);var h=fni(g,_[8]);var j=fni(g,255-_[8]);a[7]=fni(h,_[9]),a[8]=fni(h,255-_[9]),a[9]=fni(j,_[10]),a[10]=fni(j,255-_[10]);this.build(a)};SK.prototype.build_codes_zero_run=function(_){var a=new Uint8Array(9);var b=fni(_[0],_[1]);a[0]=fni(b,_[2]),a[1]=fni(b,255-_[2]),b=fni(_[0],255-_[1]),a[2]=fni(b,_[3]),a[3]=fni(b,255-_[3]),b=fni(255-_[0],_[4]),a[8]=fni(255-_[0],255-_[4]);var c=fni(b,_[5]);var d=fni(b,255-_[5]);a[4]=fni(c,_[6]),a[5]=fni(c,255-_[6]),a[6]=fni(d,_[7]),a[7]=fni(d,255-_[7]);this.build(a)};SK.prototype.build=function(a){var b=new Array(T6*2);for(var _=0;_<b.length;_++)b[_]=new SD();var c=0;for(var _i=a.length-1;_i>=0;_i--){var d=a[_i],e=c;for(var i=0;i<c;i++){if(b[i].weight>d){e=i;break}};for(var j=c-1;j>=e;j--)b[j+1].copy(b[j]);b[e].weight=d,b[e].sym=((a.length-c-1))<<24>>24,c+=1};var f=0,g=c;for(var _=0;_<g-1;_++){var d=new SD();d.weight=(b[f].weight+b[f+1].weight)<<16>>>16,d.sym=-1,d.ch0=f,d.ch1=f+1,f+=2;var e=f;while((e<c)&&(b[e].weight<d.weight))e+=1;for(var j=c-1;j>=e;j--)b[j+1].copy(b[j]);b[e].copy(d),c+=1};this.get_codes(b,g-1,0,0);for(var i=g;i<this.codes.length;i++){this.codes[i]=this.codes[0];this.bits[i]=this.bits[0]}};SK.prototype.get_codes=function(_,a,b,c){if(_[a].sym>=0){this.codes[_[a].sym]=b;this.bits[_[a].sym]=c}else{this.get_codes(_,_[a].ch0,(b<<1)|0,c+1);this.get_codes(_,_[a].ch1,(b<<1)|1,c+1)}};var H1=new Int16Array([47,47,47,47,45,43,43,43,43,43,42,41,41,40,40,40,40,35,35,35,35,33,33,33,33,32,32,32,27,27,26,26,25,25,24,24,23,23,19,19,19,19,18,18,17,16,16,16,16,16,15,11,11,11,10,10,9,8,7,5,3,3,2,2]),H2=new Int16Array([94,92,90,88,86,82,78,74,70,66,62,58,54,53,52,51,50,49,48,47,46,45,44,43,42,40,39,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1]),H3=new Uint8Array([14,14,13,13,12,12,10,10,10,10,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,7,7,7,7,7,7,6,6,6,6,6,6,5,5,5,5,4,4,4,4,4,4,4,3,3,3,3,2]),H4=[[new Uint8Array([9,15,32,25,7,19,9,21,1,12,14,12,3,18,14,23,3,10,0,4]),new Uint8Array([48,39,1,2,11,27,29,44,7,27,1,4,0,3,1,6,1,2,0,0]),new Uint8Array([21,32,1,2,4,10,32,43,6,23,2,3,1,19,1,6,12,21,0,7]),new Uint8Array([69,83,0,0,0,2,10,29,3,12,0,1,0,3,0,3,2,2,0,0]),new Uint8Array([11,20,1,4,18,36,43,48,13,35,0,2,0,5,3,12,1,2,0,0]),new Uint8Array([70,44,0,1,2,10,37,46,8,26,0,2,0,2,0,2,0,1,0,0]),new Uint8Array([8,15,0,1,8,21,74,53,22,42,0,1,0,2,0,3,1,2,0,0]),new Uint8Array([141,42,0,0,1,4,11,24,1,11,0,1,0,1,0,2,0,0,0,0]),new Uint8Array([8,19,4,10,24,45,21,37,9,29,0,3,1,7,11,25,0,2,0,1]),new Uint8Array([46,42,0,1,2,10,54,51,10,30,0,2,0,2,0,1,0,1,0,0]),new Uint8Array([28,32,0,0,3,10,75,51,14,33,0,1,0,2,0,1,1,2,0,0]),new Uint8Array([100,46,0,1,3,9,21,37,5,20,0,1,0,2,1,2,0,1,0,0]),new Uint8Array([27,29,0,1,9,25,53,51,12,34,0,1,0,3,1,5,0,2,0,0]),new Uint8Array([80,38,0,0,1,4,69,33,5,16,0,1,0,1,0,0,0,1,0,0]),new Uint8Array([16,20,0,0,2,8,104,49,15,33,0,1,0,1,0,1,1,1,0,0]),new Uint8Array([194,16,0,0,1,1,1,9,1,3,0,0,0,1,0,1,0,0,0,0])],[new Uint8Array([41,22,1,0,1,31,0,0,0,0,0,1,1,7,0,1,98,25,4,10]),new Uint8Array([123,37,6,4,1,27,0,0,0,0,5,8,1,7,0,1,12,10,0,2]),new Uint8Array([26,14,14,12,0,24,0,0,0,0,55,17,1,9,0,36,5,7,1,3]),new Uint8Array([209,5,0,0,0,27,0,0,0,0,0,1,0,1,0,1,0,0,0,0]),new Uint8Array([2,5,4,5,0,121,0,0,0,0,0,3,2,4,1,4,2,2,0,1]),new Uint8Array([175,5,0,1,0,48,0,0,0,0,0,2,0,1,0,2,0,1,0,0]),new Uint8Array([83,5,2,3,0,102,0,0,0,0,1,3,0,2,0,1,0,0,0,0]),new Uint8Array([233,6,0,0,0,8,0,0,0,0,0,1,0,1,0,0,0,1,0,0]),new Uint8Array([34,16,112,21,1,28,0,0,0,0,6,8,1,7,0,3,2,5,0,2]),new Uint8Array([159,35,2,2,0,25,0,0,0,0,3,6,0,5,0,1,4,4,0,1]),new Uint8Array([75,39,5,7,2,48,0,0,0,0,3,11,2,16,1,4,7,10,0,2]),new Uint8Array([212,21,0,1,0,9,0,0,0,0,1,2,0,2,0,0,2,2,0,0]),new Uint8Array([4,2,0,0,0,172,0,0,0,0,0,1,0,2,0,0,2,0,0,0]),new Uint8Array([187,22,1,1,0,17,0,0,0,0,3,6,0,4,0,1,4,4,0,1]),new Uint8Array([133,6,1,2,1,70,0,0,0,0,0,2,0,4,0,3,1,1,0,0]),new Uint8Array([251,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0])],[new Uint8Array([2,3,2,3,0,2,0,2,0,0,11,4,1,4,0,2,3,2,0,4]),new Uint8Array([49,46,3,4,7,31,42,41,0,0,2,6,1,7,1,4,2,4,0,1]),new Uint8Array([26,25,1,1,2,10,67,39,0,0,1,1,0,14,0,2,31,26,1,6]),new Uint8Array([103,46,1,2,2,10,33,42,0,0,1,4,0,3,0,1,1,3,0,0]),new Uint8Array([14,31,9,13,14,54,22,29,0,0,2,6,4,18,6,13,1,5,0,1]),new Uint8Array([85,39,0,0,1,9,69,40,0,0,0,1,0,3,0,1,2,3,0,0]),new Uint8Array([31,28,0,0,3,14,130,34,0,0,0,1,0,3,0,1,3,3,0,1]),new Uint8Array([171,25,0,0,1,5,25,21,0,0,0,1,0,1,0,0,0,0,0,0]),new Uint8Array([17,21,68,29,6,15,13,22,0,0,6,12,3,14,4,10,1,7,0,3]),new Uint8Array([51,39,0,1,2,12,91,44,0,0,0,2,0,3,0,1,2,3,0,1]),new Uint8Array([81,25,0,0,2,9,106,26,0,0,0,1,0,1,0,1,1,1,0,0]),new Uint8Array([140,37,0,1,1,8,24,33,0,0,1,2,0,2,0,1,1,2,0,0]),new Uint8Array([14,23,1,3,11,53,90,31,0,0,0,3,1,5,2,6,1,2,0,0]),new Uint8Array([123,29,0,0,1,7,57,30,0,0,0,1,0,1,0,1,0,1,0,0]),new Uint8Array([13,14,0,0,4,20,175,20,0,0,0,1,0,1,0,1,1,1,0,0]),new Uint8Array([202,23,0,0,1,3,2,9,0,0,0,1,0,1,0,1,0,0,0,0])]],H5=42;var SL=function(){this.dc_token_tree=[new SK(),new SK()],this.ac_token_tree=[[[new SK(),new SK(),new SK(),new SK(),new SK(),new SK()],[new SK(),new SK(),new SK(),new SK(),new SK(),new SK()],[new SK(),new SK(),new SK(),new SK(),new SK(),new SK()]],[[new SK(),new SK(),new SK(),new SK(),new SK(),new SK()],[new SK(),new SK(),new SK(),new SK(),new SK(),new SK()],[new SK(),new SK(),new SK(),new SK(),new SK(),new SK()]]],this.zero_run_tree=[new SK(),new SK()]};var SM=function(){this.mv_models=[new SG(),new SG()],this.mbtype_models=[[new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH()],[new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH()],[new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH(),new SH()]],this.coeff_models=[new SI(),new SI()],this.prob_xmitted=[new Uint8Array(20),new Uint8Array(20),new Uint8Array(20)],this.vp6models=new SJ(),this.vp6huff=new SL()};var SN=function(){this.mb_type=new SA(SA.Intra),this.mv=new MV(0,0)};var SO=function(){this.mb_x=0,this.mb_y=0,this.plane=0,this.coeff_cat=[new Uint8Array(64),new Uint8Array(64),new Uint8Array(64),new Uint8Array(64)],this.last_idx=new Uint32Array(4),this.top_ctx=0,this.ctx_idx=0,this.dc_quant=0,this.ac_quant=0,this.dc_zero_run=new Uint32Array(2),this.ac_zero_run=new Uint32Array(2)};var SP=function(){this.dc_y=new Int16Array(0),this.dc_u=new Int16Array(0),this.dc_v=new Int16Array(0),this.ldc_y=new Int16Array(2),this.ldc_u=0,this.ldc_v=0,this.ref_y=new Uint8Array(0),this.ref_c=new Uint8Array(0),this.ref_left=0,this.y_idx=0,this.c_idx=0};SP.prototype.reset=function(){this.update_row();for(var i=1;i<this.ref_y.length;i++)this.ref_y[i]=H5;for(var i=1;i<this.ref_c.length;i++)this.ref_c[i]=H5};SP.prototype.update_row=function(){this.y_idx=1,this.c_idx=1,this.ldc_y[0]=0,this.ldc_y[1]=0,this.ldc_u=0,this.ldc_v=0,this.ref_left=H5};SP.prototype.resize=function(_){this.dc_y=new Int16Array(_*2+2),this.dc_u=new Int16Array(_+2),this.dc_v=new Int16Array(_+2),this.ref_y=new Uint8Array(_*2+2);for(var i=0;i<this.ref_y.length;i++)this.ref_y[i]=H5;this.ref_c=new Uint8Array(_+2);for(var i=0;i<this.ref_c.length;i++)this.ref_c[i]=H5;this.ref_c[0]=0};SP.prototype.next_mb=function(){this.y_idx+=2,this.c_idx+=1};function fnj(a,b){return fn1(255*a/(1+b))};function fnk(_){switch(_.type){case SA.InterNoMV:return 0;case SA.Intra:return 1;case SA.InterMV:return 2;case SA.InterNearest:return 3;case SA.InterNear:return 4;case SA.GoldenNoMV:return 5;case SA.GoldenMV:return 6;case SA.InterFourMV:return 7;case SA.GoldenNearest:return 8;case SA.GoldenNear:return 9}};var T7=[new Uint8Array([42,69,2,1,7,1,42,44,22,6,3,1,2,0,5,1,1,0,0,0]),new Uint8Array([8,229,1,1,8,0,0,0,0,0,2,1,1,0,0,0,1,1,0,0]),new Uint8Array([35,122,1,1,6,1,34,46,0,0,2,1,1,0,1,0,1,1,0,0])];var SQ=function(a,b,c){var vt=fn6(new F(24,24,false,AB),4);this.version=a,this.has_alpha=b,this.flip=c,this.shuf=new SB(),this.width=0,this.height=0,this.mb_w=0,this.mb_h=0,this.models=new SM(),this.amodels=new SM(),this.coeffs=[new Int16Array(64),new Int16Array(64),new Int16Array(64),new Int16Array(64),new Int16Array(64),new Int16Array(64)],this.last_mbt=new SA(SA.InterNoMV),this.loop_thr=0,this.ilace_prob=0,this.ilace_mb=false,this.mb_info=[],this.fstate=new SO(),this.dc_pred=new SP(),this.last_dc=[new Int16Array(4),new Int16Array(4),new Int16Array(4)],this.top_ctx=[new Uint8Array(0),new Uint8Array(0),new Uint8Array(0),new Uint8Array(0)],this.mc_buf=vt.get_vbuf()};SQ.prototype.set_dimensions=function(a,b){this.width=a,this.height=b,this.mb_w=(this.width+15)>>4,this.mb_h=(this.height+15)>>4,this.mb_info=[];for(var i=0;i<this.mb_w*this.mb_h;i++)this.mb_info.push(new SN());this.top_ctx=[new Uint8Array(this.mb_w*2),new Uint8Array(this.mb_w),new Uint8Array(this.mb_w),new Uint8Array(this.mb_w*2)]};SQ.prototype.init=function(a,b){a.pool_u8.set_dec_bufs(3+(b.get_format().has_alpha()?1:0)),a.pool_u8.prealloc_video(new F(b.get_width(),b.get_height(),false,b.get_format()),4),this.set_dimensions(b.get_width(),b.get_height()),this.dc_pred.resize(this.mb_w)};SQ.prototype.decode_frame=function(a,c,d){var b,e;if(this.has_alpha){if(!(c.length>=7))throw new Error("ValidationError");b=((c[0])<<16)|((c[1])<<8)|(c[2]);if(!((b>0)&&(b<c.length-3)))throw new Error("ValidationError");e=new SC(c.subarray(3))}else{if(!(c.length>=4))throw new Error("ValidationError");b=c.length,e=new SC(c)};var f=d.parseHeader(e);if(!((f.offset)<b))throw new Error("ValidationError");if(f.mb_w!=0&&(f.mb_w!=this.mb_w||f.mb_h!=this.mb_h))this.set_dimensions(f.mb_w*16,f.mb_h*16);var g=this.has_alpha?AB:T2;var h=new F(this.width,this.height,this.flip,g);g=a.pool_u8.get_free();if(g===null)throw new Error("DecoderError::AllocError");var k=g;if(!k.get_info().eq(h)){this.shuf.clear();a.pool_u8.reset();a.pool_u8.prealloc_video(h,4);g=a.pool_u8.get_free();if(g===null)throw new Error("DecoderError::AllocError");k=g};var l=J.from_video_buf(k);if(f.is_intra)this.shuf.clear();else if(!this.shuf.has_refs())throw new Error("DecoderError::MissingReference");var m=c.subarray(this.has_alpha?3:0);this.decode_planes(d,l,e,f,m,false);if(this.has_alpha){m=c.subarray(b+3);var n=new SC(m),o=d.parseHeader(n);if(!(o.mb_w==f.mb_w&&o.mb_h==f.mb_h))throw new Error("ValidationError");var p=this.models;this.models=this.amodels;this.decode_planes(d,l,n,o,m,true);this.models=p;if(f.is_golden&&o.is_golden)this.shuf.add_golden_frame(k.cloned());else if(f.is_golden&&!o.is_golden){var p=this.shuf.get_golden();var h=p.get_offset(3),q=p.get_stride(3),r=a.pool_u8.get_copy(k),s=r.get_data(),t=p.get_data();s.set(t.subarray(h,h+(q*this.mb_h*16)),h);this.shuf.add_golden_frame(r)}else if(!f.is_golden&&o.is_golden){var p=this.shuf.get_golden();var h=p.get_offset(3),q=p.get_stride(3),r=a.pool_u8.get_copy(p),s=r.get_data(),t=k.get_data();s.set(t.subarray(h,h+(q*this.mb_h*16)),h);this.shuf.add_golden_frame(r)}};if(f.is_golden&&!this.has_alpha)this.shuf.add_golden_frame(k.cloned());this.shuf.add_frame(k.cloned());return[new H(H.Video,k),f.is_intra]};SQ.prototype.reset_mbtype_models=function(){this.models.prob_xmitted[0].set(T7[0],0),this.models.prob_xmitted[1].set(T7[1],0),this.models.prob_xmitted[2].set(T7[2],0)};SQ.prototype.decode_planes=function(br,a,bc,hdr,src,b){var cr;if(hdr.multistream){var off=+hdr.offset.toString();if(!hdr.use_huffman){var bc2=new SC(src.subarray(off));cr=new SF(SF.Bool,bc2)}else{var bc3=new A(src.subarray(off));cr=new SF(SF.Huff,bc3)}}else cr=new SF(SF.None);if(hdr.is_intra){br.reset_models(this.models),this.reset_mbtype_models();}else this.decode_mode_prob_models(bc),br.decode_mv_models(bc,this.models.mv_models);br.decode_coeff_models(bc,this.models,hdr.is_intra);if(hdr.use_huffman){for(var i=0;i<2;i++)this.models.vp6huff.dc_token_tree[i].build_codes(this.models.coeff_models[i].dc_value_probs);for(var i=0;i<2;i++)for(var c=0;c<3;c++)for(var d=0;d<6;d++)this.models.vp6huff.ac_token_tree[i][c][d].build_codes(this.models.coeff_models[i].ac_val_probs[c][d]);for(var i=0;i<2;i++)this.models.vp6huff.zero_run_tree[i].build_codes_zero_run(this.models.vp6models.zero_run_probs[i])};if(hdr.interlaced)this.ilace_prob=bc.read_bits(8);this.fstate=new SO(),this.fstate.dc_quant=(H1[hdr.quant]*4)|0,this.fstate.ac_quant=(H2[hdr.quant]*4)|0,this.loop_thr=(H3[hdr.quant])|0,this.last_mbt=new SA(SA.InterNoMV);for(var i=0;i<this.top_ctx.length;i++){var e=this.top_ctx[i];for(var j=0;j<e.length;j++)e[j]=0};for(var i=0;i<4;i++)this.last_dc[0][i]=0,this.last_dc[1][i]=0,this.last_dc[2][i]=0;this.last_dc[0][1]=0x80,this.last_dc[0][2]=0x80,this.dc_pred.reset(),this.ilace_mb=false;for(var c=0;c<this.mb_h;c++){this.fstate.mb_y=c;for(var i=0;i<64;i++)this.fstate.coeff_cat[0][i]=0,this.fstate.coeff_cat[1][i]=0,this.fstate.coeff_cat[2][i]=0,this.fstate.coeff_cat[3][i]=0;this.fstate.last_idx[0]=24,this.fstate.last_idx[1]=24,this.fstate.last_idx[2]=24,this.fstate.last_idx[3]=24;for(var d=0;d<this.mb_w;d++)this.fstate.mb_x=d,this.decode_mb(a,bc,cr,br,hdr,b),this.dc_pred.next_mb();this.dc_pred.update_row()}};SQ.prototype.decode_mode_prob_models=function(bc){for(var a=0;a<3;a++){if(bc.read_prob(174)){var b=bc.read_bits(4);for(var i=0;i<20;i++)this.models.prob_xmitted[a][i^1]=H4[a][b][i]};if(bc.read_prob(254))for(var b=0;b<20;b++)if(bc.read_prob(205)){var c=bc.read_bool(),d=(bc.read_prob(171)?(bc.read_prob(199)?bc.read_bits(7):(bc.read_prob(140)?3:(bc.read_prob(125)?4:(bc.read_prob(104)?5:6)))):(bc.read_prob(83)?1:2))*4;if(!(d<256))throw new Error("ValidationError");if(!c){if(!(this.models.prob_xmitted[a][b^1]<=255-d))throw new Error("ValidationError");this.models.prob_xmitted[a][b^1]+=d}else{if(!(this.models.prob_xmitted[a][b^1]>=d))throw new Error("ValidationError");this.models.prob_xmitted[a][b^1]-=d}}};for(var a=0;a<3;a++){var b=this.models.prob_xmitted[a];for(var c=0;c<10;c++){var mdl=this.models.mbtype_models[a][c],cnt=new Uint32Array(10),d=0;for(var i=0;i<10;i++){if(i==c)continue;cnt[i]=100*b[i*2];d+=cnt[i]};var sum=b[c*2]+b[c*2+1];mdl.probs[9]=255-fnj(b[c*2+1],sum);var e=cnt[0]+cnt[2],f=cnt[3]+cnt[4],g=cnt[5]+cnt[6],h=cnt[8]+cnt[9],j=cnt[1]+cnt[7];mdl.probs[0]=1+fnj(e+f,d);mdl.probs[1]=1+fnj(e,e+f);mdl.probs[2]=1+fnj(j,j+g+h);mdl.probs[3]=1+fnj(cnt[0],e);mdl.probs[4]=1+fnj(cnt[3],f);mdl.probs[5]=1+fnj(cnt[1],j);mdl.probs[6]=1+fnj(g,g+h);mdl.probs[7]=1+fnj(cnt[5],g);mdl.probs[8]=1+fnj(cnt[8],h)}}};var T8=[new Int8Array([-1,0]),new Int8Array([0,-1]),new Int8Array([-1,-1]),new Int8Array([-1,1]),new Int8Array([-2,0]),new Int8Array([0,-2]),new Int8Array([-1,-2]),new Int8Array([-2,-1]),new Int8Array([-2,1]),new Int8Array([-1,2]),new Int8Array([-2,-2]),new Int8Array([-2,2])];SQ.prototype.find_mv_pred=function(_){var a=T1,b=T1,c=T1,d=0;for(var i=0;i<T8.length;i++){var off=T8[i];var cx=(this.fstate.mb_x)+off[1],cy=(this.fstate.mb_y)+off[0];if((cx<0)||(cy<0))continue;if((cx>=this.mb_w)||(cy>=this.mb_h))continue;var e=cx+cy*this.mb_w;var mv=this.mb_info[e].mv;if((this.mb_info[e].mb_type.get_ref_id()!=_)||mv.eq(T1))continue;if(d==0){a=mv,d+=1;if((this.version>5)&&(i<2))c=mv}else if(!(mv.eq(a))){b=mv,d+=1;break}};return[d,a,b,c]};SQ.prototype.decode_mb_type=function(bc,a){var _=this.models.mbtype_models[a][fnk(this.last_mbt)].probs;if(!bc.read_prob(_[9]))this.last_mbt=bc.read_prob(_[0])?(bc.read_prob(_[2])?(bc.read_prob(_[6])?(bc.read_prob(_[8])?new SA(SA.GoldenNear):new SA(SA.GoldenNearest)):(bc.read_prob(_[7])?new SA(SA.GoldenMV):new SA(SA.GoldenNoMV))):(bc.read_prob(_[5])?new SA(SA.InterFourMV):new SA(SA.Intra))):(bc.read_prob(_[1])?(bc.read_prob(_[4])?new SA(SA.InterNear):new SA(SA.InterNearest)):(bc.read_prob(_[3])?new SA(SA.InterMV):new SA(SA.InterNoMV)));return this.last_mbt};SQ.prototype.decode_mb=function(frm,bc,cr,br,hdr,a){var l=[new SA(SA.InterNoMV),new SA(SA.InterMV),new SA(SA.InterNearest),new SA(SA.InterNear)],e=this.fstate.mb_x,f=this.fstate.mb_y;for(var i=0;i<64;i++)this.coeffs[0][i]=0,this.coeffs[1][i]=0,this.coeffs[2][i]=0,this.coeffs[3][i]=0,this.coeffs[4][i]=0,this.coeffs[5][i]=0;var g=e+f*this.mb_w,h=[T1,T1,T1,T1],j=[new SA(SA.Intra),new SA(SA.Intra),new SA(SA.Intra),new SA(SA.Intra)];if(hdr.interlaced){var q=this.ilace_prob,p;if(e==0)p=q;else if(!this.ilace_mb)p=fn1(q+fn1(((256-fn2(q))>>1)));else p=fn1(q-(q>>1));this.ilace_mb=bc.read_prob(p)};var z,x,y,u;if(hdr.is_intra)z=0,x=T1,y=T1,u=T1;else{var p=this.find_mv_pred(VW);z=p[0],x=p[1],y=p[2],u=p[3]};var k;if(hdr.is_intra)k=new SA(SA.Intra);else k=this.decode_mb_type(bc,(z+1)%3);this.mb_info[g].mb_type=k;if(k.get_ref_id()!=VX){switch(k.type){case SA.Intra:case SA.InterNoMV:this.mb_info[g].mv=T1;break;case SA.InterMV:var p=this.decode_mv(bc,br);this.mb_info[g].mv=u.add(p);break;case SA.InterNearest:this.mb_info[g].mv=x;break;case SA.InterNear:this.mb_info[g].mv=y;break;case SA.InterFourMV:for(var i=0;i<4;i++)j[i]=l[bc.read_bits(2)];for(var i=0;i<4;i++){switch(j[i].type){case SA.InterNoMV:break;case SA.InterMV:var p=this.decode_mv(bc,br);h[i]=u.add(p);break;case SA.InterNearest:h[i]=x;break;case SA.InterNear:h[i]=y;break;default:throw new Error("unreachable")}};this.mb_info[g].mv=h[3];break;default:throw new Error("unreachable")}}else{var q=this.find_mv_pred(VX);switch(k.type){case SA.GoldenNoMV:this.mb_info[g].mv=T1;break;case SA.GoldenMV:var p=this.decode_mv(bc,br);this.mb_info[g].mv=q[3].add(p);break;case SA.GoldenNearest:this.mb_info[g].mv=q[1];break;case SA.GoldenNear:this.mb_info[g].mv=q[2];break}};if(!k.is_intra()&&(k.type!=SA.InterFourMV))this.do_mc(br,frm,k,this.mb_info[g].mv,a);else if(k.type==SA.InterFourMV)this.do_fourmv(br,frm,h,a);for(var p=0;p<4;p++){this.fstate.plane=!a?0:3,this.fstate.ctx_idx=p>>1,this.fstate.top_ctx=this.top_ctx[this.fstate.plane][e*2+(p&1)];switch(cr.type){case SF.None:br.decode_block(bc,this.coeffs[p],this.models.coeff_models[0],this.models.vp6models,this.fstate);break;case SF.Bool:br.decode_block(cr.value,this.coeffs[p],this.models.coeff_models[0],this.models.vp6models,this.fstate);break;case SF.Huff:br.decode_block_huff(cr.value,this.coeffs[p],this.models.vp6models,this.models.vp6huff,this.fstate);break};this.top_ctx[this.fstate.plane][e*2+(p&1)]=this.fstate.top_ctx;this.predict_dc(k,g,p,a);var bx=e*2+(p&1),by=f*2+(p>>1),q=this.fstate.last_idx[this.fstate.ctx_idx]>0;if(k.is_intra()){if(!this.ilace_mb){if(q)fnb(this.coeffs[p],bx,by,this.fstate.plane,frm);else fnd(this.coeffs[p],bx,by,this.fstate.plane,frm)}else fnc(this.coeffs[p],bx,by,this.fstate.plane,frm)}else{if(!this.ilace_mb){if(q)fne(this.coeffs[p],bx,by,this.fstate.plane,frm);else fng(this.coeffs[p],bx,by,this.fstate.plane,frm)}else fnf(this.coeffs[p],bx,by,this.fstate.plane,frm)}};for(var p=4;p<6;p++){this.fstate.plane=p-3,this.fstate.ctx_idx=p-2,this.fstate.top_ctx=this.top_ctx[this.fstate.plane][e];switch(cr.type){case SF.None:br.decode_block(bc,this.coeffs[p],this.models.coeff_models[1],this.models.vp6models,this.fstate);break;case SF.Bool:br.decode_block(cr.value,this.coeffs[p],this.models.coeff_models[1],this.models.vp6models,this.fstate);break};this.top_ctx[this.fstate.plane][e]=this.fstate.top_ctx,this.predict_dc(k,g,p,a);if(!a){var q=this.fstate.last_idx[this.fstate.ctx_idx]>0;if(k.is_intra()){if(q)fnb(this.coeffs[p],e,f,this.fstate.plane,frm);else fnd(this.coeffs[p],e,f,this.fstate.plane,frm)}else{if(q)fne(this.coeffs[p],e,f,this.fstate.plane,frm);else fng(this.coeffs[p],e,f,this.fstate.plane,frm)}}}};SQ.prototype.do_mc=function(br,frm,mb_type,mv,alpha){var x=this.fstate.mb_x*16,y=this.fstate.mb_y*16,plane=((!alpha)?0:3),src;if(mb_type.get_ref_id()==VW)src=this.shuf.get_last();else src=this.shuf.get_golden();br.mc_block(frm,this.mc_buf,src,plane,x+0,y+0,mv,this.loop_thr);br.mc_block(frm,this.mc_buf,src,plane,x+8,y+0,mv,this.loop_thr);br.mc_block(frm,this.mc_buf,src,plane,x+0,y+8,mv,this.loop_thr);br.mc_block(frm,this.mc_buf,src,plane,x+8,y+8,mv,this.loop_thr);if(!alpha){x=this.fstate.mb_x*8,y=this.fstate.mb_y*8,br.mc_block(frm,this.mc_buf,src,1,x,y,mv,this.loop_thr),br.mc_block(frm,this.mc_buf,src,2,x,y,mv,this.loop_thr)}};SQ.prototype.do_fourmv=function(br,frm,mvs,alpha){var x=this.fstate.mb_x*16,y=this.fstate.mb_y*16,plane;if(!alpha)plane=0;else plane=3;var src=this.shuf.get_last();for(var blk_no=0;blk_no<4;blk_no++)br.mc_block(frm,this.mc_buf,src,plane,x+(blk_no&1)*8,y+(blk_no&2)*4,mvs[blk_no],this.loop_thr);if(!alpha){var x=this.fstate.mb_x*8,y=this.fstate.mb_y*8;var z=mvs[0].add(mvs[1].add(mvs[2].add(mvs[3])));var u=new MV((z.x/4)|0,(z.y/4)|0);br.mc_block(frm,this.mc_buf,src,1,x,y,u,this.loop_thr);br.mc_block(frm,this.mc_buf,src,2,x,y,u,this.loop_thr)}};SQ.prototype.decode_mv=function(a,b){var x=b.decode_mv(a,this.models.mv_models[0]),y=b.decode_mv(a,this.models.mv_models[1]);return new MV(x,y)};SQ.prototype.predict_dc=function(a,b,c,d){var e=c<4,f,g;switch(c){case 4:f=1,g=this.dc_pred.dc_u;break;case 5:f=2,g=this.dc_pred.dc_v;break;default:f=0,g=this.dc_pred.dc_y};var h,i;if(e)h=this.dc_pred.ref_y,i=this.dc_pred.y_idx+(c&1);else h=this.dc_pred.ref_c,i=this.dc_pred.c_idx;var j=a.get_ref_id(),k=0,l=0,m=e&&((c&1)==1);if(m||this.dc_pred.ref_left==j){var _=0;switch(c){case 0:case 1:_=this.dc_pred.ldc_y[0];break;case 2:case 3:_=this.dc_pred.ldc_y[1];break;case 4:_=this.dc_pred.ldc_u;break;default:_=this.dc_pred.ldc_v};k+=_,l+=1};if(h[i]==j)k+=g[i],l+=1;if(this.version==5){if((l<2)&&(h[i-1]==j))k+=g[i-1],l+=1;if((l<2)&&(h[i+1]==j))k+=g[i+1],l+=1};if(l==0)k=this.last_dc[j][f];else if(l==2)k/=2,k|=0;this.coeffs[c][0]+=k;var dc=this.coeffs[c][0];if(c!=4)h[i]=j;switch(c){case 0:case 1:this.dc_pred.ldc_y[0]=dc;break;case 2:case 3:this.dc_pred.ldc_y[1]=dc;break;case 4:this.dc_pred.ldc_u=dc;break;default:this.dc_pred.ldc_v=dc,this.dc_pred.ref_left=j};g[i]=dc,this.last_dc[j][f]=dc,this.coeffs[c][0]*=this.fstate.dc_quant};var T9=5,T0=42;function fnl(_){var a=1;for(var b=0;b<16;b++)for(var i=1;i<64;i++)if(_.scan_order[i]==b)_.scan[a]=i,a+=1;for(var i=1;i<64;i++)_.zigzag[i]=T3[_.scan[i]]};function fnm(_,a){if(!a)_.scan_order.set(VL,0);else _.scan_order.set(VO,0);for(var i=0;i<64;i++)_.scan[i]=i;_.zigzag.set(T3,0)};function fno(_,a,b,c){var d=false,e;if(b<T9){if(b!=0)d=_.read_bool();e=b}else{var f=_.read_prob(a[6])?(_.read_prob(a[8])?(_.read_prob(a[10])?5:4):(_.read_prob(a[9])?3:2)):(_.read_prob(a[7])?1:0);if(c==5)d=_.read_bool();var g=0,h=VZ[f];for(var i=0;i<h.length;i++){var j=h[i];if(j==128)break;g=(g<<1)|_.read_prob(j)};if(c!=5)d=_.read_bool();e=(VY[f]+g)|0};if(!d)return e;else return -e};function fnp(a,b,c,d,e){if(e&&!a.read_prob(b[0])){if(d||a.read_prob(b[1]))return 0;else return T0}else return(a.read_prob(b[2])?(a.read_prob(b[3])?T9:(a.read_prob(b[4])?(a.read_prob(c)?4:3):2)):1)<<24>>>24};function fnq(a,b){var c=a.read_prob(b[0])?(a.read_prob(b[4])?42:(a.read_prob(b[5])?(a.read_prob(b[7])?7:6):(a.read_prob(b[6])?5:4))):(a.read_prob(b[1])?(a.read_prob(b[3])?3:2):(a.read_prob(b[2])?1:0));if(c!=42)return c;else{c=8;for(var i=0;i<6;i++)c+=(a.read_prob(b[i+8]))<<i;return c}};function fnr(_){var a=_.read(2);switch(a){case 0:return 0;case 1:return 1;case 2:var b=_.read(2);return b+2;default:var r=_.read_bool();return r?(_.read(6)+10):(_.read(2)+6)}};function fns(_,a){var b=_.read_huff(a);switch(b){case 0:return[0,false];case 1:case 2:case 3:case 4:var r=_.read_bool();return[r?(-b):b,false];case 5:case 6:case 7:case 8:case 9:case 10:var c=b-5;var d=_.read(VT[c]);var e=VY[c]+d;var r=_.read_bool();return[r?(-e):e,false];default:return[0,true]}};function fnt(_,a){var b=_.read_huff(a);return(b<8)?b:(_.read(6)+8)};function fnu(d,e,f,g,dx,dy,n,m){var wh=f.get_dimensions(g),sx=dx+n,sy=dy+m;if((sx-2<0)||(sx+8+2>(wh[0]))||(sy-2<0)||(sy+8+2>(wh[1])))fn4(f,sx-2,sy-2,8+2+2,8+2+2,d,e,g,0);else{var k=f.get_stride(g),l=f.get_offset(g),o=f.get_data();var p=o,q=l+((sx-2))+((sy-2))*k,_t=12,a=0,b=0;while(_t--)d[a+0]=p[(q+b)+0],d[a+1]=p[(q+b)+1],d[a+2]=p[(q+b)+2],d[a+3]=p[(q+b)+3],d[a+4]=p[(q+b)+4],d[a+5]=p[(q+b)+5],d[a+6]=p[(q+b)+6],d[a+7]=p[(q+b)+7],d[a+8]=p[(q+b)+8],d[a+9]=p[(q+b)+9],d[a+10]=p[(q+b)+10],d[a+11]=p[(q+b)+11],a+=e,b+=k}};function fnv(b,c,d){var e=0,f=0,j=0;for(var _=0;_<4;_++){for(var a=0;a<4;a++){var g=c[(b+j)+(a*2)];e+=g;f+=g*g};j+=d*2};return fn2((f*16-e*e)>>8)};function fnw(a,b,c){return fn1((a*(8-c)+b*c+4)>>3)};var tmp2=new Uint8Array(8);function fnx(a,b,c,d,e,f,mx,my){if(my==0){var g=0;for(var _=0;_<8;_++){for(var i=0;i<8;i++)b[(a+g)+i]=fnw(d[e+i],d[e+i+1],mx);e+=f,g+=c}}else if(mx==0){var g=0;for(var _=0;_<8;_++){for(var i=0;i<8;i++)b[(a+g)+i]=fnw(d[e+i],d[e+i+f],my);e+=f,g+=c}}else{for(var i=0;i<8;i++)tmp2[i]=fnw(d[e+i],d[e+i+1],mx);e+=f;var g=0;for(var _=0;_<8;_++){for(var i=0;i<8;i++){var cur=fnw(d[e+i],d[e+i+1],mx);b[(a+g)+i]=fnw(tmp2[i],cur,my),tmp2[i]=cur};e+=f,g+=c}}};function fny(a,c,d,b){return Math.max(Math.min(((a[c-d]*b[0]+a[c]*b[1]+a[c+d]*b[2]+a[c+d*2]*b[3]+64)>>7),255),0)};var buf2=new Uint8Array(16*11);function fnz(b,c,d,g,e,f,h,j){if(j[1]==128){var k=0;for(var _=0;_<8;_++){for(var i=0;i<8;i++)c[(b+k)+i]=fny(g,e+i,1,h);e+=f,k+=d}}else if(h[1]==128){var k=0;for(var _=0;_<8;_++){for(var i=0;i<8;i++)c[(b+k)+i]=fny(g,e+i,f,j);e+=f,k+=d}}else{var a=0;e-=f;for(var _=0;_<11;_++){for(var i=0;i<8;i++)buf2[a+i]=fny(g,e+i,1,h);e+=f;a+=16};var l=16;a=0;for(var _=0;_<8;_++){for(var i=0;i<8;i++)c[(b+a)+i]=fny(buf2,l+i,16,j);l+=16,a+=d}}};var SR=function(){this.vpversion=0,this.profile=0,this.interlaced=false,this.do_pm=false,this.loop_mode=0,this.autosel_pm=false,this.var_thresh=0,this.mv_thresh=0,this.bicubic=false,this.filter_alpha=0};SR.prototype.parseHeader=function(_){var a=new SE();var c=_.src;var d=new A(c);a.is_intra=!d.read_bool();a.is_golden=a.is_intra;a.quant=d.read(6);a.multistream=d.read_bool();if(a.is_intra)a.version=d.read(5),fn0((a.version>=V1)&&(a.version<=V2)),a.profile=d.read(2),fn0((a.profile==V3)||(a.profile==V4)),a.interlaced=d.read_bool();else a.version=this.vpversion,a.profile=this.profile,a.interlaced=this.interlaced;if(a.multistream||(a.profile==V3))a.offset=d.read(16),fn0(a.offset>(a.is_intra?6:2)),a.multistream=true;var b=d.tell()>>3;_.skip_bytes(b);this.loop_mode=0;if(a.is_intra){a.mb_h=_.read_bits(8),a.mb_w=_.read_bits(8),a.disp_h=_.read_bits(8),a.disp_w=_.read_bits(8),fn0((a.mb_h>0)&&(a.mb_w>0)),a.scale=_.read_bits(2)}else{a.is_golden=_.read_bool();if(a.profile==V4){this.loop_mode=+_.read_bool();if(this.loop_mode!=0)this.loop_mode+=+_.read_bool(),fn0(this.loop_mode<=1);if(a.version==V2)this.do_pm=_.read_bool()}};if((a.profile==V4)&&(a.is_intra||this.do_pm)){this.autosel_pm=_.read_bool();if(this.autosel_pm){this.var_thresh=_.read_bits(5);if(a.version!=V2)this.var_thresh<<=5;this.mv_thresh=_.read_bits(3)}else this.bicubic=_.read_bool();if(a.version==V2)this.filter_alpha=_.read_bits(4);else this.filter_alpha=16};return a.use_huffman=_.read_bool(),this.vpversion=a.version,this.profile=a.profile,this.interlaced=a.interlaced,a};SR.prototype.decode_mv=function(_,b){var a;if(!_.read_prob(b.nz_prob))a=_.read_prob(b.tree_probs[0])?(_.read_prob(b.tree_probs[4])?(_.read_prob(b.tree_probs[6])?7:6):(_.read_prob(b.tree_probs[5])?5:4)):(_.read_prob(b.tree_probs[1])?(_.read_prob(b.tree_probs[3])?3:2):(_.read_prob(b.tree_probs[2])?1:0));else{var c=0;for(var i=0;i<V5.length;i++){var d=V5[i];c|=_.read_prob(b.raw_probs[d])<<d};if((c&0xF0)!=0)c|=_.read_prob(b.raw_probs[3])<<3;else c|=1<<3;a=c};if((a!=0)&&_.read_prob(b.sign_prob))return -a;else return a};SR.prototype.reset_models=function(_){for(var i=0;i<_.mv_models.length;i++){var a=_.mv_models[i];a.nz_prob=V6[i],a.sign_prob=128,a.raw_probs.set(V7[i],0),a.tree_probs.set(V8[i],0)};_.vp6models.zero_run_probs[0].set(V9[0],0),_.vp6models.zero_run_probs[1].set(V9[1],0),fnm(_.vp6models,this.interlaced)};SR.prototype.decode_mv_models=function(_,a){for(var b=0;b<2;b++){if(_.read_prob(VA[b]))a[b].nz_prob=_.read_probability();if(_.read_prob(VB[b]))a[b].sign_prob=_.read_probability()};for(var b=0;b<2;b++){for(var i=0;i<VC[b].length;i++){var c=VC[b][i];if(_.read_prob(c))a[b].tree_probs[i]=_.read_probability()}};for(var b=0;b<2;b++){for(var i=0;i<VD[b].length;i++){var c=VD[b][i];if(_.read_prob(c))a[b].raw_probs[i]=_.read_probability()}}};SR.prototype.decode_coeff_models=function(_,a,b){var c=new Uint8Array(11);for(var i=0;i<11;i++)c[i]=128;for(var d=0;d<2;d++)for(var i=0;i<11;i++){if(_.read_prob(VE[d][i]))c[i]=_.read_probability(),a.coeff_models[d].dc_value_probs[i]=c[i];else if(b)a.coeff_models[d].dc_value_probs[i]=c[i]};if(_.read_bool()){for(var i=1;i<64;i++)if(_.read_prob(VF[i]))a.vp6models.scan_order[i]=_.read_bits(4);fnl(a.vp6models)}else fnm(a.vp6models,this.interlaced);for(var e=0;e<2;e++)for(var i=0;i<14;i++)if(_.read_prob(VG[e][i]))a.vp6models.zero_run_probs[e][i]=_.read_probability();for(var e=0;e<3;e++)for(var d=0;d<2;d++)for(var f=0;f<6;f++)for(var i=0;i<11;i++){if(_.read_prob(VH[e][d][f][i]))c[i]=_.read_probability(),a.coeff_models[d].ac_val_probs[e][f][i]=c[i];else if(b)a.coeff_models[d].ac_val_probs[e][f][i]=c[i]};for(var d=0;d<2;d++){var mdl=a.coeff_models[d];for(var i=0;i<3;i++)for(var k=0;k<5;k++)mdl.dc_token_probs[0][i][k]=fn7(mdl.dc_value_probs[k],VI[k][i],255)}};SR.prototype.decode_block=function(_,a,b,c,d){var e=d.coeff_cat[d.ctx_idx][0],f=d.top_ctx;var g=f+e;var h=fnp(_,b.dc_token_probs[0][g],b.dc_value_probs[5],true,true);var i=fno(_,b.dc_value_probs,h,6);a[0]=i,d.last_idx[d.ctx_idx]=0;var j=1,k=i;while(j<64){var l=VJ[j],m=Math.min(Math.abs(k),2),n=(j==1)||(k!=0);var o=fnp(_,b.ac_val_probs[m][l],b.ac_val_probs[m][l][5],false,n);if(o==42)break;var p=fno(_,b.ac_val_probs[m][l],o,6);a[c.zigzag[j]]=p*d.ac_quant,j+=1,k=p;if(p==0)j+=fnq(_,c.zero_run_probs[(j>=7)?1:0]),fn0(j<=64)};d.coeff_cat[d.ctx_idx][0]=(a[0]!=0)?1:0,d.top_ctx=d.coeff_cat[d.ctx_idx][0],d.last_idx[d.ctx_idx]=j};SR.prototype.decode_block_huff=function(_,a,b,c,d){var e=((d.plane==0)||(d.plane==3))?0:1,f;if(d.dc_zero_run[e]==0){var t=fns(_,c.dc_token_tree[e]);if(t[1])return;f=t[0],a[0]=t[0];if(t[0]==0)d.dc_zero_run[e]=fnr(_)}else f=0,d.dc_zero_run[e]-=1;if(d.ac_zero_run[e]>0){d.ac_zero_run[e]-=1,d.last_idx[d.ctx_idx]=0;return};var g=1;while(g<64){var h=Math.min(VJ[g],3),j=Math.min(Math.abs(f),2);var t=fns(_,c.ac_token_tree[e][j][h]);if(t[1]){if(g==1)d.ac_zero_run[e]=fnr(_);break};a[b.zigzag[g]]=t[0]*d.ac_quant,g+=1,f=t[0];if(t[0]==0){g+=fnt(_,c.zero_run_tree[(g>=7)?1:0]);if(!(g<=64))throw new Error("ValidationError")}};d.last_idx[d.ctx_idx]=g};SR.prototype.mc_block=function(a,b,c,d,x,y,e,f){var g=(d!=1)&&(d!=2),h,i,j,k,l,m;if(g)h=e.x>>2,i=e.y>>2,j=(e.x&3)<<1,k=(e.y&3)<<1,l=(e.x/4)|0,m=(e.y/4)|0;else h=e.x>>3,i=e.y>>3,j=e.x&7,k=e.y&7,l=(e.x/8)|0,m=(e.y/8)|0;var n=b.get_data();fnu(n,16,c,d,x,y,h,i);if((l&7)!=0){var o=(8-(h&7));var p=2+o;fnh(n,p,1,16,12,f)};if((m&7)!=0){var o=(8-(i&7));var p=(2+o)*16;fnh(n,p,16,1,12,f)};var o=(j==0)&&(k==0);var p=!o&&g&&this.bicubic;if(g&&!o&&(this.profile==V4)){if(!this.autosel_pm)p=true;else{var q=1<<(this.mv_thresh+1);if((Math.abs(e.x)<=q)&&(Math.abs(e.y)<=q)){var r=16*2+2;if(e.x<0)r+=1;if(e.y<0)r+=16;var t=fnv(r,n,16);if(t>=this.var_thresh)p=true}}};var q=a.stride[d],r=a.data;var s=a.offset[d]+x+y*q;if(o){var t=2*16+2,u=0,v=0;for(var _=0;_<8;_++)r[(s+u)+0]=n[(t+v)+0],r[(s+u)+1]=n[(t+v)+1],r[(s+u)+2]=n[(t+v)+2],r[(s+u)+3]=n[(t+v)+3],r[(s+u)+4]=n[(t+v)+4],r[(s+u)+5]=n[(t+v)+5],r[(s+u)+6]=n[(t+v)+6],r[(s+u)+7]=n[(t+v)+7],u+=a.stride[d],v+=16}else if(p){var t=VK[this.filter_alpha][j],u=VK[this.filter_alpha][k];fnz(s,r,q,n,16*2+2,16,t,u)}else fnx(s,r,q,n,16*2+2,16,j,k)};return{VP56Decoder:SQ,VP6BR:SR,NADecoderSupport:L,BoolCoder:SC,NAVideoInfo:F,YUV420_FORMAT:T2,VP_YUVA420_FORMAT:AB}}());
 
-var AT_NIHAV_VP6 = (function() {
-  function validate(isH) {
-    if (!isH) throw new Error("ValidationError");
-  }
-  function asU8(num) {
-    return (num << 24) >>> 24;
-  }
-  function asU32(num) {
-    return num >>> 0;
-  }
-  function asU16(num) {
-    return (num << 16) >>> 16;
-  }
-  var BitReader = function(src) {
-    this.src = src;
-    this.bytePos = 0;
-    this.bitPos = 0;
-  }
-  BitReader.prototype.read = function(n) {
-    var value = 0;
-    while (n--) (value <<= 1), (value |= this.readBit());
-    return value;
-  }
-  BitReader.prototype.readBit = function() {
-    var val = (this.src[this.bytePos] >> (7 - this.bitPos++)) & 0x1;
-    if (this.bitPos > 7) {
-      this.bytePos++;
-      this.bitPos = 0;
-    }
-    return val;
-  }
-  BitReader.prototype.read_bool = function() {
-    return !!this.readBit();
-  }
-  BitReader.prototype.tell = function() {
-    return (this.bytePos * 8) + this.bitPos;
-  }
-  BitReader.prototype.peek = function(nbits) {
-    var bytePos = this.bytePos
-    var bitPos = this.bitPos;
-    var r = this.read(nbits);
-    this.bytePos = bytePos;
-    this.bitPos = bitPos;
-    return r;
-  }
-  BitReader.prototype.skip = function(nbits) {
-    this.read(nbits);
-  }
-  BitReader.prototype.read_huff = function(huff) {
-    var peekval = this.peek(16);
-    for (var i = 0; i < huff.codes.length; i++) {
-      var code = huff.codes[i];
-      var bit = huff.bits[i];
-      if (((peekval >> (16 - bit)) >>> 0) == code) {
-        this.skip(bit);
-        return i;
-      }
-    }
-    throw new Error("InvalidData");
-  }
-  function edge_emu(src, xpos, ypos, bw, bh, dst, dstride, comp, align) {
-    var stride = src.get_stride(comp);
-    var offs   = src.get_offset(comp);
-    var wh = src.get_dimensions(comp);
-    var _h = src.get_info().get_format().get_chromaton(comp).get_subsampling();
-    var data = src.get_data();
-    var framebuf = data;
-    var w, h;
-    if (align == 0) {
-      w = wh[0];
-      h = wh[1];
-    } else {
-      var wa = (align > _h[0]) ? (1 << (align - _h[0])) - 1 : 0;
-      var ha = (align > _h[1]) ? (1 << (align - _h[1])) - 1 : 0;
-      w = (wh[0] + wa) - wa;
-      h = (wh[1] + ha) - ha;
-    }
-    for (var y = 0; y < bh; y++) {
-      var srcy;
-      if (y + ypos < 0) {
-        srcy = 0;
-      } else if ((y) + ypos >= (h)) {
-        srcy = h - 1;
-      } else {
-        srcy = ((y) + ypos);
-      }
-      for (var x = 0; x < bw; x++) {
-        var srcx;
-        if ((x) + xpos < 0) {
-          srcx = 0;
-        } else if ((x) + xpos >= (w)) {
-          srcx = w - 1;
-        } else {
-          srcx = ((x) + xpos);
-        }
-        dst[x + y * dstride] = framebuf[offs + srcx + srcy * stride];
-      }
-    }
-  }
-
-  var MV = function(x, y) {
-    this.x = x;
-    this.y = y;
-  }
-  MV.prototype.add = function(other) {
-    return new MV(this.x + other.x, this.y + other.y);
-  }
-  MV.prototype.eq = function(other) {
-    return (this.x == other.x) && (this.y == other.y);
-  }
-  var ZERO_MV = new MV(0, 0);
-
-  var ZIGZAG = new Uint32Array([0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63]);
-
-  //// formats ////
-
-  var MAX_CHROMATONS = 5;
-
-  var YUVSubmodel = function(type) {
-    this.type = type;
-  }
-  YUVSubmodel.YCbCr = 1;
-  YUVSubmodel.YIQ = 2;
-  YUVSubmodel.YUVJ = 3;
-
-  var ColorModel = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  ColorModel.RGB = 1; // RGBSubmodel
-  ColorModel.YUV = 2; // YUVSubmodel
-  ColorModel.CMYK = 3;
-  ColorModel.HSV = 4;
-  ColorModel.LAB = 5;
-  ColorModel.XYZ = 6;
-
-  var NAPixelChromaton = function(data) {
-    this.h_ss = data.h_ss;
-    this.v_ss = data.v_ss;
-    this.packed = data.packed;
-    this.depth = data.depth;
-    this.shift = data.shift;
-    this.comp_offs = data.comp_offs;
-    this.next_elem = data.next_elem;
-  }
-  NAPixelChromaton.prototype.get_subsampling = function() {
-    return [this.h_ss, this.v_ss]; // self.h_ss, self.v_ss
-  }
-  NAPixelChromaton.prototype.is_packed = function() {
-    return this.packed;
-  }
-  NAPixelChromaton.prototype.get_depth = function() {
-    return this.depth;
-  }
-  NAPixelChromaton.prototype.get_shift = function() {
-    return this.shift;
-  }
-  NAPixelChromaton.prototype.get_offset = function() {
-    return this.comp_offs;
-  }
-  NAPixelChromaton.prototype.get_step = function() {
-    return this.next_elem;
-  }
-  NAPixelChromaton.prototype.get_width = function(width) {
-    return (width + ((1 << this.h_ss) - 1)) >> this.h_ss;
-  }
-  NAPixelChromaton.prototype.get_height = function(height) {
-    return (height + ((1 << this.v_ss) - 1)) >> this.v_ss;
-  }
-  NAPixelChromaton.prototype.get_linesize = function(width) {
-    var d = this.depth;
-    if (this.packed) {
-      return (this.get_width(width) * d + d - 1) >> 3;
-    } else {
-      return this.get_width(width);
-    }
-  }
-  NAPixelChromaton.prototype.get_data_size = function() {
-    var nh = (height + ((1 << this.v_ss) - 1)) >> this.v_ss;
-    return (this.get_linesize(width) * nh);
-  }
-
-  var NAPixelFormaton = function(data) {
-    this.model = data.model; // ColorModel
-    this.components = data.components; // u8
-    this.comp_info = data.comp_info; // NAPixelChromaton MAX_CHROMATONS
-    this.elem_size = data.elem_size; // u8
-    this.be = data.be;
-    this.alpha = data.alpha;
-    this.palette = data.palette;
-  }
-  NAPixelFormaton.prototype.get_model = function() {
-    return this.model;
-  }
-  NAPixelFormaton.prototype.get_num_comp = function() {
-    return this.components;
-  }
-  NAPixelFormaton.prototype.get_chromaton = function(i) {
-    return this.comp_info[i];
-  }
-  NAPixelFormaton.prototype.is_be = function() {
-    return this.be;
-  }
-  NAPixelFormaton.prototype.has_alpha = function() {
-    return this.alpha;
-  }
-  NAPixelFormaton.prototype.is_paletted = function() {
-    return this.palette;
-  }
-  NAPixelFormaton.prototype.get_elem_size = function() {
-    return this.elem_size;
-  }
-
-  var YUV420_FORMAT = new NAPixelFormaton({
-    model: new ColorModel(ColorModel.YUV, new YUVSubmodel(YUVSubmodel.YUVJ)),
-    components: 3,
-    comp_info: [
-      new NAPixelChromaton({ h_ss: 0, v_ss: 0, packed: false, depth: 8, shift: 0, comp_offs: 0, next_elem: 1 }),
-      new NAPixelChromaton({ h_ss: 1, v_ss: 1, packed: false, depth: 8, shift: 0, comp_offs: 1, next_elem: 1 }),
-      new NAPixelChromaton({ h_ss: 1, v_ss: 1, packed: false, depth: 8, shift: 0, comp_offs: 2, next_elem: 1 }),
-      null,
-      null
-    ],
-    elem_size: 0,
-    be: false,
-    alpha: false,
-    palette: false
-  });
-
-  //// frame ////
-
-  var NAVideoInfo = function(w, h, flip, fmt) {
-    this.width = w;
-    this.height = h;
-    this.flipped = flip;
-    this.format = fmt;
-    this.bits = 0;
-  }
-  NAVideoInfo.prototype.get_width = function() {
-    return this.width;
-  }
-  NAVideoInfo.prototype.get_height = function() {
-    return this.height;
-  }
-  NAVideoInfo.prototype.is_flipped = function() {
-    return this.flipped;
-  }
-  NAVideoInfo.prototype.get_format = function() {
-    return this.format;
-  }
-  NAVideoInfo.prototype.set_width = function(w) {
-    this.width = w;
-  }
-  NAVideoInfo.prototype.set_height = function(h) {
-    this.height = h;
-  }
-  NAVideoInfo.prototype.eq = function(other) {
-    return this.width == other.width && this.height == other.height && this.flipped == other.flipped;
-  }
-
-  function get_plane_size(info, idx) {
-    var chromaton = info.get_format().get_chromaton(idx);
-    if (chromaton === null) {
-      return [0, 0];
-    }
-    var _h = chromaton.get_subsampling();
-    var w = (info.get_width() + ((1 << _h[0]) - 1)) >> _h[0];
-    var h = (info.get_height() + ((1 << _h[1]) - 1)) >> _h[1];
-    return [w, h];
-  }
-
-  var NAVideoBuffer = function(data) {
-    this.info = data.info;
-    this.data = data.data;
-    this.offs = data.offs;
-    this.strides = data.strides;
-  }
-  NAVideoBuffer.prototype.get_num_refs = function() {
-    return 1;
-  }
-  NAVideoBuffer.prototype.get_info = function() {
-    return this.info;
-  }
-  NAVideoBuffer.prototype.get_data = function() {
-    return this.data;
-  }
-  NAVideoBuffer.prototype.get_dimensions = function(idx) {
-    return get_plane_size(this.info, idx);
-  }
-  NAVideoBuffer.prototype.get_offset = function(idx) {
-    if (idx >= this.offs.length) {
-      return 0;
-    } else {
-      return this.offs[idx];
-    }
-  }
-  NAVideoBuffer.prototype.get_stride = function(idx) {
-    if (idx >= this.strides.length) {
-      return 0;
-    }
-    return this.strides[idx];
-  }
-  NAVideoBuffer.prototype.cloned = function() {
-    return new NAVideoBuffer({
-      info: this.info,
-      data: new Uint8Array(this.data.buffer.slice(0)),
-      offs: this.offs,
-      strides: this.strides
-    });
-  }
-
-  var NABufferType = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  NABufferType.Video = 1;
-  NABufferType.Video16 = 2;
-  NABufferType.Video32 = 3;
-  NABufferType.VideoPacked = 4;
-  NABufferType.Data = 5;
-  NABufferType.None = 6;
-  NABufferType.prototype.get_vbuf = function() {
-    return this.value;
-  }
-
-  var NA_SIMPLE_VFRAME_COMPONENTS = 4;
-
-  var NASimpleVideoFrame = function(data) {
-    this.width = data.width;
-    this.height = data.height;
-    this.flip = data.flip;
-    this.stride = data.stride;
-    this.offset = data.offset;
-    this.components = data.components;
-    this.data = data.data;
-  }
-  NASimpleVideoFrame.from_video_buf = function(vbuf) {
-    var vinfo = vbuf.get_info();
-    var components = vinfo.format.components;
-    if (components > NA_SIMPLE_VFRAME_COMPONENTS) {
-      return null;
-    }
-    var w = new Uint32Array(NA_SIMPLE_VFRAME_COMPONENTS);
-    var h = new Uint32Array(NA_SIMPLE_VFRAME_COMPONENTS);
-    var s = new Uint32Array(NA_SIMPLE_VFRAME_COMPONENTS);
-    var o = new Uint32Array(NA_SIMPLE_VFRAME_COMPONENTS);
-    for (var comp = 0; comp < components; comp++) {
-      var wh = vbuf.get_dimensions(comp);
-      w[comp] = wh[0];
-      h[comp] = wh[1];
-      s[comp] = vbuf.get_stride(comp);
-      o[comp] = vbuf.get_offset(comp);
-    }
-    var flip = vinfo.flipped;
-    return new NASimpleVideoFrame({
-      width: w,
-      height: h,
-      flip,
-      stride: s,
-      offset: o,
-      components,
-      data: vbuf.data,
-    });
-  }
-
-  function alloc_video_buffer(vinfo, align) {
-    var fmt = vinfo.format;
-    var new_size = 0;
-    var offs = [];
-    var strides = [];
-    for (var i = 0; i < fmt.get_num_comp(); i++) {
-      if (!fmt.get_chromaton(i)) {
-        throw new Error("AllocatorError::FormatError");
-      }
-    }
-    var align_mod = (1 << align) - 1;
-    var width = (vinfo.width + align_mod) - align_mod;
-    var height = (vinfo.height + align_mod) - align_mod;
-    var max_depth = 0;
-    var all_packed = true;
-    var all_bytealigned = true;
-    for (var i = 0; i < fmt.get_num_comp(); i++) {
-      var ochr = fmt.get_chromaton(i);
-      if (!ochr) continue;
-      var chr = ochr;
-      if (!chr.is_packed()) {
-        all_packed = false;
-      } else if (((chr.get_shift() + chr.get_depth()) & 7) != 0) {
-        all_bytealigned = false;
-      }
-      max_depth = Math.max(max_depth, chr.get_depth());
-    }
-    var unfit_elem_size = false;
-    switch(fmt.get_elem_size()) {
-      case 2:
-      case 4:
-        unfit_elem_size = true;
-        break;
-    }
-    unfit_elem_size = !unfit_elem_size;
-    if (fmt.is_paletted()) {
-      console.log("is_paletted");
-    } else if (!all_packed) {
-      for (var i = 0; i < fmt.get_num_comp(); i++) {
-        var ochr = fmt.get_chromaton(i);
-        if (!ochr) continue;
-        var chr = ochr;
-        offs.push(new_size);
-        var stride = chr.get_linesize(width);
-        var cur_h = chr.get_height(height);
-        var cur_sz = (stride * cur_h);
-        var new_sz = (new_size + cur_sz);
-        new_size = new_sz;
-        strides.push(stride);
-      }
-      if (max_depth <= 8) {
-        var data = new Uint8Array(new_size);
-        var buf = new NAVideoBuffer({
-          data: data,
-          info: vinfo,
-          offs: offs,
-          strides: strides
-        });
-        return new NABufferType(NABufferType.Video, buf);
-      } else if (max_depth <= 16) {
-        console.log("16");
-      } else {
-        console.log("any");
-      }
-    } else if (all_bytealigned || unfit_elem_size) {
-      console.log("any");
-    } else {
-      console.log("none");
-    }
-  }
-
-  var NAVideoBufferPool = function(max_len) {
-    this.pool = [];
-    this.max_len = max_len;
-    this.add_len = 0;
-  }
-  NAVideoBufferPool.prototype.set_dec_bufs = function(add_len) {
-    this.add_len = add_len;
-  }
-  NAVideoBufferPool.prototype.reset = function() {
-    this.pool = [];
-  }
-  NAVideoBufferPool.prototype.prealloc_video = function(vinfo, align) {
-    var nbufs = this.max_len + this.add_len - this.pool.length;
-    for (var _ = 0; _ < nbufs; _++) {
-      var vbuf = alloc_video_buffer(vinfo, align);
-      var buf = vbuf.value;
-      this.pool.push(buf);
-    }
-  }
-  NAVideoBufferPool.prototype.get_free = function() {
-    for (var i = 0; i < this.pool.length; i++) {
-      var e = this.pool[i];
-      if (e.get_num_refs() == 1) 
-        return e;
-    }
-    return null;
-  }
-  NAVideoBufferPool.prototype.get_info = function() {
-    if (this.pool.length) {
-      return (this.pool[0].get_info())
-    } else {
-      return null;
-    }
-  }
-
-  var NADecoderSupport = function() {
-    this.pool_u8 = new NAVideoBufferPool(0); // NAVideoBufferPool<u8>; 
-  }
-
-  ////////// nihav-duck //////////
-
-  //////// vp6data ////////
-
-  var VERSION_VP60 = 6;
-  var VERSION_VP62 = 8;
-  var VP6_SIMPLE_PROFILE = 0;
-  var VP6_ADVANCED_PROFILE = 3;
-  var LONG_VECTOR_ORDER = new Uint32Array([0, 1, 2, 7, 6, 5, 4]);
-  var NZ_PROBS = new Uint8Array([162, 164]);
-  var RAW_PROBS = [new Uint8Array([247, 210, 135, 68, 138, 220, 239, 246]),new Uint8Array([244, 184, 201, 44, 173, 221, 239, 253])];
-  var TREE_PROBS = [new Uint8Array([225, 146, 172, 147, 214,  39, 156]),new Uint8Array([204, 170, 119, 235, 140, 230, 228])];
-  var ZERO_RUN_PROBS = [new Uint8Array([198, 197, 196, 146, 198, 204, 169, 142, 130, 136, 149, 149, 191, 249]),new Uint8Array([135, 201, 181, 154,  98, 117, 132, 126, 146, 169, 184, 240, 246, 254])];
-  var HAS_NZ_PROB = new Uint8Array([237, 231]);
-  var HAS_SIGN_PROB = new Uint8Array([246, 243]);
-  var HAS_TREE_PROB = [new Uint8Array([253, 253, 254, 254, 254, 254, 254]), new Uint8Array([245, 253, 254, 254, 254, 254, 254])];
-  var HAS_RAW_PROB = [new Uint8Array([254, 254, 254, 254, 254, 250, 250, 252]), new Uint8Array([254, 254, 254, 254, 254, 251, 251, 254])];
-  var HAS_COEF_PROBS = [new Uint8Array([146, 255, 181, 207, 232, 243, 238, 251, 244, 250, 249]),new Uint8Array([179, 255, 214, 240, 250, 255, 244, 255, 255, 255, 255])];
-  var HAS_SCAN_UPD_PROBS = new Uint8Array([0, 132, 132, 159, 153, 151, 161, 170, 164, 162, 136, 110, 103, 114, 129, 118, 124, 125, 132, 136, 114, 110, 142, 135, 134, 123, 143, 126, 153, 183, 166, 161, 171, 180, 179, 164, 203, 218, 225, 217, 215, 206, 203, 217, 229, 241, 248, 243, 253, 255, 253, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]);
-  var HAS_ZERO_RUN_PROBS = [new Uint8Array([219, 246, 238, 249, 232, 239, 249, 255, 248, 253, 239, 244, 241, 248]),new Uint8Array([198, 232, 251, 253, 219, 241, 253, 255, 248, 249, 244, 238, 251, 255])];
-  var VP6_AC_PROBS = [[[new Uint8Array([227, 246, 230, 247, 244, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 209, 231, 231, 249, 249, 253, 255, 255, 255]),new Uint8Array([255, 255, 225, 242, 241, 251, 253, 255, 255, 255, 255]),new Uint8Array([255, 255, 241, 253, 252, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 248, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])], [new Uint8Array([240, 255, 248, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 240, 253, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])]], [[new Uint8Array([206, 203, 227, 239, 247, 255, 253, 255, 255, 255, 255]),new Uint8Array([207, 199, 220, 236, 243, 252, 252, 255, 255, 255, 255]),new Uint8Array([212, 219, 230, 243, 244, 253, 252, 255, 255, 255, 255]),new Uint8Array([236, 237, 247, 252, 253, 255, 255, 255, 255, 255, 255]),new Uint8Array([240, 240, 248, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])], [new Uint8Array([230, 233, 249, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([238, 238, 250, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([248, 251, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])]], [[new Uint8Array([225, 239, 227, 231, 244, 253, 243, 255, 255, 253, 255]),new Uint8Array([232, 234, 224, 228, 242, 249, 242, 252, 251, 251, 255]),new Uint8Array([235, 249, 238, 240, 251, 255, 249, 255, 253, 253, 255]),new Uint8Array([249, 253, 251, 250, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([251, 250, 249, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])], [new Uint8Array([243, 244, 250, 250, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([249, 248, 250, 253, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([253, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]),new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255])]]];
-  var VP6_DC_WEIGHTS = [[new Int16Array([122, 133]),new Int16Array([133, 51]),new Int16Array([142, -16])], [new Int16Array([0, 1]),new Int16Array([0, 1]),new Int16Array([0, 1])], [new Int16Array([78, 171]),new Int16Array([169, 71]),new Int16Array([221, -30])], [new Int16Array([139, 117]),new Int16Array([214, 44]),new Int16Array([246, -3])], [new Int16Array([168, 79]),new Int16Array([210, 38]),new Int16Array([203, 17])]];
-  var VP6_IDX_TO_AC_BAND = new Uint32Array([0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]);
-  var VP6_BICUBIC_COEFFS = [[new Int16Array([0, 128, 0, 0]), new Int16Array([-3, 122, 9, 0]), new Int16Array([-4, 109, 24, -1]), new Int16Array([-5, 91, 45, -3]), new Int16Array([-4, 68, 68, -4]), new Int16Array([-3, 45, 91, -5]), new Int16Array([-1, 24, 109, -4]), new Int16Array([ 0, 9, 122, -3])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-4, 124, 9, -1]), new Int16Array([-5, 110, 25, -2]), new Int16Array([-6, 91, 46, -3]), new Int16Array([-5, 69, 69, -5]), new Int16Array([-3, 46, 91, -6]), new Int16Array([-2, 25, 110, -5]), new Int16Array([-1, 9, 124, -4])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-4, 123, 10, -1]), new Int16Array([-6, 110, 26, -2]), new Int16Array([-7, 92, 47, -4]), new Int16Array([-6, 70, 70, -6]), new Int16Array([-4, 47, 92, -7]), new Int16Array([-2, 26, 110, -6]), new Int16Array([-1, 10, 123, -4])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-5, 124, 10, -1]), new Int16Array([-7, 110, 27, -2]), new Int16Array([-7, 91, 48, -4]), new Int16Array([-6, 70, 70, -6]), new Int16Array([-4, 48, 92, -8]), new Int16Array([-2, 27, 110, -7]), new Int16Array([-1, 10, 124, -5])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-6, 124, 11, -1]), new Int16Array([-8, 111, 28, -3]), new Int16Array([-8, 92, 49, -5]), new Int16Array([-7, 71, 71, -7]), new Int16Array([-5, 49, 92, -8]), new Int16Array([-3, 28, 111, -8]), new Int16Array([-1, 11, 124, -6])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-6, 123, 12, -1]), new Int16Array([-9, 111, 29, -3]), new Int16Array([-9, 93, 50, -6]), new Int16Array([-8, 72, 72, -8]), new Int16Array([-6, 50, 93, -9]), new Int16Array([-3, 29, 111, -9]), new Int16Array([-1, 12, 123, -6])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-7, 124, 12, -1]), new Int16Array([-10, 111, 30, -3]), new Int16Array([-10, 93, 51, -6]), new Int16Array([-9, 73, 73, -9]), new Int16Array([-6, 51, 93, -10]), new Int16Array([-3, 30, 111, -10]), new Int16Array([-1, 12, 124, -7])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-7, 123, 13, -1]), new Int16Array([-11, 112, 31, -4]), new Int16Array([-11, 94, 52, -7]), new Int16Array([-10, 74, 74, -10]), new Int16Array([-7, 52, 94, -11]), new Int16Array([-4, 31, 112, -11]), new Int16Array([-1, 13, 123, -7])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-8, 124, 13, -1]), new Int16Array([-12, 112, 32, -4]), new Int16Array([-12, 94, 53, -7]), new Int16Array([-10, 74, 74, -10]), new Int16Array([-7, 53, 94, -12]), new Int16Array([-4, 32, 112, -12]), new Int16Array([-1, 13, 124, -8])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-9, 124, 14, -1]), new Int16Array([-13, 112, 33, -4]), new Int16Array([-13, 95, 54, -8]), new Int16Array([-11, 75, 75, -11]), new Int16Array([-8, 54, 95, -13]), new Int16Array([-4, 33, 112, -13]), new Int16Array([-1, 14, 124, -9])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-9, 123, 15, -1]), new Int16Array([-14, 113, 34, -5]), new Int16Array([-14, 95, 55, -8]), new Int16Array([-12, 76, 76, -12]), new Int16Array([-8, 55, 95, -14]), new Int16Array([-5, 34, 112, -13]), new Int16Array([-1, 15, 123, -9])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-10, 124, 15, -1]), new Int16Array([-14, 113, 34, -5]), new Int16Array([-15, 96, 56, -9]), new Int16Array([-13, 77, 77, -13]), new Int16Array([-9, 56, 96, -15]), new Int16Array([-5, 34, 113, -14]), new Int16Array([-1, 15, 124, -10])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-10, 123, 16, -1]), new Int16Array([-15, 113, 35, -5]), new Int16Array([-16, 98, 56, -10]), new Int16Array([-14, 78, 78, -14]), new Int16Array([-10, 56, 98, -16]), new Int16Array([-5, 35, 113, -15]), new Int16Array([-1, 16, 123, -10])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-11, 124, 17, -2]), new Int16Array([-16, 113, 36, -5]), new Int16Array([-17, 98, 57, -10]), new Int16Array([-14, 78, 78, -14]), new Int16Array([-10, 57, 98, -17]), new Int16Array([-5, 36, 113, -16]), new Int16Array([-2, 17, 124, -11])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-12, 125, 17, -2]), new Int16Array([-17, 114, 37, -6]), new Int16Array([-18, 99, 58, -11]), new Int16Array([-15, 79, 79, -15]), new Int16Array([-11, 58, 99, -18]), new Int16Array([-6, 37, 114, -17]), new Int16Array([-2, 17, 125, -12])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-12, 124, 18, -2]), new Int16Array([-18, 114, 38, -6]), new Int16Array([-19, 99, 59, -11]), new Int16Array([-16, 80, 80, -16]), new Int16Array([-11, 59, 99, -19]), new Int16Array([-6, 38, 114, -18]), new Int16Array([-2, 18, 124, -12])], [new Int16Array([0, 128, 0, 0]), new Int16Array([-4, 118, 16, -2]), new Int16Array([-7, 106, 34, -5]), new Int16Array([-8,  90, 53, -7]), new Int16Array([-8,  72, 72, -8]), new Int16Array([-7,  53, 90, -8]), new Int16Array([-5,  34, 106, -7]), new Int16Array([-2,  16, 118, -4])]];
-  var VP6_DEFAULT_SCAN_ORDER = new Uint32Array([0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 7, 7, 7, 7, 7, 8, 8, 9, 9, 9, 9, 9, 9, 10, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15]);
-  var VP6_INTERLACED_SCAN_ORDER = new Uint32Array([0, 1, 0, 1, 1, 2, 5, 3, 2, 2, 2, 2, 4, 7, 8, 10, 9, 7, 5, 4, 2, 3, 5, 6, 8, 9, 11, 12, 13, 12, 11, 10, 9, 7, 5, 4, 6, 7, 9, 11, 12, 12, 13, 13, 14, 12, 11, 9, 7, 9, 11, 12, 14, 14, 14, 15, 13, 11, 13, 15, 15, 15, 15, 15]);
-  var VP6_COEF_ADD_BITS = new Uint8Array([1, 2, 3, 4, 5, 11]);
-
-  //// vpcommon ////
-
-  var VP_YUVA420_FORMAT = new NAPixelFormaton({
-    model: new ColorModel(ColorModel.YUV, new YUVSubmodel(YUVSubmodel.YUVJ)),
-    components: 4,
-    comp_info:  [
-      new NAPixelChromaton({ h_ss: 0, v_ss: 0, packed: false, depth: 8, shift: 0, comp_offs: 0, next_elem: 1}),
-      new NAPixelChromaton({ h_ss: 1, v_ss: 1, packed: false, depth: 8, shift: 0, comp_offs: 1, next_elem: 1}),
-      new NAPixelChromaton({ h_ss: 1, v_ss: 1, packed: false, depth: 8, shift: 0, comp_offs: 2, next_elem: 1}),
-      new NAPixelChromaton({ h_ss: 0, v_ss: 0, packed: false, depth: 8, shift: 0, comp_offs: 3, next_elem: 1}),
-      null],
-    elem_size:  0,
-    be:         false,
-    alpha:      true,
-    palette:    false
-  });
-
-  var VP_REF_INTER = 1;
-  var VP_REF_GOLDEN = 2;
-
-  var VPMBType = function(type) {
-    this.type = type;
-  }
-  VPMBType.Intra = 1;
-  VPMBType.InterNoMV = 2;
-  VPMBType.InterMV = 3;
-  VPMBType.InterNearest = 4;
-  VPMBType.InterNear = 5;
-  VPMBType.InterFourMV = 6;
-  VPMBType.GoldenNoMV = 7;
-  VPMBType.GoldenMV = 8;
-  VPMBType.GoldenNearest = 9;
-  VPMBType.GoldenNear = 10;
-  VPMBType.prototype.is_intra = function() {
-    return this.type == VPMBType.Intra;
-  }
-  VPMBType.prototype.get_ref_id = function() {
-    switch(this.type) {
-      case VPMBType.Intra:
-        return 0;
-      case VPMBType.InterNoMV:
-      case VPMBType.InterMV:
-      case VPMBType.InterNearest:
-      case VPMBType.InterNear:
-      case VPMBType.InterFourMV:
-        return VP_REF_INTER;
-      default:
-        return VP_REF_GOLDEN;
-    }
-  }
-
-  var VPShuffler = function() {
-    this.lastframe = null;
-    this.goldframe = null;
-  }
-  VPShuffler.prototype.clear = function() {
-    this.lastframe = null;
-    this.goldframe = null;
-  }
-  VPShuffler.prototype.add_frame = function(buf) {
-    this.lastframe = null;
-    this.lastframe = buf;
-  }
-  VPShuffler.prototype.add_golden_frame = function(buf) {
-    this.goldframe = null;
-    this.goldframe = buf;
-  }
-  VPShuffler.prototype.get_last = function() {
-    return this.lastframe; // TODO cloned
-  }
-  VPShuffler.prototype.get_golden = function() {
-    return this.goldframe; // TODO cloned
-  }
-  VPShuffler.prototype.has_refs = function() {
-    return !!this.lastframe;
-  }
-
-  var VP56_COEF_BASE = new Int16Array([5, 7, 11, 19, 35, 67]);
-  var VP56_COEF_ADD_PROBS = [
-    new Uint8Array([159, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-    new Uint8Array([165, 145, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-    new Uint8Array([173, 148, 140, 128, 0, 0, 0, 0, 0, 0, 0, 0]),
-    new Uint8Array([176, 155, 140, 135, 128, 0, 0, 0, 0, 0, 0, 0]),
-    new Uint8Array([180, 157, 141, 134, 130, 128, 0, 0, 0, 0, 0, 0]),
-    new Uint8Array([254, 254, 243, 230, 196, 177, 153, 140, 133, 130, 129, 128]),
-  ];
-
-  var ff_vp56_norm_shift = new Uint8Array([8, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-
-  var BoolCoder = function(src) {
-    if (src.length < 3) 
-      throw new Error("DecoderError::ShortData");
-    var value = asU32(asU32(src[0] << 24) | asU32(src[1] << 16) | asU32(src[2] << 8) | asU32(src[3]));
-    this.src = src;
-    this.pos = 4;
-    this.value = value;
-    this.range = 255;
-    this.bits = 8;
-  }
-  BoolCoder.prototype.read_bool = function() {
-    return this.read_prob(128);
-  }
-  BoolCoder.prototype.read_prob = function(prob) {
-    this.renorm();
-    var split = asU32(1 + asU32((asU32(this.range - 1) * asU32(prob)) >> 8));
-    var bit;
-    if (asU32(this.value) < asU32(split << 24)) {
-      this.range = split;
-      bit = false;
-    } else {
-      this.range -= split;
-      this.range = asU32(this.range);
-      this.value -= asU32(split << 24);
-      this.value = asU32(this.value);
-      bit = true;
-    }
-    return bit;
-  }
-  BoolCoder.prototype.read_bits = function(bits) {
-    var val = 0;
-    for (var i = 0; i < bits; i++) {
-      val = (val << 1) | asU32(this.read_prob(128));
-      val = asU32(val);
-    }
-    return asU32(val);
-  }
-  BoolCoder.prototype.read_probability = function() {
-    var val = this.read_bits(7);
-    if (val == 0) {
-      return 1;
-    } else {
-      return asU8(val << 1);
-    }
-  }
-  BoolCoder.prototype.renorm = function() {
-    var shift = ff_vp56_norm_shift[this.range];
-    this.range <<= asU32(shift);
-    this.value <<= asU32(shift);
-    this.range = asU32(this.range);
-    this.value = asU32(this.value);
-    this.bits -= shift;
-    if ((this.bits <= 0) && (this.pos < this.src.length)) {
-      this.value |= (this.src[this.pos] << asU8(-this.bits));
-      this.pos += 1;
-      this.bits += 8;
-    }
-  }
-  BoolCoder.prototype.skip_bytes = function(nbytes) {
-    for (var i = 0; i < nbytes; i++) {
-      this.value <<= 8;
-      if (this.pos < this.src.length) {
-        this.value |= (this.src[this.pos]);
-        this.pos += 1;
-      }
-    }
-  }
-
-  function rescale_prob(prob, weights, maxval) {
-    return Math.max(Math.min((((prob * weights[0] + 128) >> 8) + weights[1]), maxval), 1);
-  }
-
-  var C1S7 = 64277;
-  var C2S6 = 60547;
-  var C3S5 = 54491;
-  var C4S4 = 46341;
-  var C5S3 = 36410;
-  var C6S2 = 25080;
-  var C7S1 = 12785;
-
-  function mul16(a, b) {
-    return (a * b) >> 16;
-  }
-
-  var tmp = new Int32Array(64);
-  function vp_idct(coeffs) {
-    var t_a, t_b, t_c, t_d, t_a1, t_b1, t_e, t_f, t_g, t_h, t_e1;
-    for (var i = 0; i < 64; i += 8) {
-      t_a = mul16(C1S7, (coeffs[i + 1])) + mul16(C7S1, coeffs[i + 7]);
-      t_b = mul16(C7S1, (coeffs[i + 1])) - mul16(C1S7, coeffs[i + 7]);
-      t_c = mul16(C3S5, (coeffs[i + 3])) + mul16(C5S3, coeffs[i + 5]);
-      t_d = mul16(C3S5, (coeffs[i + 5])) - mul16(C5S3, coeffs[i + 3]);
-      t_a1 = mul16(C4S4, t_a - t_c);
-      t_b1 = mul16(C4S4, t_b - t_d);
-      t_c = t_a + t_c;
-      t_d = t_b + t_d;
-      t_e = mul16(C4S4, (coeffs[i] + coeffs[i + 4]));
-      t_f = mul16(C4S4, (coeffs[i] - coeffs[i + 4]));
-      t_g = mul16(C2S6, (coeffs[i + 2])) + mul16(C6S2, (coeffs[i + 6]));
-      t_h = mul16(C6S2, (coeffs[i + 2])) - mul16(C2S6, (coeffs[i + 6]));
-      t_e1 = t_e - t_g;
-      t_g = t_e + t_g;
-      t_a = t_f + t_a1;
-      t_f = t_f - t_a1;
-      t_b = t_b1 - t_h;
-      t_h = t_b1 + t_h;
-      tmp[i] = t_g + t_c;
-      tmp[i + 1] = t_a + t_h;
-      tmp[i + 2] = t_a - t_h;
-      tmp[i + 3] = t_e1 + t_d;
-      tmp[i + 4] = t_e1 - t_d;
-      tmp[i + 5] = t_f + t_b;
-      tmp[i + 6] = t_f - t_b;
-      tmp[i + 7] = t_g - t_c;
-    }
-    for (var i = 0; i < 8; i++) {
-      t_a = mul16(C1S7, (tmp[8 + i])) + mul16(C7S1, tmp[56 + i]);
-      t_b = mul16(C7S1, (tmp[8 + i])) - mul16(C1S7, tmp[56 + i]);
-      t_c = mul16(C3S5, (tmp[24 + i])) + mul16(C5S3, tmp[40 + i]);
-      t_d = mul16(C3S5, (tmp[40 + i])) - mul16(C5S3, tmp[24 + i]);
-      t_a1 = mul16(C4S4, t_a - t_c);
-      t_b1 = mul16(C4S4, t_b - t_d);
-      t_c = t_a + t_c;
-      t_d = t_b + t_d;
-      t_e = mul16(C4S4, (tmp[i] + tmp[32 + i])) + 8;
-      t_f = mul16(C4S4, (tmp[i] - tmp[32 + i])) + 8;
-      t_g = mul16(C2S6, (tmp[16 + i])) + mul16(C6S2, (tmp[48 + i]));
-      t_h = mul16(C6S2, (tmp[16 + i])) - mul16(C2S6, (tmp[48 + i]));
-      t_e1 = t_e - t_g;
-      t_g = t_e + t_g;
-      t_a = t_f + t_a1;
-      t_f = t_f - t_a1;
-      t_b = t_b1 - t_h;
-      t_h = t_b1 + t_h;
-      coeffs[i] = (t_g + t_c) >> 4;
-      coeffs[8 + i] = (t_a + t_h) >> 4;
-      coeffs[16 + i] = (t_a - t_h) >> 4;
-      coeffs[24 + i] = (t_e1 + t_d) >> 4;
-      coeffs[32 + i] = (t_e1 - t_d) >> 4;
-      coeffs[40 + i] = (t_f + t_b) >> 4;
-      coeffs[48 + i] = (t_f - t_b) >> 4;
-      coeffs[56 + i] = (t_g - t_c) >> 4;
-    }
-  }
-
-  function vp_idct_dc(coeffs) {
-    var dc = (mul16(C4S4, mul16(C4S4, coeffs[0])) + 8) >> 4;
-    for (var i = 0; i < 64; i++) 
-      coeffs[i] = dc;
-  }
-
-  function vp_put_block(coeffs, bx, by, plane, frm) {
-    var data = frm.data;
-    vp_idct(coeffs);
-    var off = frm.offset[plane] + ((bx * 8) + ((by * 8) * frm.stride[plane]));
-    for (var y = 0; y < 8; y++) {
-      for (var x = 0; x < 8; x++) 
-        data[off + x] = Math.max(Math.min((coeffs[x + (y * 8)] + 128), 255), 0);
-      off += frm.stride[plane];
-    }
-  }
-
-  function vp_put_block_ilace(coeffs, bx, by, plane, frm) {
-    var data = frm.data;
-    vp_idct(coeffs);
-    var off = frm.offset[plane] + bx * 8 + ((by - 1) * 8 + (by + 1)) * frm.stride[plane];
-    for (var y = 0; y < 8; y++) {
-      for (var x = 0; x < 8; x++) 
-        data[off + x] = Math.max(Math.min((coeffs[x + y * 8] + 128), 255), 0);
-      off += frm.stride[plane] * 2;
-    }
-  }
-
-  function vp_put_block_dc(coeffs, bx, by, plane, frm) {
-    var data = frm.data;
-    vp_idct_dc(coeffs);
-    var dc = Math.max(Math.min((coeffs[0] + 128), 255), 0);
-    var off = frm.offset[plane] + bx * 8 + by * 8 * frm.stride[plane];
-    for (var y = 0; y < 8; y++) {
-      for (var x = 0; x < 8; x++) 
-        data[off + x] = dc;
-      off += frm.stride[plane];
-    }
-  }
-
-  function vp_add_block(coeffs, bx, by, plane, frm) {
-    var data = frm.data;
-    vp_idct(coeffs);
-    var off = frm.offset[plane] + bx * 8 + by * 8 * frm.stride[plane];
-    for (var y = 0; y < 8; y++) {
-      for (var x = 0; x < 8; x++) 
-        data[off + x] = Math.max(Math.min((coeffs[x + y * 8] + data[off + x]), 255), 0);
-      off += frm.stride[plane];
-    }
-  }
-
-  function vp_add_block_ilace(coeffs, bx, by, plane, frm) {
-    var data = frm.data;
-    vp_idct(coeffs);
-    var off = frm.offset[plane] + bx * 8 + ((by - 1) * 8 + (by + 1)) * frm.stride[plane];
-    for (var y = 0; y < 8; y++) {
-      for (var x = 0; x < 8; x++) 
-        data[off + x] = Math.max(Math.min((coeffs[x + y * 8] + data[off + x]), 255), 0);
-      off += frm.stride[plane] * 2;
-    }
-  }
-
-  function vp_add_block_dc(coeffs, bx, by, plane, frm) {
-    var data = frm.data;
-    vp_idct_dc(coeffs);
-    var dc = coeffs[0];
-    var off = frm.offset[plane] + bx * 8 + by * 8 * frm.stride[plane];
-    for (var y = 0; y < 8; y++) {
-      for (var x = 0; x < 8; x++) 
-        data[off + x] = Math.max(Math.min((dc + data[off + x]), 255), 0);
-      off += frm.stride[plane];
-    }
-  }
-
-  function vp31_loop_filter(data, off, step, stride, len, loop_str) {
-    for (var _ = 0; _ < len; _++) {
-      var a = data[off - step * 2], b = data[off - step], c = data[off], d = data[off + step];
-      var diff = ((a - d) + 3 * (c - b) + 4) >> 3;
-      if (Math.abs(diff) >= 2 * loop_str) {
-        diff = 0;
-      } else if (Math.abs(diff) >= loop_str) {
-        if (diff < 0) 
-          diff = -diff - 2 * loop_str;
-        else 
-          diff = -diff + 2 * loop_str;
-      }
-      if (diff != 0) {
-        data[off - step] = Math.min(Math.max((b + diff), 0), 255);
-        data[off] = Math.min(Math.max((c - diff), 0), 255);
-      }
-      off += stride;
-    }
-  }
-
-  //// vp56 ////
-
-  var VP56Header = function() {
-    this.is_intra = false;
-    this.is_golden = false;
-    this.quant = 0;
-    this.multistream = false;
-    this.use_huffman = false;
-    this.version = 0;
-    this.profile = 0;
-    this.interlaced = false;
-    this.offset = 0;
-    this.mb_w = 0;
-    this.mb_h = 0;
-    this.disp_w = 0;
-    this.disp_h = 0;
-    this.scale = 0;
-  }
-
-  var CoeffReader = function(type, value) {
-    this.type = type;
-    this.value = value;
-  }
-  CoeffReader.None = 1;
-  CoeffReader.Bool = 2;
-  CoeffReader.Huff = 3;
-
-  var VP56MVModel = function() {
-    this.nz_prob = 0;
-    this.sign_prob = 0;
-    this.raw_probs = new Uint8Array(8);
-    this.tree_probs = new Uint8Array(7);
-  }
-
-  var VP56MBTypeModel = function() {
-    this.probs = new Uint8Array(10);
-  }
-
-  var VP56CoeffModel = function() {
-    this.dc_token_probs = [[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]];
-    this.dc_value_probs = new Uint8Array(11);
-    this.ac_ctype_probs = [[[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]], [[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]], [[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)],[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]]];
-    this.ac_type_probs = [[[[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)], [new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)], [new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]],[[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)], [new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)], [new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]],[[new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)], [new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)], [new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5), new Uint8Array(5)]]]];
-    this.ac_val_probs = [[new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11)], [new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11)], [new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11), new Uint8Array(11)]];
-  }
-
-  var VP6Models = function() {
-    this.scan_order = new Uint32Array(64);
-    this.scan = new Uint32Array(64);
-    this.zigzag = new Uint32Array(64);
-    this.zero_run_probs = [new Uint8Array(14), new Uint8Array(14)]
-  }
-
-  var MAX_HUFF_ELEMS = 12;
-
-  var _Node = function() {
-    this.weight = 0;
-    this.sym = 0;
-    this.ch0 = 0;
-    this.ch1 = 0;
-  }
-  _Node.prototype.clone = function() {
-  var c = new _Node();
-    c.weight = this.weight;
-    c.sym = this.sym;
-    c.ch0 = this.ch0;
-    c.ch1 = this.ch1;
-    return c;
-  }
-  _Node.prototype.copy = function(other) {
-    this.weight = other.weight;
-    this.sym = other.sym;
-    this.ch0 = other.ch0;
-    this.ch1 = other.ch1;
-  }
-
-  function prob2weight(a, b) {
-    var w = asU8((a * b) >> 8);
-    if (w == 0) {
-      return 1;
-    } else {
-      return w;
-    }
-  }
-
-  var VP6Huff = function() {
-    this.codes = new Uint16Array(MAX_HUFF_ELEMS);
-    this.bits = new Uint8Array(MAX_HUFF_ELEMS);
-  }
-  VP6Huff.prototype.build_codes = function(probs) {
-    var weights = new Uint8Array(12);
-    weights[11] = prob2weight(probs[0], probs[ 1]);
-    weights[0] = prob2weight(probs[0], 255 - probs[ 1]);
-    weights[1] = prob2weight(255 - probs[0], probs[ 2]);
-    var lvroot = prob2weight(255 - probs[0], 255 - probs[ 2]);
-    var tworoot = prob2weight(lvroot, probs[ 3]);
-    var hlroot = prob2weight(lvroot, 255 - probs[ 3]);
-    weights[2] = prob2weight(tworoot, probs[ 4]);
-    var root34 = prob2weight(tworoot, 255 - probs[ 4]);
-    weights[3] = prob2weight(root34, probs[ 5]);
-    weights[4] = prob2weight(root34, 255 - probs[ 5]);
-    var c1root = prob2weight(hlroot, probs[ 6]);
-    var c34root = prob2weight(hlroot, 255 - probs[ 6]);
-    weights[5] = prob2weight(c1root, probs[ 7]);
-    weights[6] = prob2weight(c1root, 255 - probs[ 7]);
-    var c3root = prob2weight(c34root, probs[ 8]);
-    var c4root = prob2weight(c34root, 255 - probs[ 8]);
-    weights[7] = prob2weight(c3root, probs[ 9]);
-    weights[8] = prob2weight(c3root, 255 - probs[ 9]);
-    weights[9] = prob2weight(c4root, probs[10]);
-    weights[10] = prob2weight(c4root, 255 - probs[10]);
-    this.build(weights);
-  }
-  VP6Huff.prototype.build_codes_zero_run = function(probs) {
-    var weights = new Uint8Array(9);
-    var root = prob2weight(probs[0], probs[1]);
-    weights[0] = prob2weight(root, probs[2]);
-    weights[1] = prob2weight(root, 255 - probs[2]);
-    root = prob2weight(probs[0], 255 - probs[1]);
-    weights[2] = prob2weight(root, probs[3]);
-    weights[3] = prob2weight(root, 255 - probs[3]);
-    root = prob2weight(255 - probs[0],  probs[4]);
-    weights[8] = prob2weight(255 - probs[0], 255 - probs[4]);
-    var root1 = prob2weight(root, probs[5]);
-    var root2 = prob2weight(root, 255 - probs[5]);
-    weights[4] = prob2weight(root1, probs[6]);
-    weights[5] = prob2weight(root1, 255 - probs[6]);
-    weights[6] = prob2weight(root2, probs[7]);
-    weights[7] = prob2weight(root2, 255 - probs[7]);
-    this.build(weights);
-  }
-  VP6Huff.prototype.build = function(weights) {
-    var nodes = new Array(MAX_HUFF_ELEMS * 2);
-    for (var _ = 0; _ < nodes.length; _++) {
-      nodes[_] = new _Node();
-    }
-    var nlen = 0;
-    for (var _i = weights.length - 1; _i >= 0; _i--) {
-      var weight = weights[_i];
-      var pos = nlen;
-      for (var i = 0; i < nlen; i++) {
-        if (nodes[i].weight > weight) {
-          pos = i;
-          break;
-        }
-      }
-      for (var j = nlen - 1; j >= pos; j--) {
-        nodes[j + 1].copy(nodes[j]);
-      }
-      nodes[pos].weight = weight;
-      nodes[pos].sym = ((weights.length - nlen - 1)) << 24 >> 24;
-      nlen += 1;
-    }
-    var low = 0;
-    var _nlen = nlen;
-    for (var _ = 0; _ < _nlen - 1; _++) {
-      var nnode = new _Node();
-      nnode.weight = (nodes[low].weight + nodes[low + 1].weight) << 16 >>> 16;
-      nnode.sym = -1;
-      nnode.ch0 = low;
-      nnode.ch1 = low + 1;
-      low += 2;
-      var pos = low;
-      while ((pos < nlen) && (nodes[pos].weight < nnode.weight)) {
-        pos += 1;
-      }
-      for (var j = nlen - 1; j >= pos; j--) {
-        nodes[j + 1].copy(nodes[j]);
-      }
-      nodes[pos].copy(nnode);
-      nlen += 1;
-    }
-    this.get_codes(nodes, _nlen - 1, 0, 0);
-    for (var i = _nlen; i < this.codes.length; i++) {
-      this.codes[i] = this.codes[0];
-      this.bits[i] = this.bits[0];
-    }
-  }
-  VP6Huff.prototype.get_codes = function(nodes, pos, code, len) {
-    if (nodes[pos].sym >= 0) {
-      this.codes[nodes[pos].sym] = code;
-      this.bits[nodes[pos].sym] = len;
-    } else {
-      this.get_codes(nodes, nodes[pos].ch0, (code << 1) | 0, len + 1);
-      this.get_codes(nodes, nodes[pos].ch1, (code << 1) | 1, len + 1);
-    }
-  }
-
-  var VP56_DC_QUANTS = new Int16Array([47, 47, 47, 47, 45, 43, 43, 43, 43, 43, 42, 41, 41, 40, 40, 40, 40, 35, 35, 35, 35, 33, 33, 33, 33, 32, 32, 32, 27, 27, 26, 26, 25, 25, 24, 24, 23, 23, 19, 19, 19, 19, 18, 18, 17, 16, 16, 16, 16, 16, 15, 11, 11, 11, 10, 10, 9, 8, 7, 5, 3, 3, 2, 2]);
-  var VP56_AC_QUANTS = new Int16Array([94, 92, 90, 88, 86, 82, 78, 74, 70, 66, 62, 58, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 40, 39, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10,  9, 8, 7, 6, 5, 4, 3, 2, 1]);
-  var VP56_FILTER_LIMITS = new Uint8Array([14, 14, 13, 13, 12, 12, 10, 10, 10, 10,  8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2]);
-  var VP56_MODE_VQ = [[new Uint8Array([9, 15, 32, 25, 7, 19, 9, 21, 1, 12, 14, 12, 3, 18, 14, 23, 3, 10, 0, 4]), new Uint8Array([48, 39, 1, 2, 11, 27, 29, 44, 7, 27, 1, 4, 0, 3, 1, 6, 1, 2, 0, 0]), new Uint8Array([21, 32, 1, 2, 4, 10, 32, 43, 6, 23, 2, 3, 1, 19, 1, 6, 12, 21, 0, 7]), new Uint8Array([69, 83, 0, 0, 0, 2, 10, 29, 3, 12, 0, 1, 0, 3, 0, 3, 2, 2, 0, 0]), new Uint8Array([11, 20, 1, 4, 18, 36, 43, 48, 13, 35, 0, 2, 0, 5, 3, 12, 1, 2, 0, 0]), new Uint8Array([70, 44, 0, 1, 2, 10, 37, 46, 8, 26, 0, 2, 0, 2, 0, 2, 0, 1, 0, 0]), new Uint8Array([8, 15, 0, 1, 8, 21, 74, 53, 22, 42, 0, 1, 0, 2, 0, 3, 1, 2, 0, 0]), new Uint8Array([141, 42, 0, 0, 1, 4, 11, 24, 1, 11, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0]), new Uint8Array([8, 19, 4, 10, 24, 45, 21, 37, 9, 29, 0, 3, 1, 7, 11, 25, 0, 2, 0, 1]), new Uint8Array([46, 42, 0, 1, 2, 10, 54, 51, 10, 30, 0, 2, 0, 2, 0, 1, 0, 1, 0, 0]), new Uint8Array([28, 32, 0, 0, 3, 10, 75, 51, 14, 33, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0]), new Uint8Array([100, 46, 0, 1, 3, 9, 21, 37, 5, 20, 0, 1, 0, 2, 1, 2, 0, 1, 0, 0]), new Uint8Array([27, 29, 0, 1, 9, 25, 53, 51, 12, 34, 0, 1, 0, 3, 1, 5, 0, 2, 0, 0]), new Uint8Array([80, 38, 0, 0, 1, 4, 69, 33, 5, 16, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0]), new Uint8Array([16, 20, 0, 0, 2, 8, 104, 49, 15, 33, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0]), new Uint8Array([194, 16, 0, 0, 1, 1, 1, 9, 1, 3, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0])], [new Uint8Array([41, 22, 1, 0, 1, 31, 0, 0, 0, 0, 0, 1, 1, 7, 0, 1, 98, 25, 4, 10]), new Uint8Array([123, 37, 6, 4, 1, 27, 0, 0, 0, 0, 5, 8, 1, 7, 0, 1, 12, 10, 0, 2]), new Uint8Array([26, 14, 14, 12, 0, 24, 0, 0, 0, 0, 55, 17, 1, 9, 0, 36, 5, 7, 1, 3]), new Uint8Array([209, 5, 0, 0, 0, 27, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0]), new Uint8Array([2, 5, 4, 5, 0, 121, 0, 0, 0, 0, 0, 3, 2, 4, 1, 4, 2, 2, 0, 1]), new Uint8Array([175, 5, 0, 1, 0, 48, 0, 0, 0, 0, 0, 2, 0, 1, 0, 2, 0, 1, 0, 0]), new Uint8Array([83, 5, 2, 3, 0, 102, 0, 0, 0, 0, 1, 3, 0, 2, 0, 1, 0, 0, 0, 0]), new Uint8Array([233, 6, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0]), new Uint8Array([34, 16, 112, 21, 1, 28, 0, 0, 0, 0, 6, 8, 1, 7, 0, 3, 2, 5, 0, 2]), new Uint8Array([159, 35, 2, 2, 0, 25, 0, 0, 0, 0, 3, 6, 0, 5, 0, 1, 4, 4, 0, 1]), new Uint8Array([75, 39, 5, 7, 2, 48, 0, 0, 0, 0, 3, 11, 2, 16, 1, 4, 7, 10, 0, 2]), new Uint8Array([212, 21, 0, 1, 0, 9, 0, 0, 0, 0, 1, 2, 0, 2, 0, 0, 2, 2, 0, 0]), new Uint8Array([4, 2, 0, 0, 0, 172, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 2, 0, 0, 0]), new Uint8Array([187, 22, 1, 1, 0, 17, 0, 0, 0, 0, 3, 6, 0, 4, 0, 1, 4, 4, 0, 1]), new Uint8Array([133, 6, 1, 2, 1, 70, 0, 0, 0, 0, 0, 2, 0, 4, 0, 3, 1, 1, 0, 0]), new Uint8Array([251, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])], [new Uint8Array([2, 3, 2, 3, 0, 2, 0, 2, 0, 0, 11, 4, 1, 4, 0, 2, 3, 2, 0, 4]), new Uint8Array([49, 46, 3, 4, 7, 31, 42, 41, 0, 0, 2, 6, 1, 7, 1, 4, 2, 4, 0, 1]), new Uint8Array([26, 25, 1, 1, 2, 10, 67, 39, 0, 0, 1, 1, 0, 14, 0, 2, 31, 26, 1, 6]), new Uint8Array([103, 46, 1, 2, 2, 10, 33, 42, 0, 0, 1, 4, 0, 3, 0, 1, 1, 3, 0, 0]), new Uint8Array([14, 31, 9, 13, 14, 54, 22, 29, 0, 0, 2, 6, 4, 18, 6, 13, 1, 5, 0, 1]), new Uint8Array([85, 39, 0, 0, 1, 9, 69, 40, 0, 0, 0, 1, 0, 3, 0, 1, 2, 3, 0, 0]), new Uint8Array([31, 28, 0, 0, 3, 14, 130, 34, 0, 0, 0, 1, 0, 3, 0, 1, 3, 3, 0, 1]), new Uint8Array([171, 25, 0, 0, 1, 5, 25, 21, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0]), new Uint8Array([17, 21, 68, 29, 6, 15, 13, 22, 0, 0, 6, 12, 3, 14, 4, 10, 1, 7, 0, 3]), new Uint8Array([51, 39, 0, 1, 2, 12, 91, 44, 0, 0, 0, 2, 0, 3, 0, 1, 2, 3, 0, 1]), new Uint8Array([81, 25, 0, 0, 2, 9, 106, 26, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0]), new Uint8Array([140, 37, 0, 1, 1, 8, 24, 33, 0, 0, 1, 2, 0, 2, 0, 1, 1, 2, 0, 0]), new Uint8Array([14, 23, 1, 3, 11, 53, 90, 31, 0, 0, 0, 3, 1, 5, 2, 6, 1, 2, 0, 0]), new Uint8Array([123, 29, 0, 0, 1, 7, 57, 30, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0]), new Uint8Array([13, 14, 0, 0, 4, 20, 175, 20, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0]), new Uint8Array([202, 23, 0, 0, 1, 3, 2, 9, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0])]];
-
-  var INVALID_REF = 42;
-
-  var VP6HuffModels = function() {
-    this.dc_token_tree = [new VP6Huff(), new VP6Huff()];
-    this.ac_token_tree = [
-      [
-        [new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff()],
-        [new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff()],
-        [new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff()]
-      ], [
-        [new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff()],
-        [new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff()],
-        [new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff(), new VP6Huff()]
-      ]
-    ];
-    this.zero_run_tree = [new VP6Huff(), new VP6Huff()];
-  }
-  
-  var VP56Models = function() {
-    this.mv_models = [new VP56MVModel(), new VP56MVModel()];
-    this.mbtype_models = [
-      [new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel()],
-      [new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel()],
-      [new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel(), new VP56MBTypeModel()]
-    ];
-    this.coeff_models = [new VP56CoeffModel(), new VP56CoeffModel()];
-    this.prob_xmitted = [new Uint8Array(20), new Uint8Array(20), new Uint8Array(20)];
-    this.vp6models = new VP6Models();
-    this.vp6huff = new VP6HuffModels();
-  }
-
-  var MBInfo = function() {
-    this.mb_type = new VPMBType(VPMBType.Intra);
-    this.mv = new MV(0, 0);
-  }
-
-  var FrameState = function() {
-    this.mb_x = 0;
-    this.mb_y = 0;
-    this.plane = 0;
-    this.coeff_cat = [new Uint8Array(64), new Uint8Array(64), new Uint8Array(64), new Uint8Array(64)];
-    this.last_idx = new Uint32Array(4);
-    this.top_ctx = 0;
-    this.ctx_idx = 0;
-    this.dc_quant = 0;
-    this.ac_quant = 0;
-    this.dc_zero_run = new Uint32Array(2);
-    this.ac_zero_run = new Uint32Array(2);
-  }
-
-  var VP56DCPred = function() {
-    this.dc_y = new Int16Array(0);
-    this.dc_u = new Int16Array(0);
-    this.dc_v = new Int16Array(0);
-    this.ldc_y = new Int16Array(2);
-    this.ldc_u = 0;
-    this.ldc_v = 0;
-    this.ref_y = new Uint8Array(0);
-    this.ref_c = new Uint8Array(0);
-    this.ref_left = 0;
-    this.y_idx = 0;
-    this.c_idx = 0;
-  }
-  VP56DCPred.prototype.reset = function() {
-    this.update_row();
-    for (var i = 1; i < this.ref_y.length; i++) {
-      this.ref_y[i] = INVALID_REF;
-    }
-    for (var i = 1; i < this.ref_c.length; i++) {
-      this.ref_c[i] = INVALID_REF;
-    }
-  }
-  VP56DCPred.prototype.update_row = function() {
-    this.y_idx = 1;
-    this.c_idx = 1;
-    this.ldc_y[0] = 0;
-    this.ldc_y[1] = 0;
-    this.ldc_u = 0;
-    this.ldc_v = 0;
-    this.ref_left = INVALID_REF;
-  }
-  VP56DCPred.prototype.resize = function(mb_w) {
-    this.dc_y = new Int16Array(mb_w * 2 + 2);
-    this.dc_u = new Int16Array(mb_w + 2);
-    this.dc_v = new Int16Array(mb_w + 2);
-    this.ref_y = new Uint8Array(mb_w * 2 + 2);
-    for (var i = 0; i < this.ref_y.length; i++) {
-      this.ref_y[i] = INVALID_REF;
-    }
-    this.ref_c = new Uint8Array(mb_w + 2);
-    for (var i = 0; i < this.ref_c.length; i++) {
-      this.ref_c[i] = INVALID_REF;
-    }
-    this.ref_c[0] = 0;
-  }
-  VP56DCPred.prototype.next_mb = function() {
-    this.y_idx += 2;
-    this.c_idx += 1;
-  }
-
-  function rescale_mb_mode_prob(prob, total) {
-    return asU8(255 * prob / (1 + total));
-  }
-
-  function map_mb_type(mbtype) {
-    switch(mbtype.type) {
-      case VPMBType.InterNoMV    : return 0;
-      case VPMBType.Intra        : return 1;
-      case VPMBType.InterMV      : return 2;
-      case VPMBType.InterNearest : return 3;
-      case VPMBType.InterNear    : return 4;
-      case VPMBType.GoldenNoMV   : return 5;
-      case VPMBType.GoldenMV     : return 6;
-      case VPMBType.InterFourMV  : return 7;
-      case VPMBType.GoldenNearest: return 8;
-      case VPMBType.GoldenNear   : return 9;
-    }
-  }
-  var DEFAULT_XMITTED_PROBS = [
-    new Uint8Array([ 42,  69, 2, 1, 7, 1, 42, 44, 22, 6, 3, 1, 2, 0, 5, 1, 1, 0, 0, 0 ]),
-    new Uint8Array([  8, 229, 1, 1, 8, 0,  0,  0,  0, 0, 2, 1, 1, 0, 0, 0, 1, 1, 0, 0 ]),
-    new Uint8Array([ 35, 122, 1, 1, 6, 1, 34, 46,  0, 0, 2, 1, 1, 0, 1, 0, 1, 1, 0, 0 ])
-  ];
-  var VP56Decoder = function(version, hasAlpha, flip) {
-    var vt = alloc_video_buffer(new NAVideoInfo(24, 24, false, VP_YUVA420_FORMAT), 4);
-
-    this.version = version;
-    this.has_alpha = hasAlpha;
-    this.flip = flip;
-    this.shuf = new VPShuffler();
-    this.width = 0;
-    this.height = 0;
-    this.mb_w = 0;
-    this.mb_h = 0;
-    this.models = new VP56Models();
-    this.amodels = new VP56Models();
-    this.coeffs = [
-      new Int16Array(64),
-      new Int16Array(64),
-      new Int16Array(64),
-      new Int16Array(64),
-      new Int16Array(64),
-      new Int16Array(64)
-    ];
-    this.last_mbt = new VPMBType(VPMBType.InterNoMV);
-
-    this.loop_thr = 0;
-    this.ilace_prob = 0;
-    this.ilace_mb = false;
-
-    this.mb_info = [];
-    this.fstate = new FrameState();
-    this.dc_pred = new VP56DCPred();
-    this.last_dc = [new Int16Array(4), new Int16Array(4), new Int16Array(4)];
-    this.top_ctx = [new Uint8Array(0), new Uint8Array(0), new Uint8Array(0), new Uint8Array(0)];
-
-    this.mc_buf = vt.get_vbuf();
-  }
-  VP56Decoder.prototype.set_dimensions = function(width, height) {
-    this.width = width;
-    this.height = height;
-    this.mb_w = (this.width + 15) >> 4;
-    this.mb_h = (this.height + 15) >> 4;
-    this.mb_info = [];
-    for (var i = 0; i < this.mb_w * this.mb_h; i++) {
-      this.mb_info.push(new MBInfo());
-    }
-    this.top_ctx = [
-      new Uint8Array(this.mb_w * 2),
-      new Uint8Array(this.mb_w),
-      new Uint8Array(this.mb_w),
-      new Uint8Array(this.mb_w * 2)
-    ];
-  }
-  VP56Decoder.prototype.init = function(supp, vinfo) {
-    supp.pool_u8.set_dec_bufs(3 + (vinfo.get_format().has_alpha() ? 1 : 0));
-    supp.pool_u8.prealloc_video(new NAVideoInfo(vinfo.get_width(), vinfo.get_height(), false, vinfo.get_format()), 4);
-    this.set_dimensions(vinfo.get_width(), vinfo.get_height());
-    this.dc_pred.resize(this.mb_w);
-  }
-  VP56Decoder.prototype.decode_frame = function(supp, src, br) {
-    var aoffset;
-    var bc;
-    if (this.has_alpha) {
-      if (!(src.length >= 7)) throw new Error("ValidationError");
-      aoffset = ((src[0]) << 16) | ((src[1]) << 8) | (src[2]);
-      if (!((aoffset > 0) && (aoffset < src.length - 3))) throw new Error("ValidationError");
-      bc = new BoolCoder(src.subarray(3));
-    } else {
-      if (!(src.length >= 4)) throw new Error("ValidationError");
-      aoffset = src.length;
-      bc = new BoolCoder(src);
-    }
-    var hdr = br.parseHeader(bc);
-    if (!((hdr.offset) < aoffset)) throw new Error("ValidationError");
-    if (hdr.mb_w != 0 && (hdr.mb_w != this.mb_w || hdr.mb_h != this.mb_h)) {
-      this.set_dimensions(hdr.mb_w * 16, hdr.mb_h * 16);
-    }
-    var fmt = this.has_alpha ? VP_YUVA420_FORMAT : YUV420_FORMAT;
-    var vinfo = new NAVideoInfo(this.width, this.height, this.flip, fmt);
-    var ret = supp.pool_u8.get_free();
-    if (ret === null) throw new Error("DecoderError::AllocError");
-    var buf = ret;
-    if (!buf.get_info().eq(vinfo)) {
-      this.shuf.clear();
-      supp.pool_u8.reset();
-      supp.pool_u8.prealloc_video(vinfo, 4);
-      var ret = supp.pool_u8.get_free();
-      if (ret === null) throw new Error("DecoderError::AllocError");
-      buf = ret;
-    }
-    var dframe = NASimpleVideoFrame.from_video_buf(buf);
-    if (hdr.is_intra) {
-      this.shuf.clear();
-    } else {
-      if (!this.shuf.has_refs()) {
-        throw new Error("DecoderError::MissingReference");
-      }
-    }
-    var psrc = src.subarray(this.has_alpha ? 3 : 0);
-    this.decode_planes(br, dframe, bc, hdr, psrc, false);
-    if (this.has_alpha) {
-      var asrc = src.subarray(aoffset + 3);
-      var _bc = new BoolCoder(asrc);
-      var ahdr = br.parseHeader(_bc);
-      if (!(ahdr.mb_w == hdr.mb_w && ahdr.mb_h == hdr.mb_h)) throw new Error("ValidationError");
-      var models = this.models;
-      this.models = this.amodels;
-      this.decode_planes(br, dframe, _bc, ahdr, asrc, true);
-      this.models = models;
-      if (hdr.is_golden && ahdr.is_golden) {
-        this.shuf.add_golden_frame(buf.cloned());
-      } else if (hdr.is_golden && !ahdr.is_golden) {
-        var cur_golden = this.shuf.get_golden();
-        var off = cur_golden.get_offset(3);
-        var stride = cur_golden.get_stride(3);
-        var new_golden = supp.pool_u8.get_copy(buf);
-        var dst = new_golden.get_data();
-        var _src = cur_golden.get_data();
-        dst.set(_src.subarray(off, off + (stride * this.mb_h * 16)), off);
-        this.shuf.add_golden_frame(new_golden);
-      } else if (!hdr.is_golden && ahdr.is_golden) {
-        var cur_golden = this.shuf.get_golden();
-        var off = cur_golden.get_offset(3);
-        var stride = cur_golden.get_stride(3);
-        var new_golden = supp.pool_u8.get_copy(cur_golden);
-        var dst = new_golden.get_data();
-        var _src = buf.get_data();
-        dst.set(_src.subarray(off, off + (stride * this.mb_h * 16)), off);
-        this.shuf.add_golden_frame(new_golden);
-      }
-    }
-    if (hdr.is_golden && !this.has_alpha) this.shuf.add_golden_frame(buf.cloned());
-    this.shuf.add_frame(buf.cloned());
-    return [new NABufferType(NABufferType.Video, buf), hdr.is_intra];
-  }
-  VP56Decoder.prototype.reset_mbtype_models = function() {
-    this.models.prob_xmitted[0].set(DEFAULT_XMITTED_PROBS[0], 0);
-    this.models.prob_xmitted[1].set(DEFAULT_XMITTED_PROBS[1], 0);
-    this.models.prob_xmitted[2].set(DEFAULT_XMITTED_PROBS[2], 0);
-  }
-  VP56Decoder.prototype.decode_planes = function(br, dframe, bc, hdr, src, alpha) {
-    var cr;
-    if (hdr.multistream) {
-      var off = +hdr.offset.toString();
-      if (!hdr.use_huffman) {
-        var bc2 = new BoolCoder(src.subarray(off));
-        cr = new CoeffReader(CoeffReader.Bool, bc2);
-      } else {
-        var bc3 = new BitReader(src.subarray(off));
-        cr = new CoeffReader(CoeffReader.Huff, bc3);
-      }
-    } else {
-      cr = new CoeffReader(CoeffReader.None);
-    }
-    if (hdr.is_intra) {
-      br.reset_models(this.models);
-      this.reset_mbtype_models();
-    } else {
-      this.decode_mode_prob_models(bc); 
-      br.decode_mv_models(bc, this.models.mv_models);
-    }
-    br.decode_coeff_models(bc, this.models, hdr.is_intra);
-    if (hdr.use_huffman) {
-      for (var i = 0; i < 2; i++) {
-        this.models.vp6huff.dc_token_tree[i].build_codes(this.models.coeff_models[i].dc_value_probs);
-      }
-      for (var i = 0; i < 2; i++) {
-        for (var mode = 0; mode < 3; mode++) {
-          for (var band = 0; band < 6; band++) {
-            this.models.vp6huff.ac_token_tree[i][mode][band].build_codes(this.models.coeff_models[i].ac_val_probs[mode][band]);
-          }
-        }
-      }
-      for (var i = 0; i < 2; i++) {
-        this.models.vp6huff.zero_run_tree[i].build_codes_zero_run(this.models.vp6models.zero_run_probs[i]);
-      }
-    }
-    if (hdr.interlaced) 
-      this.ilace_prob = bc.read_bits(8);
-    this.fstate = new FrameState();
-    this.fstate.dc_quant = (VP56_DC_QUANTS[hdr.quant] * 4) | 0;
-    this.fstate.ac_quant = (VP56_AC_QUANTS[hdr.quant] * 4) | 0;
-    this.loop_thr = (VP56_FILTER_LIMITS[hdr.quant]) | 0;
-   
-    this.last_mbt = new VPMBType(VPMBType.InterNoMV);
-
-    for (var i = 0; i < this.top_ctx.length; i++) {
-      var vec = this.top_ctx[i];
-      for (var j = 0; j < vec.length; j++) {
-        vec[j] = 0;
-      }
-    }
-    for (var i = 0; i < 4; i++) {
-      this.last_dc[0][i] = 0;
-      this.last_dc[1][i] = 0;
-      this.last_dc[2][i] = 0;
-    }
-    this.last_dc[0][1] = 0x80;
-    this.last_dc[0][2] = 0x80;
-    this.dc_pred.reset();
-    
-    this.ilace_mb = false;
-    for (var mb_y = 0; mb_y < this.mb_h; mb_y++) {
-      this.fstate.mb_y = mb_y;
-      for (var i = 0; i < 64; i++) {
-        this.fstate.coeff_cat[0][i] = 0;
-        this.fstate.coeff_cat[1][i] = 0;
-        this.fstate.coeff_cat[2][i] = 0;
-        this.fstate.coeff_cat[3][i] = 0;
-      }
-      this.fstate.last_idx[0] = 24;
-      this.fstate.last_idx[1] = 24;
-      this.fstate.last_idx[2] = 24;
-      this.fstate.last_idx[3] = 24;
-      for (var mb_x = 0; mb_x < this.mb_w; mb_x++) {
-        this.fstate.mb_x = mb_x;
-        this.decode_mb(dframe, bc, cr, br, hdr, alpha);
-        this.dc_pred.next_mb();
-      }
-      this.dc_pred.update_row();
-    }
-  }
-  VP56Decoder.prototype.decode_mode_prob_models = function(bc) {
-    for (var ctx = 0; ctx < 3; ctx++) {
-      if (bc.read_prob(174)) {
-        var idx = bc.read_bits(4);
-        for (var i = 0; i < 20; i++) {
-          this.models.prob_xmitted[ctx][i ^ 1] = VP56_MODE_VQ[ctx][idx][i];
-        }
-      }
-      if (bc.read_prob(254)) {
-        for (var set = 0; set < 20; set++) {
-          if (bc.read_prob(205)) {
-            var sign = bc.read_bool();
-            var diff = (bc.read_prob(171) ? (bc.read_prob(199) ? bc.read_bits(7) : (bc.read_prob(140) ? 3 : (bc.read_prob(125) ? 4 : (bc.read_prob(104) ? 5 : 6)))) : (bc.read_prob(83) ? 1 : 2)) * 4;
-            if (!(diff < 256)) throw new Error("ValidationError");
-            if (!sign) {
-              if (!(this.models.prob_xmitted[ctx][set ^ 1] <= 255 - diff)) throw new Error("ValidationError");
-              this.models.prob_xmitted[ctx][set ^ 1] += diff;
-            } else {
-              if (!(this.models.prob_xmitted[ctx][set ^ 1] >= diff)) throw new Error("ValidationError");
-              this.models.prob_xmitted[ctx][set ^ 1] -= diff;
-            }
-          }
-        }
-      }
-    }
-    for (var ctx = 0; ctx < 3; ctx++) {
-      var prob_xmitted = this.models.prob_xmitted[ctx];
-      for (var mode = 0; mode < 10; mode++) {
-        var mdl = this.models.mbtype_models[ctx][mode];
-        var cnt = new Uint32Array(10);
-        var total = 0;
-        for (var i = 0; i < 10; i++) {
-          if (i == mode) continue;
-          cnt[i] = 100 * prob_xmitted[i * 2];
-          total += cnt[i];
-        }
-        var sum = prob_xmitted[mode * 2] + prob_xmitted[mode * 2 + 1];
-        mdl.probs[9] = 255 - rescale_mb_mode_prob(prob_xmitted[mode * 2 + 1], sum);
-        var inter_mv0_weight = cnt[0] + cnt[2];
-        var inter_mv1_weight = cnt[3] + cnt[4];
-        var gold_mv0_weight = cnt[5] + cnt[6];
-        var gold_mv1_weight = cnt[8] + cnt[9];
-        var mix_weight = cnt[1] + cnt[7];
-        mdl.probs[0] = 1 + rescale_mb_mode_prob(inter_mv0_weight + inter_mv1_weight, total);
-        mdl.probs[1] = 1 + rescale_mb_mode_prob(inter_mv0_weight, inter_mv0_weight + inter_mv1_weight);
-        mdl.probs[2] = 1 + rescale_mb_mode_prob(mix_weight, mix_weight + gold_mv0_weight + gold_mv1_weight);
-        mdl.probs[3] = 1 + rescale_mb_mode_prob(cnt[0], inter_mv0_weight);
-        mdl.probs[4] = 1 + rescale_mb_mode_prob(cnt[3], inter_mv1_weight);
-        mdl.probs[5] = 1 + rescale_mb_mode_prob(cnt[1], mix_weight);
-        mdl.probs[6] = 1 + rescale_mb_mode_prob(gold_mv0_weight, gold_mv0_weight + gold_mv1_weight);
-        mdl.probs[7] = 1 + rescale_mb_mode_prob(cnt[5], gold_mv0_weight);
-        mdl.probs[8] = 1 + rescale_mb_mode_prob(cnt[8], gold_mv1_weight);
-      }
-    }
-  }
-  var CAND_POS = [new Int8Array([-1,  0]), new Int8Array([ 0, -1]), new Int8Array([-1, -1]), new Int8Array([-1,  1]), new Int8Array([-2,  0]), new Int8Array([ 0, -2]), new Int8Array([-1, -2]), new Int8Array([-2, -1]), new Int8Array([-2,  1]), new Int8Array([-1,  2]), new Int8Array([-2, -2]), new Int8Array([-2,  2])]; 
-  VP56Decoder.prototype.find_mv_pred = function(ref_id) {
-    var nearest_mv = ZERO_MV;
-    var near_mv = ZERO_MV;
-    var pred_mv = ZERO_MV;
-    var num_mv = 0;
-    for (var i = 0; i < CAND_POS.length; i++) {
-      var off = CAND_POS[i];
-      var cx = (this.fstate.mb_x) + off[1];
-      var cy = (this.fstate.mb_y) + off[0];
-      if ((cx < 0) || (cy < 0)) 
-        continue;
-      if ((cx >= this.mb_w) || (cy >= this.mb_h)) 
-        continue;
-      var mb_pos = cx + cy * this.mb_w;
-      var mv = this.mb_info[mb_pos].mv;
-      if ((this.mb_info[mb_pos].mb_type.get_ref_id() != ref_id) || mv.eq(ZERO_MV)) 
-        continue;
-      if (num_mv == 0) {
-        nearest_mv = mv;
-        num_mv += 1;
-        if ((this.version > 5) && (i < 2)) {
-          pred_mv = mv;
-        }
-      } else if (!(mv.eq(nearest_mv))) {
-        near_mv = mv;
-        num_mv += 1;
-        break;
-      }
-    }
-    return [num_mv, nearest_mv, near_mv, pred_mv];
-  }
-  VP56Decoder.prototype.decode_mb_type = function(bc, ctx) {
-    var probs = this.models.mbtype_models[ctx][map_mb_type(this.last_mbt)].probs;
-    if (!bc.read_prob(probs[9])) this.last_mbt = bc.read_prob(probs[0]) ? (bc.read_prob(probs[2]) ? (bc.read_prob(probs[6]) ? (bc.read_prob(probs[8]) ? new VPMBType(VPMBType.GoldenNear) : new VPMBType(VPMBType.GoldenNearest)) : (bc.read_prob(probs[7]) ? new VPMBType(VPMBType.GoldenMV) : new VPMBType(VPMBType.GoldenNoMV))) : (bc.read_prob(probs[5]) ? new VPMBType(VPMBType.InterFourMV) : new VPMBType(VPMBType.Intra))) : (bc.read_prob(probs[1]) ? (bc.read_prob(probs[4]) ? new VPMBType(VPMBType.InterNear) : new VPMBType(VPMBType.InterNearest)) : (bc.read_prob(probs[3]) ? new VPMBType(VPMBType.InterMV) : new VPMBType(VPMBType.InterNoMV)));
-    return this.last_mbt;
-  }
-  VP56Decoder.prototype.decode_mb = function(frm, bc, cr, br, hdr, alpha) { // decode macroblock
-    var FOURMV_SUB_TYPE = [
-      new VPMBType(VPMBType.InterNoMV),
-      new VPMBType(VPMBType.InterMV),
-      new VPMBType(VPMBType.InterNearest),
-      new VPMBType(VPMBType.InterNear)
-    ];
-    var mb_x = this.fstate.mb_x;
-    var mb_y = this.fstate.mb_y;
-    for (var i = 0; i < 64; i++) {
-      this.coeffs[0][i] = 0;
-      this.coeffs[1][i] = 0;
-      this.coeffs[2][i] = 0;
-      this.coeffs[3][i] = 0;
-      this.coeffs[4][i] = 0;
-      this.coeffs[5][i] = 0;
-    }
-    var mb_pos = mb_x + mb_y * this.mb_w;
-    var four_mv = [ZERO_MV, ZERO_MV, ZERO_MV, ZERO_MV];
-    var four_mbt = [new VPMBType(VPMBType.Intra), new VPMBType(VPMBType.Intra), new VPMBType(VPMBType.Intra), new VPMBType(VPMBType.Intra)];
-    if (hdr.interlaced) {
-      var iprob = this.ilace_prob;
-      var prob;
-      if (mb_x == 0) {
-        prob = iprob;
-      } else if (!this.ilace_mb) {
-        prob = asU8(iprob + asU8(((256 - asU16(iprob)) >> 1)));
-      } else {
-        prob = asU8(iprob - (iprob >> 1));
-      };
-      this.ilace_mb = bc.read_prob(prob);
-    }
-    var num_mv;
-    var nearest_mv;
-    var near_mv;
-    var pred_mv;
-    if (hdr.is_intra) {
-      num_mv = 0;
-      nearest_mv = ZERO_MV;
-      near_mv = ZERO_MV;
-      pred_mv = ZERO_MV;
-    } else {
-      var ggdfd = this.find_mv_pred(VP_REF_INTER);
-      num_mv = ggdfd[0];
-      nearest_mv = ggdfd[1];
-      near_mv = ggdfd[2];
-      pred_mv = ggdfd[3];
-    }
-    var mb_type;
-    if (hdr.is_intra) {
-      mb_type = new VPMBType(VPMBType.Intra);
-    } else {
-      mb_type = this.decode_mb_type(bc, (num_mv + 1) % 3);
-    }
-    this.mb_info[mb_pos].mb_type = mb_type;
-    if (mb_type.get_ref_id() != VP_REF_GOLDEN) {
-      switch(mb_type.type) {
-        case VPMBType.Intra:
-        case VPMBType.InterNoMV:
-          this.mb_info[mb_pos].mv = ZERO_MV;
-          break;
-        case VPMBType.InterMV:
-          var diff_mv = this.decode_mv(bc, br);
-          this.mb_info[mb_pos].mv = pred_mv.add(diff_mv);
-          break;
-        case VPMBType.InterNearest:
-          this.mb_info[mb_pos].mv = nearest_mv;
-          break;
-        case VPMBType.InterNear:
-          this.mb_info[mb_pos].mv = near_mv;
-          break;
-        case VPMBType.InterFourMV:
-          for (var i = 0; i < 4; i++) {
-            four_mbt[i] = FOURMV_SUB_TYPE[bc.read_bits(2)];
-          }
-          for (var i = 0; i < 4; i++) {
-            switch(four_mbt[i].type) {
-              case VPMBType.InterNoMV:
-                break;
-              case VPMBType.InterMV:
-                var diff_mv = this.decode_mv(bc, br);
-                four_mv[i] = pred_mv.add(diff_mv);
-                break;
-              case VPMBType.InterNearest:
-                four_mv[i] = nearest_mv;
-                break;
-              case VPMBType.InterNear:
-                four_mv[i] = near_mv;
-                break;
-              default:
-                throw new Error("unreachable");
-            }
-          }
-          this.mb_info[mb_pos].mv = four_mv[3];
-          break;
-        default:
-          throw new Error("unreachable");
-      }
-    } else {
-      var fmp = this.find_mv_pred(VP_REF_GOLDEN);
-      switch(mb_type.type) {
-        case VPMBType.GoldenNoMV:
-          this.mb_info[mb_pos].mv = ZERO_MV;
-          break;
-        case VPMBType.GoldenMV:
-          var diff_mv = this.decode_mv(bc, br);
-          this.mb_info[mb_pos].mv = fmp[3].add(diff_mv);
-          break;
-        case VPMBType.GoldenNearest:
-          this.mb_info[mb_pos].mv = fmp[1];
-          break;
-        case VPMBType.GoldenNear:
-          this.mb_info[mb_pos].mv = fmp[2];
-          break;
-      }
-    }
-    if (!mb_type.is_intra() && (mb_type.type != VPMBType.InterFourMV)) {
-      this.do_mc(br, frm, mb_type, this.mb_info[mb_pos].mv, alpha);
-    } else if (mb_type.type == VPMBType.InterFourMV) {
-      this.do_fourmv(br, frm, four_mv, alpha);
-    }
-    for (var blk_no = 0; blk_no < 4; blk_no++) {
-      this.fstate.plane = (!alpha ? 0 : 3);
-      this.fstate.ctx_idx = blk_no >> 1;
-      this.fstate.top_ctx = this.top_ctx[this.fstate.plane][mb_x * 2 + (blk_no & 1)];
-      switch(cr.type) {
-        case CoeffReader.None:
-          br.decode_block(bc, this.coeffs[blk_no], this.models.coeff_models[0], this.models.vp6models, this.fstate);
-          break;
-        case CoeffReader.Bool:
-          br.decode_block(cr.value, this.coeffs[blk_no], this.models.coeff_models[0], this.models.vp6models, this.fstate);
-          break;
-        case CoeffReader.Huff:
-          br.decode_block_huff(cr.value, this.coeffs[blk_no], this.models.vp6models, this.models.vp6huff, this.fstate);
-          break;
-      }
-      this.top_ctx[this.fstate.plane][mb_x * 2 + (blk_no & 1)] = this.fstate.top_ctx;
-      this.predict_dc(mb_type, mb_pos, blk_no, alpha);
-      var bx = mb_x * 2 + (blk_no & 1);
-      var by = mb_y * 2 + (blk_no >> 1);
-      var has_ac = (this.fstate.last_idx[this.fstate.ctx_idx] > 0);
-      if (mb_type.is_intra()) {
-        if (!this.ilace_mb) {
-          if (has_ac) {
-            vp_put_block(this.coeffs[blk_no], bx, by, this.fstate.plane, frm);
-          } else {
-            vp_put_block_dc(this.coeffs[blk_no], bx, by, this.fstate.plane, frm);
-          }
-        } else {
-          vp_put_block_ilace(this.coeffs[blk_no], bx, by, this.fstate.plane, frm);
-        }
-      } else {
-        if (!this.ilace_mb) {
-          if (has_ac) {
-            vp_add_block(this.coeffs[blk_no], bx, by, this.fstate.plane, frm);
-          } else {
-            vp_add_block_dc(this.coeffs[blk_no], bx, by, this.fstate.plane, frm);
-          }
-        } else {
-          vp_add_block_ilace(this.coeffs[blk_no], bx, by, this.fstate.plane, frm);
-        }
-      }
-    }
-    for (var blk_no = 4; blk_no < 6; blk_no++) {
-      this.fstate.plane = blk_no - 3;
-      this.fstate.ctx_idx = blk_no - 2;
-      this.fstate.top_ctx = this.top_ctx[this.fstate.plane][mb_x];
-      switch(cr.type) {
-        case CoeffReader.None:
-          br.decode_block(bc, this.coeffs[blk_no], this.models.coeff_models[1], this.models.vp6models, this.fstate);
-          break;
-        case CoeffReader.Bool:
-          br.decode_block(cr.value, this.coeffs[blk_no], this.models.coeff_models[1], this.models.vp6models, this.fstate);
-          break;
-      }
-      this.top_ctx[this.fstate.plane][mb_x] = this.fstate.top_ctx;
-      this.predict_dc(mb_type, mb_pos, blk_no, alpha);
-      if (!alpha) {
-        var has_ac = this.fstate.last_idx[this.fstate.ctx_idx] > 0;
-        if (mb_type.is_intra()) {
-          if (has_ac) {
-            vp_put_block(this.coeffs[blk_no], mb_x, mb_y, this.fstate.plane, frm);
-          } else {
-            vp_put_block_dc(this.coeffs[blk_no], mb_x, mb_y, this.fstate.plane, frm);
-          }
-        } else {
-          if (has_ac) {
-            vp_add_block(this.coeffs[blk_no], mb_x, mb_y, this.fstate.plane, frm);
-          } else {
-            vp_add_block_dc(this.coeffs[blk_no], mb_x, mb_y, this.fstate.plane, frm);
-          }
-        }
-      }
-    }
-  }
-  VP56Decoder.prototype.do_mc = function(br, frm, mb_type, mv, alpha) {
-    var x = this.fstate.mb_x * 16;
-    var y = this.fstate.mb_y * 16;
-    var plane = ((!alpha) ? 0 : 3);
-    var src;
-    if (mb_type.get_ref_id() == VP_REF_INTER) {
-      src = this.shuf.get_last();
-    } else {
-      src = this.shuf.get_golden();
-    };
-    br.mc_block(frm, this.mc_buf, src, plane, x + 0, y + 0, mv, this.loop_thr);
-    br.mc_block(frm, this.mc_buf, src, plane, x + 8, y + 0, mv, this.loop_thr);
-    br.mc_block(frm, this.mc_buf, src, plane, x + 0, y + 8, mv, this.loop_thr);
-    br.mc_block(frm, this.mc_buf, src, plane, x + 8, y + 8, mv, this.loop_thr);
-    if (!alpha) {
-      var x = this.fstate.mb_x * 8;
-      var y = this.fstate.mb_y * 8;
-      br.mc_block(frm, this.mc_buf, src, 1, x, y, mv, this.loop_thr);
-      br.mc_block(frm, this.mc_buf, src, 2, x, y, mv, this.loop_thr);
-    }
-  }
-  VP56Decoder.prototype.do_fourmv = function(br, frm, mvs, alpha) {
-    var x = this.fstate.mb_x * 16;
-    var y = this.fstate.mb_y * 16;
-    var plane;
-    if (!alpha) {
-      plane = 0;
-    } else {
-      plane = 3;
-    };
-    var src = this.shuf.get_last();
-    for (var blk_no = 0; blk_no < 4; blk_no++) {
-      br.mc_block(frm, this.mc_buf, src, plane, x + (blk_no & 1) * 8, y + (blk_no & 2) * 4, mvs[blk_no], this.loop_thr);
-    }
-    if (!alpha) {
-      var x = this.fstate.mb_x * 8;
-      var y = this.fstate.mb_y * 8;
-      var sum = mvs[0].add(mvs[1].add(mvs[2].add(mvs[3])));
-      var mv = new MV((sum.x / 4) | 0, (sum.y / 4) | 0);
-      br.mc_block(frm, this.mc_buf, src, 1, x, y, mv, this.loop_thr);
-      br.mc_block(frm, this.mc_buf, src, 2, x, y, mv, this.loop_thr);
-    }
-  }
-  VP56Decoder.prototype.decode_mv = function(bc, br) {
-    var x = br.decode_mv(bc, this.models.mv_models[0]);
-    var y = br.decode_mv(bc, this.models.mv_models[1]);
-    return new MV(x, y);
-  }
-  VP56Decoder.prototype.predict_dc = function(mb_type, _mb_pos, blk_no, _alpha) {
-    var is_luma = blk_no < 4;
-    var plane;
-    var dcs;
-    switch(blk_no) {
-      case 4:
-        plane = 1;
-        dcs = this.dc_pred.dc_u;
-        break;
-      case 5:
-        plane = 2;
-        dcs = this.dc_pred.dc_v;
-        break;
-      default:
-        plane = 0;
-        dcs = this.dc_pred.dc_y;
-    }
-    var dc_ref;
-    var dc_idx;
-    if (is_luma) {
-      dc_ref = this.dc_pred.ref_y;
-      dc_idx = this.dc_pred.y_idx + (blk_no & 1);
-    } else {
-      dc_ref = this.dc_pred.ref_c;
-      dc_idx = this.dc_pred.c_idx;
-    }
-    var ref_id = mb_type.get_ref_id();
-    var dc_pred = 0;
-    var count = 0;
-    var has_left_blk = is_luma && ((blk_no & 1) == 1);
-    if (has_left_blk || this.dc_pred.ref_left == ref_id) {
-      var _ = 0;
-      switch(blk_no) {
-        case 0:
-        case 1:
-          _ = this.dc_pred.ldc_y[0];
-          break;
-        case 2:
-        case 3:
-          _ = this.dc_pred.ldc_y[1];
-          break;
-        case 4:
-          _ = this.dc_pred.ldc_u;
-          break;
-        default:
-          _ = this.dc_pred.ldc_v;
-      }
-      dc_pred += _;
-      count += 1;
-    }
-    if (dc_ref[dc_idx] == ref_id) {
-      dc_pred += dcs[dc_idx];
-      count += 1;
-    }
-    if (this.version == 5) {
-      if ((count < 2) && (dc_ref[dc_idx - 1] == ref_id)) {
-        dc_pred += dcs[dc_idx - 1];
-        count += 1;
-      }
-      if ((count < 2) && (dc_ref[dc_idx + 1] == ref_id)) {
-        dc_pred += dcs[dc_idx + 1];
-        count += 1;
-      }
-    }
-    if (count == 0) {
-      dc_pred = this.last_dc[ref_id][plane];
-    } else if (count == 2) {
-      dc_pred /= 2;
-      dc_pred |= 0;
-    }
-    this.coeffs[blk_no][0] += dc_pred;
-    var dc = this.coeffs[blk_no][0];
-    // update top block reference only for the second chroma component
-    if (blk_no != 4) 
-      dc_ref[dc_idx] = ref_id;
-    switch(blk_no) {
-      case 0:
-      case 1:
-        this.dc_pred.ldc_y[0] = dc;
-        break;
-      case 2:
-      case 3:
-        this.dc_pred.ldc_y[1] = dc;
-        break;
-      case 4:
-        this.dc_pred.ldc_u = dc;
-        break;
-      default:
-        this.dc_pred.ldc_v = dc;
-        this.dc_pred.ref_left = ref_id;
-    }
-    dcs[dc_idx] = dc;
-    this.last_dc[ref_id][plane] = dc;
-    this.coeffs[blk_no][0] *= this.fstate.dc_quant;
-  }
-
-  //// vp6 ////
-
-  var TOKEN_LARGE = 5;
-  var TOKEN_EOB = 42;
-
-  function update_scan(model) {
-    var idx = 1;
-    for (var band = 0; band < 16; band++) {
-      for (var i = 1; i < 64; i++) {
-        if (model.scan_order[i] == band) {
-          model.scan[idx] = i;
-          idx += 1;
-        }
-      }
-    }
-    for (var i = 1; i < 64; i++) {
-      model.zigzag[i] = ZIGZAG[model.scan[i]];
-    }
-  }
-
-  function reset_scan(model, interlaced) {
-    if (!interlaced) {
-      model.scan_order.set(VP6_DEFAULT_SCAN_ORDER, 0);
-    } else {
-      model.scan_order.set(VP6_INTERLACED_SCAN_ORDER, 0);
-    }
-    for (var i = 0; i < 64; i++) {
-      model.scan[i] = i;
-    }
-    model.zigzag.set(ZIGZAG, 0);
-  }
-
-  function expand_token_bc(bc, val_probs, token, version) { // i16
-    var sign = false;
-    var level;
-    if (token < TOKEN_LARGE) {
-      if (token != 0) {
-        sign = bc.read_bool();
-      }
-      level = token;
-    } else {
-      var cat = bc.read_prob(val_probs[6]) ? (bc.read_prob(val_probs[8]) ? (bc.read_prob(val_probs[10]) ? 5 : 4) : (bc.read_prob(val_probs[9]) ? 3 : 2)) : (bc.read_prob(val_probs[7]) ? 1 : 0);
-      if (version == 5) {
-        sign = bc.read_bool();
-      }
-      var add = 0;
-      var add_probs = VP56_COEF_ADD_PROBS[cat];
-      for (var i = 0; i < add_probs.length; i++) {
-        var prob = add_probs[i];
-        if (prob == 128) {
-          break;
-        }
-        add = (add << 1) | bc.read_prob(prob);
-      }
-      if (version != 5) {
-        sign = bc.read_bool();
-      }
-      level = (VP56_COEF_BASE[cat] + add) | 0;
-    }
-    if (!sign) {
-      return level;
-    } else {
-      return -level;
-    }
-  }
-
-  function decode_token_bc(bc, probs, prob34, is_dc, has_nnz) {
-    if (has_nnz && !bc.read_prob(probs[0])) {
-      if (is_dc || bc.read_prob(probs[1])) {
-        return 0;
-      } else {
-        return TOKEN_EOB;
-      }
-    } else {
-      return (bc.read_prob(probs[2]) ? (bc.read_prob(probs[3]) ? TOKEN_LARGE : (bc.read_prob(probs[4]) ? (bc.read_prob(prob34) ? 4 : 3) : 2)) : 1) << 24 >>> 24;
-    }
-  }
-
-  function decode_zero_run_bc(bc, probs) { // usize
-    var val = bc.read_prob(probs[0]) ? (bc.read_prob(probs[4]) ? 42 : (bc.read_prob(probs[5]) ? (bc.read_prob(probs[7]) ? 7 : 6) : (bc.read_prob(probs[6]) ? 5 : 4))) : (bc.read_prob(probs[1]) ? (bc.read_prob(probs[3]) ? 3 : 2) : (bc.read_prob(probs[2]) ? 1 : 0));
-    if (val != 42) {
-      return val;
-    } else {
-      var nval = 8;
-      for (var i = 0; i < 6; i++) {
-        nval += (bc.read_prob(probs[i + 8])) << i;
-      }
-      return nval;
-    }
-  }
-
-  function decode_eob_run_huff(br) {
-    var val = br.read(2);
-    switch(val) {
-      case 0:
-        return 0;
-      case 1:
-        return 1;
-      case 2:
-        var _val = br.read(2);
-        return _val + 2;
-      default:
-        var r = br.read_bool();
-        return r ? (br.read(6) + 10) : (br.read(2) + 6);
-    }
-  }
-
-  function decode_token_huff(br, huff) {
-    var tok = br.read_huff(huff);
-    switch(tok) {
-      case 0:
-        return [0, false];
-      case 1:
-      case 2:
-      case 3:
-      case 4:
-        var r = br.read_bool();
-        return [r ? (-tok) : tok, false];
-      case 5:
-      case 6:
-      case 7:
-      case 8:
-      case 9:
-      case 10:
-        var base = (tok - 5);
-        var add_bits = br.read(VP6_COEF_ADD_BITS[base]);
-        var val = VP56_COEF_BASE[base] + add_bits;
-        var r = br.read_bool();
-        return [r ? (-val) : val, false];
-      default:
-        return [0, true];
-    }
-  }
-
-  function decode_zero_run_huff(br, huff) {
-    var val = br.read_huff(huff);
-    return (val < 8) ? val : (br.read(6) + 8);
-  }
-
-  function get_block(dst, dstride, src, comp, dx, dy, mv_x, mv_y) {
-    var wh = src.get_dimensions(comp);
-    var sx = dx + mv_x;
-    var sy = dy + mv_y;
-    if ((sx - 2 < 0) || (sx + 8 + 2 > (wh[0])) || (sy - 2 < 0) || (sy + 8 + 2 > (wh[1]))) {
-      edge_emu(src, sx - 2, sy - 2, 8 + 2 + 2, 8 + 2 + 2, dst, dstride, comp, 0);
-    } else {
-      var sstride = src.get_stride(comp);
-      var soff    = src.get_offset(comp);
-      var sdta    = src.get_data();
-      var sbuf = sdta;
-      var saddr = soff + ((sx - 2)) + ((sy - 2)) * sstride;
-      var _t = 12;
-      var a = 0;
-      var b = 0;
-      while(_t--) {
-        dst[a + 0] = sbuf[(saddr + b) + 0];
-        dst[a + 1] = sbuf[(saddr + b) + 1];
-        dst[a + 2] = sbuf[(saddr + b) + 2];
-        dst[a + 3] = sbuf[(saddr + b) + 3];
-        dst[a + 4] = sbuf[(saddr + b) + 4];
-        dst[a + 5] = sbuf[(saddr + b) + 5];
-        dst[a + 6] = sbuf[(saddr + b) + 6];
-        dst[a + 7] = sbuf[(saddr + b) + 7];
-        dst[a + 8] = sbuf[(saddr + b) + 8];
-        dst[a + 9] = sbuf[(saddr + b) + 9];
-        dst[a + 10] = sbuf[(saddr + b) + 10];
-        dst[a + 11] = sbuf[(saddr + b) + 11];
-        a += dstride;
-        b += sstride;
-      }
-    }
-  }
-
-  function calc_variance(var_off, src, stride) {
-    var sum = 0;
-    var ssum = 0;
-    var j = 0;
-    for (var _ = 0; _ < 4; _++) {
-      for (var a = 0; a < 4; a++) {
-        var pix = src[(var_off + j) + (a * 2)];
-        sum += pix;
-        ssum += pix * pix;
-      }
-      j += stride * 2;
-    }
-    return asU16((ssum * 16 - sum * sum) >> 8);
-  }
-
-  function mc_filter_bilinear(a, b, c) {
-    return asU8((a * (8 - c) + b * c + 4) >> 3);
-  }
-
-  var tmp2 = new Uint8Array(8);
-  function mc_bilinear(dst_offest, dst, dstride, src, soff, sstride, mx, my) {
-    if (my == 0) {
-      var dline_offest = 0;
-      for (var _ = 0; _ < 8; _++) {
-        for (var i = 0; i < 8; i++) {
-          dst[(dst_offest + dline_offest) + i] = mc_filter_bilinear(src[soff + i], src[soff + i + 1], mx);
-        }
-        soff += sstride;
-        dline_offest += dstride;
-      }
-    } else if (mx == 0) {
-      var dline_offest = 0;
-      for (var _ = 0; _ < 8; _++) {
-        for (var i = 0; i < 8; i++) {
-          dst[(dst_offest + dline_offest) + i] = mc_filter_bilinear(src[soff + i], src[soff + i + sstride], my);
-        }
-        soff += sstride;
-        dline_offest += dstride;
-      }
-    } else {
-      for (var i = 0; i < 8; i++) 
-        tmp2[i] = mc_filter_bilinear(src[soff + i], src[soff + i + 1], mx);
-      soff += sstride;
-      var dline_offest = 0;
-      for (var _ = 0; _ < 8; _++) {
-        for (var i = 0; i < 8; i++) {
-          var cur = mc_filter_bilinear(src[soff + i], src[soff + i + 1], mx);
-          dst[(dst_offest + dline_offest) + i] = mc_filter_bilinear(tmp2[i], cur, my);
-          tmp2[i] = cur;
-        }
-        soff += sstride;
-        dline_offest += dstride;
-      }
-    }
-  }
-
-  function mc_filter_bicubic($src, $off, $step, $coeffs) {
-    return Math.max(Math.min((($src[$off - $step] * $coeffs[0] + $src[$off] * $coeffs[1] + $src[$off + $step] * $coeffs[2] + $src[$off + $step * 2] * $coeffs[3] + 64) >> 7), 255), 0);
-  }
-
-  var buf2 = new Uint8Array(16 * 11);
-  function mc_bicubic(dst_offest, dst, dstride, src, soff, sstride, coeffs_w, coeffs_h) {
-    if (coeffs_h[1] == 128) {
-      var dline_offest = 0;
-      for (var _ = 0; _ < 8; _++) {
-        for (var i = 0; i < 8; i++) {
-          dst[(dst_offest + dline_offest) + i] = mc_filter_bicubic(src, soff + i, 1, coeffs_w);
-        }
-        soff += sstride;
-        dline_offest += dstride;
-      }
-    } else if (coeffs_w[1] == 128) { // horizontal-only interpolation
-      var dline_offest = 0;
-      for (var _ = 0; _ < 8; _++) {
-        for (var i = 0; i < 8; i++) {
-          dst[(dst_offest + dline_offest) + i] = mc_filter_bicubic(src, soff + i, sstride, coeffs_h);
-        }
-        soff += sstride;
-        dline_offest += dstride;
-      }
-    } else {
-      var a = 0;
-      soff -= sstride;
-      for (var _ = 0; _ < 11; _++) {
-        for (var i = 0; i < 8; i++) {
-          buf2[a + i] = mc_filter_bicubic(src, soff + i, 1, coeffs_w);
-        }
-        soff += sstride;
-        a += 16;
-      }
-      var _soff = 16;
-      a = 0;
-      for (var _ = 0; _ < 8; _++) {
-        for (var i = 0; i < 8; i++) {
-          dst[(dst_offest + a) + i] = mc_filter_bicubic(buf2, _soff + i, 16, coeffs_h);
-        }
-        _soff += 16;
-        a += dstride;
-      }
-    }
-  }
-
-  var VP6BR = function() {
-    this.vpversion = 0;
-    this.profile = 0;
-    this.interlaced = false;
-    this.do_pm = false;
-    this.loop_mode = 0;
-    this.autosel_pm = false;
-    this.var_thresh = 0;
-    this.mv_thresh = 0;
-    this.bicubic = false;
-    this.filter_alpha = 0;
-  }
-  VP6BR.prototype.parseHeader = function(bc) {
-    var hdr = new VP56Header();
-    var src = bc.src;
-    var br = new BitReader(src);
-    hdr.is_intra = !br.read_bool();
-    hdr.is_golden = hdr.is_intra;
-    hdr.quant = br.read(6);
-    hdr.multistream = br.read_bool();
-    if (hdr.is_intra) {
-      hdr.version = br.read(5);
-      validate((hdr.version >= VERSION_VP60) && (hdr.version <= VERSION_VP62));
-      hdr.profile = br.read(2);
-      validate((hdr.profile == VP6_SIMPLE_PROFILE) || (hdr.profile == VP6_ADVANCED_PROFILE));
-      hdr.interlaced = br.read_bool();
-    } else {
-      hdr.version = this.vpversion;
-      hdr.profile = this.profile;
-      hdr.interlaced = this.interlaced;
-    }
-    if (hdr.multistream || (hdr.profile == VP6_SIMPLE_PROFILE)) {
-      hdr.offset = br.read(16);
-      validate(hdr.offset > (hdr.is_intra ? 6 : 2));
-      hdr.multistream = true;
-    }
-    var bytes = br.tell() >> 3;
-    bc.skip_bytes(bytes);
-    this.loop_mode = 0;
-    if (hdr.is_intra) {
-      hdr.mb_h = bc.read_bits(8);
-      hdr.mb_w = bc.read_bits(8);
-      hdr.disp_h = bc.read_bits(8);
-      hdr.disp_w = bc.read_bits(8);
-      validate((hdr.mb_h > 0) && (hdr.mb_w > 0));
-      hdr.scale = bc.read_bits(2);
-    } else {
-      hdr.is_golden = bc.read_bool();
-      if (hdr.profile == VP6_ADVANCED_PROFILE) {
-        this.loop_mode = +bc.read_bool();
-        if (this.loop_mode != 0) {
-          this.loop_mode += +bc.read_bool();
-          validate(this.loop_mode <= 1);
-        }
-        if (hdr.version == VERSION_VP62) {
-          this.do_pm = bc.read_bool();
-        }
-      }
-    }
-    if ((hdr.profile == VP6_ADVANCED_PROFILE) && (hdr.is_intra || this.do_pm)) {
-      this.autosel_pm = bc.read_bool();
-      if (this.autosel_pm) {
-        this.var_thresh = bc.read_bits(5);
-        if (hdr.version != VERSION_VP62) {
-          this.var_thresh <<= 5;
-        }
-        this.mv_thresh = bc.read_bits(3);
-      } else {
-        this.bicubic = bc.read_bool();
-      }
-      if (hdr.version == VERSION_VP62) {
-        this.filter_alpha = bc.read_bits(4);
-      } else {
-        this.filter_alpha = 16;
-      }
-    }
-    hdr.use_huffman = bc.read_bool();
-    this.vpversion = hdr.version;
-    this.profile = hdr.profile;
-    this.interlaced = hdr.interlaced;
-    return hdr;
-  }
-  VP6BR.prototype.decode_mv = function(bc, model) {
-    var val;
-    if (!bc.read_prob(model.nz_prob)) {
-      val = bc.read_prob(model.tree_probs[0]) ? (bc.read_prob(model.tree_probs[4]) ? (bc.read_prob(model.tree_probs[6]) ? 7 : 6) : (bc.read_prob(model.tree_probs[5]) ? 5 : 4)) : (bc.read_prob(model.tree_probs[1]) ? (bc.read_prob(model.tree_probs[3]) ? 3 : 2) : (bc.read_prob(model.tree_probs[2]) ? 1 : 0));
-    } else {
-      var raw = 0;
-      for (var i = 0; i < LONG_VECTOR_ORDER.length; i++) {
-        var ord = LONG_VECTOR_ORDER[i];
-        raw |= bc.read_prob(model.raw_probs[ord]) << ord;
-      }
-      if ((raw & 0xF0) != 0) {
-        raw |= bc.read_prob(model.raw_probs[3]) << 3;
-      } else {
-        raw |= 1 << 3;
-      }
-      val = raw;
-    }
-    if ((val != 0) && bc.read_prob(model.sign_prob)) {
-      return -val;
-    } else {
-      return val;
-    }
-  }
-  VP6BR.prototype.reset_models = function(models) {
-    for (var i = 0; i < models.mv_models.length; i++) {
-      var mdl = models.mv_models[i];
-      mdl.nz_prob = NZ_PROBS[i];
-      mdl.sign_prob = 128;
-      mdl.raw_probs.set(RAW_PROBS[i], 0);
-      mdl.tree_probs.set(TREE_PROBS[i], 0);
-    }
-    models.vp6models.zero_run_probs[0].set(ZERO_RUN_PROBS[0], 0);
-    models.vp6models.zero_run_probs[1].set(ZERO_RUN_PROBS[1], 0);
-    reset_scan(models.vp6models, this.interlaced);
-  }
-  VP6BR.prototype.decode_mv_models = function(bc, models) {
-    for (var comp = 0; comp < 2; comp++) {
-      if (bc.read_prob(HAS_NZ_PROB[comp])) {
-        models[comp].nz_prob = bc.read_probability();
-      }
-      if (bc.read_prob(HAS_SIGN_PROB[comp])) {
-        models[comp].sign_prob = bc.read_probability();
-      }
-    }
-    for (var comp = 0; comp < 2; comp++) {
-      for (var i = 0; i < HAS_TREE_PROB[comp].length; i++) {
-        var prob = HAS_TREE_PROB[comp][i];
-        if (bc.read_prob(prob)) {
-          models[comp].tree_probs[i] = bc.read_probability();
-        }
-      }
-    }
-    for (var comp = 0; comp < 2; comp++) {
-      for (var i = 0; i < HAS_RAW_PROB[comp].length; i++) {
-        var prob = HAS_RAW_PROB[comp][i];
-        if (bc.read_prob(prob)) {
-          models[comp].raw_probs[i] = bc.read_probability();
-        }
-      }
-    }
-  }
-  VP6BR.prototype.decode_coeff_models = function(bc, models, is_intra) {
-    var def_prob = new Uint8Array(11);
-    for (var i = 0; i < 11; i++) {
-      def_prob[i] = 128;
-    }
-    for (var plane = 0; plane < 2; plane++) {
-      for (var i = 0; i < 11; i++) {
-        if (bc.read_prob(HAS_COEF_PROBS[plane][i])) {
-          def_prob[i] = bc.read_probability();
-          models.coeff_models[plane].dc_value_probs[i] = def_prob[i];
-        } else if (is_intra) {
-          models.coeff_models[plane].dc_value_probs[i] = def_prob[i];
-        }
-      }
-    }
-    if (bc.read_bool()) {
-      for (var i = 1; i < 64; i++) {
-        if (bc.read_prob(HAS_SCAN_UPD_PROBS[i])) {
-          models.vp6models.scan_order[i] = bc.read_bits(4);
-        }
-      }
-      update_scan(models.vp6models);
-    } else {
-      reset_scan(models.vp6models, this.interlaced);
-    }
-    for (var comp = 0; comp < 2; comp++) {
-      for (var i = 0; i < 14; i++) {
-        if (bc.read_prob(HAS_ZERO_RUN_PROBS[comp][i])) {
-          models.vp6models.zero_run_probs[comp][i] = bc.read_probability();
-        }
-      }
-    }
-    for (var ctype = 0; ctype < 3; ctype++) {
-      for (var plane = 0; plane < 2; plane++) {
-        for (var group = 0; group < 6; group++) {
-          for (var i = 0; i < 11; i++) {
-            if (bc.read_prob(VP6_AC_PROBS[ctype][plane][group][i])) {
-              def_prob[i] = bc.read_probability();
-              models.coeff_models[plane].ac_val_probs[ctype][group][i] = def_prob[i];
-            } else if (is_intra) {
-              models.coeff_models[plane].ac_val_probs[ctype][group][i] = def_prob[i];
-            }
-          }
-        }
-      }
-    }
-    for (var plane = 0; plane < 2; plane++) {
-      var mdl = models.coeff_models[plane];
-      for (var i = 0; i < 3; i++) {
-        for (var k = 0; k < 5; k++) {
-          mdl.dc_token_probs[0][i][k] = rescale_prob(mdl.dc_value_probs[k], VP6_DC_WEIGHTS[k][i], 255);
-        }
-      }
-    }
-  }
-  VP6BR.prototype.decode_block = function(bc, coeffs, model, vp6model, fstate) {
-    var left_ctx = fstate.coeff_cat[fstate.ctx_idx][0];
-    var top_ctx = fstate.top_ctx;
-    var dc_mode = top_ctx + left_ctx;
-    var token = decode_token_bc(bc, model.dc_token_probs[0][dc_mode], model.dc_value_probs[5], true, true);
-    var val = expand_token_bc(bc, model.dc_value_probs, token, 6);
-    coeffs[0] = val;
-    fstate.last_idx[fstate.ctx_idx] = 0;
-    var idx = 1;
-    var last_val = val;
-    while (idx < 64) {
-      var ac_band = VP6_IDX_TO_AC_BAND[idx];
-      var ac_mode = Math.min(Math.abs(last_val), 2);
-      var has_nnz = (idx == 1) || (last_val != 0);
-      var _token = decode_token_bc(bc, model.ac_val_probs[ac_mode][ac_band], model.ac_val_probs[ac_mode][ac_band][5], false, has_nnz);
-      if (_token == 42) break;
-      var _val = expand_token_bc(bc, model.ac_val_probs[ac_mode][ac_band], _token, 6);
-      coeffs[vp6model.zigzag[idx]] = _val * fstate.ac_quant;
-      idx += 1;
-      last_val = _val;
-      if (_val == 0) {
-        idx += decode_zero_run_bc(bc, vp6model.zero_run_probs[(idx >= 7) ? 1 : 0]);
-        validate(idx <= 64);
-      }
-    }
-    fstate.coeff_cat[fstate.ctx_idx][0] = (coeffs[0] != 0) ? 1 : 0;
-    fstate.top_ctx = fstate.coeff_cat[fstate.ctx_idx][0];
-    fstate.last_idx[fstate.ctx_idx] = idx;
-  }
-  VP6BR.prototype.decode_block_huff = function(br, coeffs, vp6model, model, fstate) {
-  var plane = ((fstate.plane == 0) || (fstate.plane == 3)) ? 0 : 1;
-    var last_val;
-    if (fstate.dc_zero_run[plane] == 0) {
-      var t = decode_token_huff(br, model.dc_token_tree[plane]);
-      if (t[1]) {
-        return;
-      }
-      last_val = t[0];
-      coeffs[0] = t[0];
-      if (t[0] == 0) {
-        fstate.dc_zero_run[plane] = decode_eob_run_huff(br);
-      }
-    } else {
-      last_val = 0;
-      fstate.dc_zero_run[plane] -= 1;
-    }
-    if (fstate.ac_zero_run[plane] > 0) {
-      fstate.ac_zero_run[plane] -= 1;
-      fstate.last_idx[fstate.ctx_idx] = 0;
-      return;
-    }
-    var idx = 1;
-    while (idx < 64) {
-      var ac_band = Math.min(VP6_IDX_TO_AC_BAND[idx], 3);
-      var ac_mode = Math.min(Math.abs(last_val), 2);
-      var t = decode_token_huff(br, model.ac_token_tree[plane][ac_mode][ac_band]);
-      if (t[1]) {
-        if (idx == 1) {
-          fstate.ac_zero_run[plane] = decode_eob_run_huff(br);
-        }
-        break;
-      }
-      coeffs[vp6model.zigzag[idx]] = t[0] * fstate.ac_quant;
-      idx += 1;
-      last_val = t[0];
-      if (t[0] == 0) {
-        idx += decode_zero_run_huff(br, model.zero_run_tree[(idx >= 7) ? 1 : 0]);
-        if (!(idx <= 64)) throw new Error("ValidationError");
-      }
-    }
-    fstate.last_idx[fstate.ctx_idx] = idx;
-  }
-  VP6BR.prototype.mc_block = function(dst, mc_buf, src, plane, x, y, mv, loop_str) {
-    var is_luma = (plane != 1) && (plane != 2);
-    var sx, sy, mx, my, msx, msy;
-    if (is_luma) {
-      sx = mv.x >> 2;
-      sy = mv.y >> 2;
-      mx = (mv.x & 3) << 1;
-      my = (mv.y & 3) << 1;
-      msx = (mv.x / 4) | 0;
-      msy = (mv.y / 4) | 0;
-    } else {
-      sx = mv.x >> 3;
-      sy = mv.y >> 3;
-      mx = mv.x & 7;
-      my = mv.y & 7;
-      msx = (mv.x / 8) | 0;
-      msy = (mv.y / 8) | 0;
-    }
-    var tmp_blk = mc_buf.get_data();
-    get_block(tmp_blk, 16, src, plane, x, y, sx, sy);
-    if ((msx & 7) != 0) {
-      var foff = (8 - (sx & 7));
-      var off = 2 + foff;
-      vp31_loop_filter(tmp_blk, off, 1, 16, 12, loop_str);
-    }
-    if ((msy & 7) != 0) {
-      var foff = (8 - (sy & 7));
-      var off = (2 + foff) * 16;
-      vp31_loop_filter(tmp_blk, off, 16, 1, 12, loop_str);
-    }
-    var copy_mode = (mx == 0) && (my == 0);
-    var bicubic = !copy_mode && is_luma && this.bicubic;
-    if (is_luma && !copy_mode && (this.profile == VP6_ADVANCED_PROFILE)) {
-      if (!this.autosel_pm) {
-        bicubic = true;
-      } else {
-        var mv_limit = 1 << (this.mv_thresh + 1);
-        if ((Math.abs(mv.x) <= mv_limit) && (Math.abs(mv.y) <= mv_limit)) {
-          var var_off = 16 * 2 + 2;
-          if (mv.x < 0) var_off += 1;
-          if (mv.y < 0) var_off += 16;
-          var _var = calc_variance(var_off, tmp_blk, 16);
-          if (_var >= this.var_thresh) {
-            bicubic = true;
-          }
-        }
-      }
-    }
-    var dstride = dst.stride[plane];
-    var dbuf = dst.data;
-    var dbuf_offest = dst.offset[plane] + x + y * dstride;
-    if (copy_mode) {
-      var src_offest = 2 * 16 + 2;
-      var dline_offest = 0;
-      var sline_offest = 0;
-      for (var _ = 0; _ < 8; _++) {
-        dbuf[(dbuf_offest + dline_offest) + 0] = tmp_blk[(src_offest + sline_offest) + 0];
-        dbuf[(dbuf_offest + dline_offest) + 1] = tmp_blk[(src_offest + sline_offest) + 1];
-        dbuf[(dbuf_offest + dline_offest) + 2] = tmp_blk[(src_offest + sline_offest) + 2];
-        dbuf[(dbuf_offest + dline_offest) + 3] = tmp_blk[(src_offest + sline_offest) + 3];
-        dbuf[(dbuf_offest + dline_offest) + 4] = tmp_blk[(src_offest + sline_offest) + 4];
-        dbuf[(dbuf_offest + dline_offest) + 5] = tmp_blk[(src_offest + sline_offest) + 5];
-        dbuf[(dbuf_offest + dline_offest) + 6] = tmp_blk[(src_offest + sline_offest) + 6];
-        dbuf[(dbuf_offest + dline_offest) + 7] = tmp_blk[(src_offest + sline_offest) + 7];
-        dline_offest += dst.stride[plane];
-        sline_offest += 16;
-      }
-    } else if (bicubic) {
-      var coeff_h = VP6_BICUBIC_COEFFS[this.filter_alpha][mx];
-      var coeff_v = VP6_BICUBIC_COEFFS[this.filter_alpha][my];
-      mc_bicubic(dbuf_offest, dbuf, dstride, tmp_blk, 16 * 2 + 2, 16, coeff_h, coeff_v);
-    } else {
-      mc_bilinear(dbuf_offest, dbuf, dstride, tmp_blk, 16 * 2 + 2, 16, mx, my);
-    }
-  }
-  return {
-    VP56Decoder: VP56Decoder,
-    VP6BR: VP6BR,
-    NADecoderSupport: NADecoderSupport,
-    BoolCoder: BoolCoder,
-    NAVideoInfo: NAVideoInfo,
-    YUV420_FORMAT: YUV420_FORMAT,
-    VP_YUVA420_FORMAT: VP_YUVA420_FORMAT
-  };
-}());
-  
   var AT_JPG_Decoder = function() {
     var dctZigZag = new Int32Array([0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28, 35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63]);
     var dctCos1 = 4017;
@@ -9008,45 +1534,55 @@ var AT_NIHAV_VP6 = (function() {
     var byteStream = new ByteStream(data);
     var compression = byteStream.readString(3);
     var version = byteStream.readUint8();
-    if (version == 0) {
+    if (version == 0) 
       throw new Error("Invalid SWF version");
-    }
     var uncompressedLength = byteStream.readUint32();
     var compressed = byteStream.readBytes(byteStream.bytesAvailable);
     var decompress_stream;
     switch (compression) {
-      case "FWS": decompress_stream = compressed; break;
-      case "CWS": decompress_stream = pako.inflate(compressed); break;
-      case "ZWS": decompress_stream = LZMA.parse(byteStream.data, uncompressedLength - 8); break;
-      default: throw new Error("Invalid SWF");
+      case "FWS":
+        decompress_stream = compressed;
+        break;
+      case "CWS":
+        decompress_stream = pako.inflate(compressed);
+        break;
+      case "ZWS":
+        decompress_stream = LZMA.parse(byteStream.data, uncompressedLength - 8);
+        break;
+      default:
+        throw new Error("Invalid SWF");
     }
-    if ((decompress_stream.length + 8) !== uncompressedLength) {
+    if ((decompress_stream.length + 8) !== uncompressedLength) 
       log.warn("SWF length doesn't match header, may be corrupt");
-    }
     var reader = new SwfInput(decompress_stream, version);
     var bounds = reader.rect();
     var frameRate = reader.byteStream.readFixed8();
     var numFrames = reader.byteStream.readUint16();
-    var _headerMovie = {
-      bounds,
-      frameRate,
-      numFrames
-    };
-    var s = reader.byteStream.byte_offset;
-    var resultData = reader.byteStream.readBytes(reader.byteStream.bytesAvailable);
-    reader.byteStream.byte_offset = s;
-    var t = reader.parseTagCodeLength();
-    var fileAttributes = (t.tagcode == 69) ? reader.parseFileAttributes() : {};
+    var resultData = reader.byteStream.data.subarray(reader.byteStream.byte_offset);
+    var tag = reader.parseTagCodeLength();
+    var fileAttributes = (tag.tagcode == 69) ? reader.parseFileAttributes() : {};
     return {
       header: {
-        compression,
-        version,
-        uncompressedLength,
+        compression: compression,
+        version: version,
+        uncompressedLength: uncompressedLength
       },
-      movieInfo: _headerMovie,
+      movieInfo: {
+        bounds: bounds,
+        frameRate: frameRate,
+        numFrames: numFrames
+      },
       fileAttributes: fileAttributes,
       data: resultData
     };
+  }
+  SwfInput.parseSwf = function(swf_buf) {
+    var reader = new SwfInput(swf_buf.data, swf_buf.header.version);
+    return {
+      header: swf_buf.header,
+      movieInfo: swf_buf.movieInfo,
+      tags: reader.parseTagList()
+    }
   }
   SwfInput.prototype.parseTagList = function() {
     var tags = [];
@@ -9067,12 +1603,12 @@ var AT_NIHAV_VP6 = (function() {
   SwfInput.prototype.parseTagCodeLength = function() {
     var tagCodeAndLength = this.byteStream.readUint16();
     var tagcode = tagCodeAndLength >> 6;
-    var length = (tagCodeAndLength & 0b111111);
-    if (length == 0b111111) {
+    var length = tagCodeAndLength & 0x3f;
+    if (length == 0x3f) {
       // Extended tag.
       length = this.byteStream.readUint32();
     }
-    return { tagcode, length };
+    return { tagcode: tagcode, length: length };
   }
   SwfInput.prototype.parseTagWithCode = function(tagType, length) {
     var tagReader = new SwfInput(this.byteStream.readBytes(length), this._swfVersion);
@@ -9095,34 +1631,34 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseDefineShape(4);
         break;
       case 6: // DefineBits
-        obj = tagReader.parseDefineBits(1, length);
+        obj = tagReader.parseDefineBits(1);
         break;
       case 21: // DefineBitsJPEG2
-        obj = tagReader.parseDefineBits(2, length);
+        obj = tagReader.parseDefineBits(2);
         break;
       case 35: // DefineBitsJPEG3
-        obj = tagReader.parseDefineBits(3, length);
+        obj = tagReader.parseDefineBits(3);
         break;
       case 90: // DefineBitsJPEG4
-        obj = tagReader.parseDefineBits(4, length);
+        obj = tagReader.parseDefineBits(4);
         break;
       case 7: // DefineButton
-        obj = tagReader.parseDefineButton(1, length);
+        obj = tagReader.parseDefineButton(1);
         break;
       case 34: // DefineButton2
-        obj = tagReader.parseDefineButton(2, length);
+        obj = tagReader.parseDefineButton(2);
         break;
       case 10: // DefineFont
-        obj = tagReader.parseDefineFont1(length);
+        obj = tagReader.parseDefineFont1();
         break;
       case 48: // DefineFont2
-        obj = tagReader.parseDefineFont2(2, length);
+        obj = tagReader.parseDefineFont2(2);
         break;
       case 75: // DefineFont3
-        obj = tagReader.parseDefineFont2(3, length);
+        obj = tagReader.parseDefineFont2(3);
         break;
       case 91: // DefineFont4
-        obj = tagReader.parseDefineFont4(length);
+        obj = tagReader.parseDefineFont4();
         break;
       case 11: // DefineText
         obj = tagReader.parseDefineText(1);
@@ -9131,31 +1667,31 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseDefineText(2);
         break;
       case 13: // DefineFontInfo
-        obj = tagReader.parseDefineFontInfo(1, length);
+        obj = tagReader.parseDefineFontInfo(1);
         break;
       case 62: // DefineFontInfo2
-        obj = tagReader.parseDefineFontInfo(2, length);
+        obj = tagReader.parseDefineFontInfo(2);
         break;
       case 14: // DefineSound
-        obj = tagReader.parseDefineSound(length);
+        obj = tagReader.parseDefineSound();
         break;
       case 17: // DefineButtonSound
         obj = tagReader.parseDefineButtonSound();
         break;
       case 20: // DefineBitsLossless
-        obj = tagReader.parseDefineBitsLossLess(1, length);
+        obj = tagReader.parseDefineBitsLossLess(1);
         break;
       case 36: // DefineBitsLossless2
-        obj = tagReader.parseDefineBitsLossLess(2, length);
+        obj = tagReader.parseDefineBitsLossLess(2);
         break;
       case 23: // DefineButtonCxform
-        obj = tagReader.parseDefineButtonCxform(length);
+        obj = tagReader.parseDefineButtonCxform();
         break;
       case 37: // DefineEditText
         obj = tagReader.parseDefineEditText();
         break;
       case 39: // DefineSprite
-        obj = tagReader.parseDefineSprite(length);
+        obj = tagReader.parseDefineSprite();
         break;
       case 46: // DefineMorphShape
         obj = tagReader.parseDefineMorphShape(1);
@@ -9167,7 +1703,7 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseDefineVideoStream();
         break;
       case 73: // DefineFontAlignZones
-        obj = tagReader.parseDefineFontAlignZones(length);
+        obj = tagReader.parseDefineFontAlignZones();
         break;
       case 78: // DefineScalingGrid
         obj = tagReader.parseDefineScalingGrid();
@@ -9176,22 +1712,22 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseDefineSceneAndFrameLabelData();
         break;
       case 87: // DefineBinaryData
-        obj = tagReader.parseDefineBinaryData(length);
+        obj = tagReader.parseDefineBinaryData();
         break;
       case 88: // DefineFontName
         obj = tagReader.parseDefineFontName();
         break;
       case 4: // PlaceObject
-        obj = tagReader.parsePlaceObject(1, length);
+        obj = tagReader.parsePlaceObject(1);
         break;
       case 26: // PlaceObject2
-        obj = tagReader.parsePlaceObject(2, length);
+        obj = tagReader.parsePlaceObject(2);
         break;
       case 70: // PlaceObject3
-        obj = tagReader.parsePlaceObject(3, length);
+        obj = tagReader.parsePlaceObject(3);
         break;
       case 94: // PlaceObject4
-        obj = tagReader.parsePlaceObject(4, length);
+        obj = tagReader.parsePlaceObject(4);
         break;
       case 5: // RemoveObject1
         obj = tagReader.parseRemoveObject(1);
@@ -9200,13 +1736,13 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseRemoveObject(2);
         break;
       case 8: // JpegTables
-        obj.jpegtable = byteStream.readBytes(length);
+        obj.jpegtable = byteStream.readBytesToEnd();
         break;
       case 9: // SetBackgroundColor
         obj.rgb = tagReader.rgb();
         break;
       case 12: // DoAction
-        obj = tagReader.parseDoAction(length);
+        obj = tagReader.parseDoAction();
         break;
       case 15: // StartSound
         obj = tagReader.parseStartSound(1);
@@ -9221,7 +1757,7 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseSoundStreamHead(2);
         break;
       case 19: // SoundStreamBlock
-        obj = tagReader.parseSoundStreamBlock(length);
+        obj = tagReader.parseSoundStreamBlock();
         break;
       case 24: // Protect
         if (length > 0) {
@@ -9236,7 +1772,7 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseProductInfo();
         break;
       case 43: // FrameLabel
-        obj = tagReader.parseFrameLabel(length);
+        obj = tagReader.parseFrameLabel();
         break;
       case 56: // ExportAssets
         obj = tagReader.parseExportAssets();
@@ -9255,13 +1791,13 @@ var AT_NIHAV_VP6 = (function() {
         obj.debugger = byteStream.readBytesNullTerminated();
         break;
       case 59: // DoInitAction
-        obj = tagReader.parseDoInitAction(length);
+        obj = tagReader.parseDoInitAction();
         break;
       case 61: // VideoFrame
-        obj = tagReader.parseVideoFrame(length);
+        obj = tagReader.parseVideoFrame();
         break;
       case 63: // DebugID
-        obj = tagReader.parseDebugID(length);
+        obj = tagReader.parseDebugID();
         break;
       case 65: // ScriptLimits
         obj.maxRecursionDepth = byteStream.readUint16();
@@ -9275,10 +1811,10 @@ var AT_NIHAV_VP6 = (function() {
         obj = tagReader.parseFileAttributes();
         break;
       case 72: // DoAbc
-        obj = tagReader.parseDoABC(1, length);
+        obj = tagReader.parseDoABC(1);
         break;
       case 82: // DoAbc2
-        obj = tagReader.parseDoABC(2, length);
+        obj = tagReader.parseDoABC(2);
         break;
       case 74: // CsmTextSettings
         obj = tagReader.parseCSMTextSettings();
@@ -9409,9 +1945,9 @@ var AT_NIHAV_VP6 = (function() {
     var byteStream = this.byteStream;
     var matrix = this.matrix();
     var flags = byteStream.readUint8();
-    var spreadMode = (flags >> 6) & 0b11;
-    var interpolationMode = (flags >> 4) & 0b11;
-    var numGradients = (flags & 0b1111);
+    var spreadMode = (flags >> 6) & 3;
+    var interpolationMode = (flags >> 4) & 3;
+    var numGradients = flags & 0xf;
     var records = [];
     for (var i = numGradients; i--;) {
       var ratio = byteStream.readUint8() / 255;
@@ -9454,8 +1990,8 @@ var AT_NIHAV_VP6 = (function() {
       case 0x43:
         obj.bitmapId = byteStream.readUint16();
         obj.bitmapMatrix = this.matrix();
-        obj.isSmoothed = (this._swfVersion >= 8) && ((bitType & 0b10) == 0);
-        obj.isRepeating = (bitType & 0b01) == 0;
+        obj.isSmoothed = (this._swfVersion >= 8) && ((bitType & 2) == 0);
+        obj.isRepeating = (bitType & 1) == 0;
         break;
       default:
         this.emitMessage("Invalid fill style: " + bitType, "error");
@@ -9522,7 +2058,7 @@ var AT_NIHAV_VP6 = (function() {
       var first6Bits = byteStream.readUB(6);
       var shape = null;
       if (first6Bits & 0x20) {
-        var numBits = first6Bits & 0b1111;
+        var numBits = first6Bits & 0xf;
         if (first6Bits & 0x10) {
           shape = this.straightEdgeRecord(numBits);
         } else {
@@ -9612,7 +2148,7 @@ var AT_NIHAV_VP6 = (function() {
       obj.lineStyles = this.lineStyleArray(shapeVersion);
       var numBits = byteStream.readUint8();
       currentNumBits.fillBits = obj.numFillBits = numBits >> 4;
-      currentNumBits.lineBits = obj.numLineBits = numBits & 0b1111;
+      currentNumBits.lineBits = obj.numLineBits = numBits & 0xf;
     }
     obj.isChange = true;
     return obj;
@@ -9660,8 +2196,8 @@ var AT_NIHAV_VP6 = (function() {
         obj.bitmapId = byteStream.readUint16();
         obj.bitmapStartMatrix = this.matrix();
         obj.bitmapEndMatrix = this.matrix();
-        obj.isSmoothed = (bitType & 0b10) == 0;
-        obj.isRepeating = (bitType & 0b01) == 0;
+        obj.isSmoothed = (bitType & 2) == 0;
+        obj.isRepeating = (bitType & 1) == 0;
         break;
       default:
         this.emitMessage("Invalid fill style: " + bitType, "error");
@@ -9674,9 +2210,9 @@ var AT_NIHAV_VP6 = (function() {
     obj.startMatrix = this.matrix();
     obj.endMatrix = this.matrix();
     var flags = byteStream.readUint8();
-    obj.spreadMode = (flags >> 6) & 0b11;
-    obj.interpolationMode = (flags >> 4) & 0b11;
-    var numGradients = flags & 0b1111;
+    obj.spreadMode = (flags >> 6) & 3;
+    obj.interpolationMode = (flags >> 4) & 3;
+    var numGradients = flags & 0xf;
     var records = [];
     for (var i = numGradients; i--;) {
       records.push({
@@ -9741,7 +2277,7 @@ var AT_NIHAV_VP6 = (function() {
     var byteStream = this.byteStream;
     var numBits = byteStream.readUint8();
     var NumFillBits = numBits >> 4;
-    var NumLineBits = numBits & 0b1111;
+    var NumLineBits = numBits & 0xf;
     if (t) {
       NumFillBits = 0;
       NumLineBits = 0;
@@ -9759,14 +2295,14 @@ var AT_NIHAV_VP6 = (function() {
       var flags = byteStream.readUint8();
       if (flags == 0) break;
       var obj = {};
-      if (flags & 0b1000) obj.fontId = byteStream.readUint16();
-      if (flags & 0b100) {
+      if (flags & 8) obj.fontId = byteStream.readUint16();
+      if (flags & 4) {
         if (ver === 1) obj.textColor = this.rgb();
         else obj.textColor = this.rgba();
       }
-      if (flags & 0b1) obj.x = byteStream.readInt16();
-      if (flags & 0b10) obj.y = byteStream.readInt16();
-      if (flags & 0b1000) {
+      if (flags & 1) obj.x = byteStream.readInt16();
+      if (flags & 2) obj.y = byteStream.readInt16();
+      if (flags & 8) {
         obj.textHeight = byteStream.readUint16();
       }
       obj.entries = this.getGlyphEntries(GlyphBits, AdvanceBits);
@@ -9875,7 +2411,7 @@ var AT_NIHAV_VP6 = (function() {
     }
     obj.compression = compression;
     var sampleRate;
-    switch ((frags & 0b1100) >> 2) {
+    switch ((frags & 0xC) >> 2) {
       case 0:
         sampleRate = 5512;
         break;
@@ -9892,8 +2428,8 @@ var AT_NIHAV_VP6 = (function() {
         this.emitMessage("unreachable", "error");
     }
     obj.sampleRate = sampleRate;
-    obj.is16Bit = frags & 0b10;
-    obj.isStereo = frags & 0b1;
+    obj.is16Bit = frags & 2;
+    obj.isStereo = frags & 1;
     return obj;
   }
   SwfInput.prototype.parseClipActions = function(startOffset, length) {
@@ -10132,7 +2668,7 @@ var AT_NIHAV_VP6 = (function() {
     var obj = {};
     var byteStream = this.byteStream;
     var flags = byteStream.readUint8();
-    switch ((flags >> 4) & 0b11) {
+    switch ((flags >> 4) & 3) {
       case 0:
         obj.event = 'event';
         break;
@@ -10143,10 +2679,10 @@ var AT_NIHAV_VP6 = (function() {
         obj.event = 'stop';
         break;
     }
-    if (flags & 0b1) obj.inSample = byteStream.readUint32();
-    if (flags & 0b10) obj.outSample = byteStream.readUint32();
-    if (flags & 0b100) obj.numLoops = byteStream.readUint16();
-    if (flags & 0b1000) {
+    if (flags & 1) obj.inSample = byteStream.readUint32();
+    if (flags & 2) obj.outSample = byteStream.readUint32();
+    if (flags & 4) obj.numLoops = byteStream.readUint16();
+    if (flags & 8) {
       var count = byteStream.readUint8();
       var envelope = [];
       while (count--) {
@@ -10160,15 +2696,15 @@ var AT_NIHAV_VP6 = (function() {
     }
     return obj;
   }
-  SwfInput.prototype.parseDefineButton = function(ver, length) {
+  SwfInput.prototype.parseDefineButton = function(ver) {
     var byteStream = this.byteStream;
     var obj = {};
-    var endOffset = byteStream.byte_offset + length;
+    var endOffset = byteStream.byte_offset + byteStream.length;
     obj.id = byteStream.readUint16();
     var ActionOffset = 0;
     if (ver == 2) {
       obj.flag = byteStream.readUint8();
-      obj.trackAsMenu = (obj.flag & 0b1);
+      obj.trackAsMenu = obj.flag & 1;
       ActionOffset = byteStream.readUint16();
     }
     obj.records = this.buttonRecords(ver);
@@ -10213,11 +2749,11 @@ var AT_NIHAV_VP6 = (function() {
     }
     return obj;
   }
-  SwfInput.prototype.parseDefineFont1 = function(length) {
+  SwfInput.prototype.parseDefineFont1 = function() {
     var byteStream = this.byteStream;
     var obj = {};
     obj.version = 1;
-    var endOffset = byteStream.byte_offset + length;
+    var endOffset = byteStream.byte_offset + byteStream.length;
     var i;
     obj.id = byteStream.readUint16();
     var offset = byteStream.byte_offset;
@@ -10236,7 +2772,7 @@ var AT_NIHAV_VP6 = (function() {
       var numBits = byteStream.readUint8();
       glyphs.push(this.shapeRecords(1, {
         fillBits: numBits >> 4,
-        lineBits: numBits & 0b1111
+        lineBits: numBits & 0xf
       }));
     }
     obj.glyphs = glyphs;
@@ -10244,7 +2780,7 @@ var AT_NIHAV_VP6 = (function() {
     byteStream.bit_offset = 0;
     return obj;
   }
-  SwfInput.prototype.parseDefineFont2 = function(ver, length) {
+  SwfInput.prototype.parseDefineFont2 = function(ver) {
     var byteStream = this.byteStream;
     var startOffset = byteStream.byte_offset;
     var obj = {};
@@ -10301,7 +2837,7 @@ var AT_NIHAV_VP6 = (function() {
         var numBits = byteStream.readUint8();
         if (availableBytes == 1) continue;
         var numFillBits = numBits >> 4;
-        var numLineBits = numBits & 0b1111;
+        var numLineBits = numBits & 0xf;
         glyphShapeTable.push(this.shapeRecords(1, {
           fillBits: numFillBits,
           lineBits: numLineBits
@@ -10332,7 +2868,7 @@ var AT_NIHAV_VP6 = (function() {
       }
       obj.layout.advanceTable = advanceTable;
       var boundsTable = [];
-      if ((byteStream.byte_offset - startOffset) < length) {
+      if ((byteStream.byte_offset - startOffset) < byteStream.length) {
         for (i = numGlyphs; i--;) {
           boundsTable.push(this.rect());
         }
@@ -10340,7 +2876,7 @@ var AT_NIHAV_VP6 = (function() {
       }
       obj.layout.boundsTable = boundsTable;
       var kernings = [];
-      if ((byteStream.byte_offset - startOffset) < length) {
+      if ((byteStream.byte_offset - startOffset) < byteStream.length) {
         var kerningCount = byteStream.readUint16();
         for (i = kerningCount; i--;) {
           var kerningCode1 = ((isWideCodes) ? byteStream.readUint16() : byteStream.readUint8());
@@ -10357,7 +2893,7 @@ var AT_NIHAV_VP6 = (function() {
     }
     return obj;
   }
-  SwfInput.prototype.parseDefineFont4 = function(length) {
+  SwfInput.prototype.parseDefineFont4 = function() {
     var byteStream = this.byteStream;
     var startOffset = byteStream.byte_offset;
     var obj = {};
@@ -10365,19 +2901,19 @@ var AT_NIHAV_VP6 = (function() {
     obj.id = byteStream.readUint16();
     var flags = byteStream.readUint8();
     obj.name = byteStream.readBytesNullTerminated();
-    if (flags & 0b100) {
-      obj.data = byteStream.readBytes(length - (byteStream.byte_offset - startOffset));
+    if (flags & 4) {
+      obj.data = byteStream.readBytes(byteStream.length - (byteStream.byte_offset - startOffset));
     } else {
-      var e = (length - (byteStream.byte_offset - startOffset));
+      var e = (byteStream.length - (byteStream.byte_offset - startOffset));
       byteStream.byte_offset += e;
     }
-    obj.isItalic = (flags & 0b10);
-    obj.isBold = (flags & 0b1);
+    obj.isItalic = flags & 2;
+    obj.isBold = flags & 1;
     return obj;
   }
-  SwfInput.prototype.parseDefineFontInfo = function(ver, length) {
+  SwfInput.prototype.parseDefineFontInfo = function(ver) {
     var byteStream = this.byteStream;
-    var endOffset = byteStream.byte_offset + length;
+    var endOffset = byteStream.byte_offset + byteStream.length;
     var obj = {};
     obj.id = byteStream.readUint16();
     obj.version = ver;
@@ -10484,7 +3020,7 @@ var AT_NIHAV_VP6 = (function() {
     var lineStyles = this.lineStyleArray(shapeVersion);
     var numBits = byteStream.readUint8();
     var numFillBits = numBits >> 4;
-    var numLineBits = numBits & 0b1111;
+    var numLineBits = numBits & 0xf;
     var shapeRecords = this.shapeRecords(shapeVersion, {
       fillBits: numFillBits,
       lineBits: numLineBits
@@ -10496,16 +3032,13 @@ var AT_NIHAV_VP6 = (function() {
     obj.numLineBits = numLineBits;
     return obj;
   }
-  SwfInput.prototype.parseDefineSound = function(length) {
+  SwfInput.prototype.parseDefineSound = function() {
     var obj = {};
     var byteStream = this.byteStream;
-    var startOffset = byteStream.byte_offset;
     obj.id = byteStream.readUint16();
     obj.format = this.parseSoundFormat();
     obj.numSamples = byteStream.readUint32();
-    var sub = byteStream.byte_offset - startOffset;
-    var dataLength = length - sub;
-    obj.data = byteStream.readBytes(dataLength);
+    obj.data = byteStream.readBytesToEnd();
     return obj;
   }
   SwfInput.prototype.parseDefineText = function(ver) {
@@ -10519,12 +3052,12 @@ var AT_NIHAV_VP6 = (function() {
     obj.records = this.getTextRecords(ver, GlyphBits, AdvanceBits);
     return obj;
   }
-  SwfInput.prototype.parseDefineBinaryData = function(length) {
+  SwfInput.prototype.parseDefineBinaryData = function() {
     var byteStream = this.byteStream;
     var obj = {};
     obj.id = byteStream.readUint16();
     byteStream.readUint32();
-    obj.data = byteStream.readBytes(length - 6);
+    obj.data = byteStream.readBytesToEnd();
     return obj;
   }
   SwfInput.prototype.parseDefineScalingGrid = function() {
@@ -10586,7 +3119,7 @@ var AT_NIHAV_VP6 = (function() {
       default:
         this.emitMessage("Invalid video codec.", "error");
     }
-    switch ((flags >> 1) & 0b111) {
+    switch ((flags >> 1) & 7) {
       case 0:
         obj.deblocking = "useVideoPacketValue";
         break;
@@ -10608,13 +3141,12 @@ var AT_NIHAV_VP6 = (function() {
       default:
         this.emitMessage("Invalid video deblocking value.", "error");
     }
-    obj.isSmoothed = flags & 0b1;
+    obj.isSmoothed = flags & 1;
     return obj;
   }
-  SwfInput.prototype.parseDefineBitsLossLess = function(ver, length) {
+  SwfInput.prototype.parseDefineBitsLossLess = function(ver) {
     var obj = {};
     var byteStream = this.byteStream;
-    var startOffset = byteStream.byte_offset;
     obj.id = byteStream.readUint16();
     obj.version = ver;
     var format = byteStream.readUint8();
@@ -10630,8 +3162,7 @@ var AT_NIHAV_VP6 = (function() {
       default:
         this.emitMessage("Invalid bitmap format: " + format, "error");
     }
-    var sub = byteStream.byte_offset - startOffset;
-    obj.data = byteStream.readBytes(length - sub);
+    obj.data = byteStream.readBytesToEnd();
     obj.format = format;
     return obj;
   }
@@ -10643,31 +3174,29 @@ var AT_NIHAV_VP6 = (function() {
     obj.copyrightInfo = byteStream.readBytesNullTerminated();
     return obj;
   }
-  SwfInput.prototype.parseDefineBits = function(ver, length) {
+  SwfInput.prototype.parseDefineBits = function(ver) {
     var obj = {};
     var byteStream = this.byteStream;
-    var startOffset = byteStream.byte_offset;
     obj.id = byteStream.readUint16();
     if (ver <= 2) {
-      obj.data = byteStream.readBytes(length - 2);
+      obj.data = byteStream.readBytesToEnd();
     } else {
       var dataSize = byteStream.readUint32();
       if (ver >= 4) obj.deblocking = byteStream.readUint16();
       var data = byteStream.readBytes(dataSize);
-      var sub = byteStream.byte_offset - startOffset;
-      var alphaData = byteStream.readBytes(length - sub);
+      var alphaData = byteStream.readBytesToEnd();
       obj.data = data;
       obj.alphaData = alphaData;
     }
     return obj;
   }
-  SwfInput.prototype.parseDefineButtonCxform = function(length) {
+  SwfInput.prototype.parseDefineButtonCxform = function() {
     var byteStream = this.byteStream;
     var startOffset = byteStream.byte_offset;
     var obj = {};
     obj.id = byteStream.readUint16();
     var colorTransforms = [];
-    while ((byteStream.byte_offset - startOffset) < length) {
+    while ((byteStream.byte_offset - startOffset) < byteStream.length) {
       colorTransforms.push(this.colorTransform(false));
       byteStream.byteAlign();
     }
@@ -10694,14 +3223,14 @@ var AT_NIHAV_VP6 = (function() {
     obj.endEdges = this.morphShapeWithStyle(ver, true);
     return obj;
   }
-  SwfInput.prototype.parseDefineFontAlignZones = function(length) {
+  SwfInput.prototype.parseDefineFontAlignZones = function() {
     var byteStream = this.byteStream;
     var tag = {};
     var startOffset = byteStream.byte_offset;
     tag.id = byteStream.readUint16();
     tag.thickness = byteStream.readUint8();
     var zones = [];
-    while (byteStream.byte_offset < (startOffset + length)) {
+    while (byteStream.byte_offset < (startOffset + byteStream.length)) {
       byteStream.readUint8();
       zones.push({
         left: byteStream.readInt16(),
@@ -10714,7 +3243,7 @@ var AT_NIHAV_VP6 = (function() {
     tag.zones = zones;
     return tag;
   }
-  SwfInput.prototype.parsePlaceObject = function(ver, length) {
+  SwfInput.prototype.parsePlaceObject = function(ver) {
     var byteStream = this.byteStream;
     var obj = {};
     var startOffset = byteStream.byte_offset;
@@ -10725,7 +3254,7 @@ var AT_NIHAV_VP6 = (function() {
       obj.depth = byteStream.readUint16();
       obj.matrix = this.matrix();
       byteStream.byteAlign();
-      if ((byteStream.byte_offset - startOffset) < length) {
+      if ((byteStream.byte_offset - startOffset) < byteStream.length) {
         obj.colorTransform = this.colorTransform();
       }
     } else {
@@ -10763,39 +3292,37 @@ var AT_NIHAV_VP6 = (function() {
       if (hasBitmapCache) obj.bitmapCache = byteStream.readUint8();
       if (hasVisible) obj.visible = byteStream.readUint8();
       if (hasBackgroundColor) obj.backgroundColor = this.rgba();
-      if (hasClipActions) obj.clipActions = this.parseClipActions(startOffset, length);
+      if (hasClipActions) obj.clipActions = this.parseClipActions(startOffset, byteStream.length);
       if (ver === 4) {
         byteStream.byteAlign();
-        obj.amfData = byteStream.readBytes((length - (byteStream.byte_offset - startOffset)));
+        obj.amfData = byteStream.readBytes((byteStream.length - (byteStream.byte_offset - startOffset)));
       }
     }
     byteStream.byteAlign();
     return obj;
   }
-  SwfInput.prototype.parseDoAction = function(length) {
+  SwfInput.prototype.parseDoAction = function() {
     var byteStream = this.byteStream;
     var obj = {};
-    obj.action = byteStream.readBytes(length);
+    obj.action = byteStream.readBytesToEnd();
     return obj;
   }
-  SwfInput.prototype.parseDoInitAction = function(length) {
+  SwfInput.prototype.parseDoInitAction = function() {
     var byteStream = this.byteStream;
     var obj = {};
     obj.spriteId = byteStream.readUint16();
-    obj.action = byteStream.readBytes(length - 2);
+    obj.action = byteStream.readBytesToEnd();
     return obj;
   }
-  SwfInput.prototype.parseDoABC = function(ver, length) {
+  SwfInput.prototype.parseDoABC = function(ver) {
     var byteStream = this.byteStream;
-    var startOffset = byteStream.byte_offset;
     var obj = {};
     obj.version = ver;
     if (ver == 2) {
       obj.flags = byteStream.readUint32();
       obj.name = byteStream.readBytesNullTerminated();
     }
-    var offset = (length - (byteStream.byte_offset - startOffset));
-    obj.abc = byteStream.readBytes(offset);
+    obj.abc = byteStream.readBytesToEnd();
     return obj;
   }
   SwfInput.prototype.parseProductInfo = function() {
@@ -10809,12 +3336,10 @@ var AT_NIHAV_VP6 = (function() {
     obj.compilationDate = byteStream.readUint64();
     return obj;
   }
-  SwfInput.prototype.parseDebugID = function(length) {
+  SwfInput.prototype.parseDebugID = function() {
     var byteStream = this.byteStream;
     var obj = {};
     obj.debugId = byteStream.readUint8();
-    byteStream.byte_offset--;
-    byteStream.byte_offset += length;
     return obj;
   }
   SwfInput.prototype.parseNameCharacter = function() {
@@ -10849,13 +3374,13 @@ var AT_NIHAV_VP6 = (function() {
     obj.symbols = symbols;
     return obj;
   }
-  SwfInput.prototype.parseFrameLabel = function(length) {
+  SwfInput.prototype.parseFrameLabel = function() {
     var byteStream = this.byteStream;
     var startOffset = byteStream.byte_offset;
     var obj = {};
     obj.label = byteStream.readBytesNullTerminated();
     var isAnchor = false;
-    if (this._swfVersion >= 6 && (byteStream.byte_offset - startOffset) !== length) {
+    if (this._swfVersion >= 6 && (byteStream.byte_offset - startOffset) !== byteStream.length) {
       isAnchor = byteStream.readUint8() != 0;
     }
     obj.isAnchor = isAnchor;
@@ -10924,21 +3449,18 @@ var AT_NIHAV_VP6 = (function() {
     byteStream.byteAlign();
     return obj;
   }
-  SwfInput.prototype.parseSoundStreamBlock = function(length) {
+  SwfInput.prototype.parseSoundStreamBlock = function() {
     var byteStream = this.byteStream;
     var obj = {};
-    obj.compressed = byteStream.readBytes(length);
+    obj.compressed = byteStream.readBytesToEnd();
     return obj;
   }
-  SwfInput.prototype.parseVideoFrame = function(length) {
+  SwfInput.prototype.parseVideoFrame = function() {
     var byteStream = this.byteStream;
-    var startOffset = byteStream.byte_offset;
     var obj = {};
     obj.streamId = byteStream.readUint16();
     obj.frameNum = byteStream.readUint16();
-    var sub = byteStream.byte_offset - startOffset;
-    var dataLength = length - sub;
-    obj.videoData = byteStream.readBytes(dataLength);
+    obj.videoData = byteStream.readBytesToEnd();
     return obj;
   }
   SwfInput.prototype.parseCSMTextSettings = function() {
@@ -10946,8 +3468,8 @@ var AT_NIHAV_VP6 = (function() {
     var byteStream = this.byteStream;
     obj.id = byteStream.readUint16();
     var flags = byteStream.readUint8();
-    obj.useAdvancedRendering = flags & 0b01000000;
-    switch ((flags >> 3) & 0b11) {
+    obj.useAdvancedRendering = flags & 0x40;
+    switch ((flags >> 3) & 3) {
       case 0:
         obj.gridFit = "none";
         break;
@@ -10966,9 +3488,8 @@ var AT_NIHAV_VP6 = (function() {
     return obj;
   }
   SwfInput.tagCodes = {0: "End", 1: "ShowFrame", 2: "DefineShape", 4: "PlaceObject", 5: "RemoveObject", 6: "DefineBits", 7: "DefineButton", 8: "JpegTables", 9: "SetBackgroundColor", 10: "DefineFont", 11: "DefineText", 12: "DoAction", 13: "DefineFontInfo", 14: "DefineSound", 15: "StartSound", 17: "DefineButtonSound", 18: "SoundStreamHead", 19: "SoundStreamBlock", 20: "DefineBitsLossless", 21: "DefineBitsJpeg2", 22: "DefineShape2", 23: "DefineButtonCxform", 24: "Protect", 26: "PlaceObject2", 28: "RemoveObject2", 32: "DefineShape3", 33: "DefineText2", 34: "DefineButton2", 35: "DefineBitsJpeg3", 36: "DefineBitsLossless2", 37: "DefineEditText", 39: "DefineSprite", 40: "NameCharacter", 41: "ProductInfo", 43: "FrameLabel", 45: "SoundStreamHead2", 46: "DefineMorphShape", 48: "DefineFont2", 56: "ExportAssets", 57: "ImportAssets", 58: "EnableDebugger", 59: "DoInitAction", 60: "DefineVideoStream", 61: "VideoFrame", 62: "DefineFontInfo2", 63: "DebugId", 64: "EnableDebugger2", 65: "ScriptLimits", 66: "SetTabIndex", 69: "FileAttributes", 70: "PlaceObject3", 71: "ImportAssets2", 73: "DefineFontAlignZones", 74: "CsmTextSettings", 75: "DefineFont3", 76: "SymbolClass", 77: "Metadata", 78: "DefineScalingGrid", 82: "DoAbc", 83: "DefineShape4", 84: "DefineMorphShape2", 86: "DefineSceneAndFrameLabelData", 87: "DefineBinaryData", 88: "DefineFontName", 89: "StartSound2", 90: "DefineBitsJpeg4", 91: "DefineFont4", 93: "EnableTelemetry", 94: "PlaceObject4"};
-
   var Avm1Reader = function(data) {
-    var byteStream = new ByteStream(data.movie.data);
+    var byteStream = new ByteStream(data.entire_data);
     byteStream.byte_offset = data.start;
     this.len = data.length;
     this.start = data.start;
@@ -11179,8 +3700,8 @@ var AT_NIHAV_VP6 = (function() {
         break;
       case 0x9F: // GotoFrame2
         var flags = this.byteStream.readUint8();
-        action.setPlaying = (flags & 0b1) != 0;
-        action.sceneOffset = ((flags & 0b10) != 0) ? this.byteStream.readUint16() : 0;
+        action.setPlaying = (flags & 1) != 0;
+        action.sceneOffset = ((flags & 2) != 0) ? this.byteStream.readUint16() : 0;
         break;
       default:
         this.byteStream.byte_offset += length;
@@ -11265,47 +3786,69 @@ var AT_NIHAV_VP6 = (function() {
   Avm2Reader.prototype.readConstantPool = function() {
     var byteStream = this.byteStream;
     var count;
-    count = this.readU30();
+    var i;
+    count = this.readU30() - 1;
     var integers = [];
-    for (var i = 1; count > i; i++) {
-      integers[i] = this.readI32();
-    }
-    count = this.readU30();
-    var uintegers = [];
-    for (var i = 1; count > i; i++) {
-      uintegers[i] = this.readU30();
-    }
-    count = this.readU30();
-    var doubles = [];
-    for (var i = 1; count > i; i++) {
-      doubles[i] = byteStream.readDouble();
-    }
-    count = this.readU30();
-    var strings = [];
-    for (var i = 1; count > i; i++) {
-      strings[i] = this.readString();
-    }
-    count = this.readU30();
-    var nameSpaces = [];
-    for (var i = 1; count > i; i++) {
-      nameSpaces[i] = this.readNamespace();
-    }
-    count = this.readU30();
-    var nsSets = [];
-    for (var i = 1; count > i; i++) {
-      var nsCount = this.readU30();
-      var ns = [];
-      if (nsCount) {
-        for (var j = 0; j < nsCount; j++) {
-          ns[j] = this.readU30();
-        }
+    i = 1;
+    if (count > 0) {
+      while (count--) {
+        integers[i++] = this.readI32();
       }
-      nsSets[i] = ns;
     }
-    count = this.readU30();
+    count = this.readU30() - 1;
+    i = 1;
+    var uintegers = [];
+    if (count > 0) {
+      while (count--) {
+        uintegers[i++] = this.readU30();
+      }
+    }
+    count = this.readU30() - 1;
+    i = 1;
+    var doubles = [];
+    if (count > 0) {
+      while (count--) {
+        doubles[i++] = byteStream.readDouble();
+      }
+    }
+    count = this.readU30() - 1;
+    i = 1;
+    var strings = [];
+    if (count > 0) {
+      while (count--) {
+        strings[i++] = this.readString();
+      }
+    }
+    count = this.readU30() - 1;
+    i = 1;
+    var nameSpaces = [];
+    if (count > 0) {
+      while (count--) {
+        nameSpaces[i++] = this.readNamespace();
+      }
+    }
+    count = this.readU30() - 1;
+    i = 1;
+    var nsSets = [];
+    if (count > 0) {
+      while (count--) {
+        var nsCount = this.readU30();
+        var ns = [];
+        if (nsCount) {
+          for (var j = 0; j < nsCount; j++) {
+            ns[j] = this.readU30();
+          }
+        }
+        nsSets[i++] = ns;
+      }
+    }
+    count = this.readU30() - 1;
+    i = 1;
     var multinames = [];
-    for (var i = 1; count > i; i++) {
-      multinames[i] = this.readMultiname();
+    if (count > 0) {
+      while (count--) {
+        multinames[i++] = this.readMultiname();
+      }
     }
     var obj = {};
     obj.integer = integers;
@@ -11534,7 +4077,7 @@ var AT_NIHAV_VP6 = (function() {
       var tObj = {};
       tObj.id = this.readU30();
       var flags = byteStream.readUint8();
-      var kind = flags & 0b1111;
+      var kind = flags & 0xf;
       var data = {};
       switch (kind) {
         case 0: // Slot
@@ -11600,7 +4143,7 @@ var AT_NIHAV_VP6 = (function() {
     return obj;
   }
 
-  var pinkfieFont = pako.inflate(function() {
+  var pinkfieFont = (function() {
     var base64 = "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";
     var str = atob(base64);
     var data = new Uint8Array(str.length);
@@ -11610,7 +4153,7 @@ var AT_NIHAV_VP6 = (function() {
     return data;
   }());
 
-  ////////// PinkFie/Render //////////
+  ////////// ./src/render //////////
 
   var Point = function(x, y) {
     this.x = x;
@@ -12166,7 +4709,7 @@ var AT_NIHAV_VP6 = (function() {
     }
     return {
       isClosed: false,
-      result
+      result: result
     };
   }
   function lagObjToInfo(obj, cmd) {
@@ -12415,7 +4958,7 @@ var AT_NIHAV_VP6 = (function() {
     }
     function fill_rule_hit_test(shape, winding) {
       if (shape.fillWindingRule) {
-        return (winding & 0b1) != 0;
+        return (winding & 1) != 0;
       } else {
         return winding != 0;
       }
@@ -12427,7 +4970,7 @@ var AT_NIHAV_VP6 = (function() {
       if (this.type) {
         return winding_number != 0;
       } else {
-        return (winding_number & 0b1) != 0;
+        return (winding_number & 1) != 0;
       }
     }
     function shapeHitTest(shape, test_point, local_matrix) {
@@ -12532,7 +5075,7 @@ var AT_NIHAV_VP6 = (function() {
       if (!((cursor.x == fillStart.x) && (cursor.y == fillStart.y))) {
         winding += winding_number_line(test_point, cursor, fillStart);
       }
-      return (winding & 0b1) != 0;
+      return (winding & 1) != 0;
     }
     function calculateShapeBounds(shapeRecords) {
       var xMin = Infinity;
@@ -12627,10 +5170,10 @@ var AT_NIHAV_VP6 = (function() {
         return array;
       }
     return {
-      shapeHitTest,
-      drawCommandFillHitTest,
-      shapeToRendererInfo,
-      calculateShapeBounds,
+      shapeHitTest: shapeHitTest,
+      drawCommandFillHitTest: drawCommandFillHitTest,
+      shapeToRendererInfo: shapeToRendererInfo,
+      calculateShapeBounds: calculateShapeBounds,
       convertWithCacheCodes: function(shapeRecords) {
         var records = convertCurrentPosition(shapeRecords);
         var _cmd = [];
@@ -13459,7 +6002,7 @@ var AT_NIHAV_VP6 = (function() {
   BlurFilter.prototype = Object.create(Filter.prototype);
   BlurFilter.prototype.constructor = BlurFilter;
   BlurFilter.from = function(filter) {
-    return new BlurFilter(filter.blurX, filter.blurY, (filter.flags & (0b11111 << 3)) >> 3);
+    return new BlurFilter(filter.blurX, filter.blurY, (filter.flags & (0x1f << 3)) >> 3);
   }
   BlurFilter.scaleBlur = function(blur, factor) {
     return (blur - 1) * factor + 1;
@@ -13505,7 +6048,7 @@ var AT_NIHAV_VP6 = (function() {
     var is_inner = filter.flags & (1 << 7);
     var is_knockout = filter.flags & (1 << 6);
     var composite_source = filter.flags & (1 << 5);
-    var num_passes = filter.flags & 0b11111;
+    var num_passes = filter.flags & 0x1f;
     return new GlowFilter(filter.blurX, filter.blurY, filter.color.slice(0), filter.strength, is_inner, is_knockout, composite_source, num_passes);
   }
   GlowFilter.prototype.type = "glow";
@@ -13544,7 +6087,7 @@ var AT_NIHAV_VP6 = (function() {
     var is_inner = filter.flags & (1 << 7);
     var is_knockout = filter.flags & (1 << 6);
     var composite_source = filter.flags & (1 << 5);
-    var num_passes = filter.flags & 0b11111;
+    var num_passes = filter.flags & 0x1f;
     return new DropShadowFilter(filter.blurX, filter.blurY, filter.color.slice(0), filter.angle, filter.distance, filter.strength, is_inner, is_knockout, composite_source, num_passes);
   }
   DropShadowFilter.prototype.type = "drop_shadow";
@@ -13595,7 +6138,7 @@ var AT_NIHAV_VP6 = (function() {
     var is_knockout = filter.flags & (1 << 6);
     var composite_source = filter.flags & (1 << 5);
     var on_top = filter.flags & (1 << 4);
-    var num_passes = filter.flags & 0b1111;
+    var num_passes = filter.flags & 0xf;
     return new BevelFilter(filter.blurX, filter.blurY, num_passes, filter.angle, filter.distance, filter.strength, filter.shadowColor, filter.highlightColor, is_inner, is_knockout, on_top);
   }
   BevelFilter.prototype.type = "bevel";
@@ -15556,8 +8099,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.renderbuffer_width, this.renderbuffer_height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     var framebuffer = this.renderer.createFramebuffer(texture);
     return {
-      framebuffer,
-      texture
+      framebuffer: framebuffer,
+      texture: texture
     }
   }
   RenderWebGLSurface.prototype.getBlendShader = function(blendMode) {
@@ -15756,7 +8299,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var matrix = transform.matrix.slice(0);
     pixelSnapping.apply(matrix);
     var colorTransform = transform.colorTransform;
-    matrix = multiplicationMatrix(matrix, [imageInterval.width, 0, 0, imageInterval.height, 0, 0])
+    matrix = multiplicationMatrix(matrix, [imageInterval.width, 0, 0, imageInterval.height, 0, 0]);
     var world_matrix = [
       matrix[0], matrix[1], 0.0, 0.0,
       matrix[2], matrix[3], 0.0, 0.0,
@@ -16478,6 +9021,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       handle.height = image.height;
     }
   }
+
+  ////////// ./src/audio //////////
+
   var MAX_SOUND = 32;
   var AudioManager = function() {
     this.sounds = [];
@@ -17020,11 +9566,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var compression = this.compression;
     var found = false;
     while (true) {
-      var tag_callback = function(reader, tagCode, tagLength) {
+      var tag_callback = function(reader, tagCode) {
         if (tagCode == 19) {
           if (!found) {
             found = true;
-            var audio_block = reader.byteStream.readBytes(tagLength);
+            var audio_block = reader.byteStream.readBytesToEnd();
             if ((compression == "MP3") && (audio_block.length >= 4)) {
               var num_samples = audio_block[0] + (audio_block[1] << 8);
               _this.mp3_samples_buffered += num_samples;
@@ -17453,7 +9999,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       data: data,
       skipSampleFrames: skip_sample_frames,
       numSampleFrames: swf_sound.numSamples
-    };
+    }
   }
   var AudioMixerBackend = function() {
     this.mixer = null;
@@ -17479,306 +10025,263 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   AudioMixerBackend.prototype.setSoundTransform = function(a, b) {
     this.mixer.setSoundTransform(a, b);
   }
-  var UpdateContext = function(data) {
-    this.player = data.player;
-    this.renderer = data.renderer;
-    this.library = data.library;
-    this.audio = data.audio;
-    this.audioManager = data.audioManager;
-    this.avm1 = data.avm1;
-    this.avm2 = data.avm2;
-    this.input = data.input;
-    this.ui = data.ui;
-    this.log = data.log;
-    this.video = data.video;
-    this.stage = data.stage;
-    this.actionQueue = data.actionQueue;
-    this.timers = data.timers;
-    this.mousePosition = data.mousePosition;
-    this.unbound_text_fields = data.unbound_text_fields;
-    this.framePhase = data.framePhase;
-    this.updateStart = data.updateStart;
+
+  ////////// ./src/video //////////
+
+  var H263Decoder = function(deblocking) {
+    this.state = new AT_H263.State({
+      sorensonSpark: true,
+      useScalabilityMode: false
+    });
+    this.deblocking = deblocking;
   }
-  Object.defineProperties(UpdateContext.prototype, {
-    "startTime": {
-      get: function() {
-        return this.player.startTime;
-      }
-    },
-    "currentContextMenu": {
-      get: function() {
-        return this.player.currentContextMenu;
-      },
-      set: function(val) {
-        this.player.currentContextMenu = val;
-      },
-    },
-    "instanceCounter": {
-      get: function() {
-        return this.player.instanceCounter;
-      },
-      set: function(val) {
-        this.player.instanceCounter = val;
-      },
-    },
-    "swf": {
-      get: function() {
-        return this.player.swf;
-      },
-      set: function(val) {
-        this.player.swf = val;
-      },
-    },
-    "needsRender": {
-      get: function() {
-        return this.player.needsRender;
-      },
-      set: function(val) {
-        this.player.needsRender = val;
-      },
+  H263Decoder.prototype.preloadFrame = function(encodedFrame) {
+    var reader = new AT_H263.Reader(encodedFrame.data);
+    var picture = this.state.parsePicture(reader, null);
+    switch (picture.picture_type.getType()) {
+      case "IFrame":
+        return false;
+      case "PFrame":
+      case "DisposablePFrame":
+        return true;
+      default:
+        throw new Error("Invalid picture type code: " + picture.picture_type.type);
     }
-  });
-  UpdateContext.prototype.getDragObject = function() {
-    return this.player.dragObject;
   }
-  UpdateContext.prototype.setDragObject = function(dragObject) {
-    this.player.dragObject = dragObject;
+  H263Decoder.prototype.decodeFrame = function(encodedFrame) {
+    var reader = new AT_H263.Reader(encodedFrame.data);
+    this.state.decodeNextPicture(reader);
+    var picture = this.state.getLastPicture();
+    var ybr = picture.as_yuv();
+    var wh = picture.format.intoWidthAndHeight();
+    var yuv = new Uint8Array(ybr[0].length + ybr[1].length + ybr[2].length);
+    yuv.set(ybr[0], 0);
+    yuv.set(ybr[1], ybr[0].length);
+    yuv.set(ybr[2], ybr[0].length + ybr[1].length);
+    return new Bitmap(wh[0], wh[1], Bitmap.YUV420P, yuv);
   }
-  UpdateContext.prototype.isSoundPlaying = function(sound) {
-    return this.audioManager.isSoundPlaying(sound);
-  }
-  UpdateContext.prototype.isSoundPlayingWithHandle = function(sound) {
-    return this.audioManager.isSoundPlayingWithHandle(sound);
-  }
-  UpdateContext.prototype.startStream = function(movie_clip, frame, data, stream_info) {
-    return this.audioManager.startStream(this.audio, movie_clip, frame, data, stream_info);
-  }
-  UpdateContext.prototype.startSound = function(sound, settings, transform, owner, avm1_object) {
-    return this.audioManager.startSound(this.audio, sound, settings, transform, owner, avm1_object);
-  }
-  UpdateContext.prototype.setSoundTransformsDirty = function() {
-    this.audioManager.setSoundTransformsDirty();
-  }
-  UpdateContext.prototype.stopSound = function(instance) {
-    this.audioManager.stopSound(this.audio, instance);
-  }
-  UpdateContext.prototype.stopSoundsWithHandle = function(sound) {
-    this.audioManager.stopSoundsWithHandle(this.audio, sound);
-  }
-  UpdateContext.prototype.stopSoundsWithDisplayObject = function(display_object) {
-    this.audioManager.stopSoundsWithDisplayObject(this.audio, display_object);
-  }
-  UpdateContext.prototype.getGlobalSoundTransform = function() {
-    return this.audioManager.globalSoundTransform;
-  }
-  UpdateContext.prototype.setGlobalSoundTransform = function(sound_transform) {
-    this.audioManager.setGlobalSoundTransform(sound_transform);
-  }
-  UpdateContext.prototype.stopAllSounds = function() {
-    this.audioManager.stopAllSounds(this.audio);
-  }
-  UpdateContext.prototype.avm_trace = function(message) {
-    this.log.avm_trace(message.replace('\r', "\n"));
-  }
-  UpdateContext.prototype.avm_warning = function(message) {
-    this.log.avm_warning(message);
-  }
-  UpdateContext.prototype.setRootMovie = function(movie) {
-    var version = movie.version;
-    var width = movie.width;
-    var height = movie.height;
-    var frameRate = movie.frameRate;
-    log.log(`Loaded SWF version ${version}, resolution ${width}x${height} @ ${frameRate} FPS`);
-    this.swf = movie;
-    this.avm1.version = version;
-    this.stage.setMovieSize(width, height);
-    this.stage.setMovie(movie);
-    var stage_domain = this.avm2.stage_domain;
-    movie.library.avm2Domain = stage_domain;
-    var root = MovieClip.playerRootMovie(null, movie);
-    root.setIsRoot(true);
-    root.postInstantiation(this, null, Instantiator.Movie, false);
-    root.setDefaultRootName(this);
-    this.stage.replaceAtDepth(this, root, 0);
-  }
-  var RenderContext = function(data) {
-    this.library = data.library;
-    this.renderer = data.renderer;
-    this.commands = data.commands;
-    this.transformStack = data.transformStack;
-    this.cacheDraws = data.cacheDraws;
-    this.isOffscreen = data.isOffscreen;
-    this.useBitmapCache = data.useBitmapCache;
-    this.stage = data.stage;
-  }
-  var Character = function(type, data) {
-    this.type = type;
+  var VByteReader = function(data) {
     this.data = data;
+    this.offest = 0;
   }
-  Object.defineProperty(Character.prototype, "displayType", {
-    get: function() {
-      switch (this.type) {
-        case Character.EditText: return "EditText";
-        case Character.Graphic: return "Graphic";
-        case Character.MovieClip: return "MovieClip";
-        case Character.Bitmap: return "Bitmap";
-        case Character.Avm1Button: return "Avm1Button";
-        case Character.Avm2Button: return "Avm2Button";
-        case Character.Font: return "Font";
-        case Character.MorphShape: return "MorphShape";
-        case Character.Text: return "Text";
-        case Character.Sound: return "Sound";
-        case Character.Video: return "Video";
-        case Character.BinaryData: return "BinaryData";
-      }
-    }
-  });
-  Character.EditText = 1;
-  Character.Graphic = 2;
-  Character.MovieClip = 3;
-  Character.Bitmap = 4;
-  Character.Avm1Button = 5;
-  Character.Avm2Button = 6;
-  Character.Font = 7;
-  Character.MorphShape = 8;
-  Character.Text = 9;
-  Character.Sound = 10;
-  Character.Video = 11;
-  Character.BinaryData = 12;
-  var CompressedBitmap = function(type, data) {
-    this.type = type;
-    this.data = data;
+  VByteReader.prototype.readByte = function() {
+    if (this.offest >= this.data.length)
+      throw new Error("Unexpected end of file");
+    return this.data[this.offest++];
   }
-  CompressedBitmap.prototype.decode = function() {
-    switch (this.type) {
-      case CompressedBitmap.Lossless:
-        return decodeDefineBitsLossless(this.data);
-      case CompressedBitmap.Jpeg:
-        return decodeDefineBitsJpeg(this.data.data, this.data.alpha);
+  VByteReader.prototype.readUint16be = function() {
+    var byte1 = this.readByte();
+    var byte2 = this.readByte();
+    return (byte1 << 8) | byte2;
+  }
+  VByteReader.prototype.readBuf = function(length) {
+    if ((this.offest + length) > this.data.length)
+      throw new Error("Unexpected end of file");
+    var result = this.data.subarray(this.offest, this.offest + length);
+    this.offest += length;
+    return result;
+  }
+  var ScreenVideoDecoder = function(version) {
+    this.version = version;
+    this.w = 0;
+    this.h = 0;
+    this.blockW = 0;
+    this.blockH = 0;
+    this.lastFrame = null;
+  }
+  ScreenVideoDecoder.prototype.preloadFrame = function(encodedFrame) {
+    var byte_input = new VByteReader(encodedFrame.data);
+    var type = byte_input.readByte() >> 4;
+    switch (type) {
+      case 1:
+        return 0;
+      case 2:
+        return 1;
+      default:
+        throw new Error("Invalid frame type: " + type);
     }
   }
-  CompressedBitmap.Lossless = 1;
-  CompressedBitmap.Jpeg = 2;
-  var Glyph = function(commands) {
-    this.shapeHandle = null;
-    this.commands = commands;
-    this.advance = 0;
-  }
-  Glyph.prototype.getShapeHandle = function(renderer) {
-    if (!this.shapeHandle) {
-      this.shapeHandle = renderer.registerShape(shapeUtils.shapeToRendererInfo(this.commands));
-    }
-    return this.shapeHandle;
-  }
-  var GlyphSourceMemory = function(glyphs, codePointToGlyph, kerningPairs) {
-    this.glyphs = glyphs;
-    this.codePointToGlyph = codePointToGlyph;
-    this.kerningPairs = kerningPairs;
-  }
-  GlyphSourceMemory.prototype.getByIndex = function(i) {
-    return this.glyphs[i];
-  }
-  GlyphSourceMemory.prototype.getByCodePoint = function(codePoint) {
-    var index = this.codePointToGlyph.get(codePoint);
-    if (index != null) return this.glyphs[index];
-    else return null;
-  }
-  var FontDescriptor = function() {
-    this.name = "";
-    this.lowercaseName = "";
-    this.isBold = false;
-    this.isItalic = false;
-  }
-  FontDescriptor.fromSwfTag = function(val, encoding) {
-    var name = ("fontNameData" in val) ? encoding.decode(val.fontNameData) : "";
-    var lowercaseName = name.toLowerCase();
-    var f = new FontDescriptor();
-    f.name = name;
-    f.lowercaseName = lowercaseName;
-    f.isBold = val.isBold;
-    f.isItalic = val.isItalic;
-    return f;
-  }
-  var FlashFont = function() {
-    this.glyphs = null;
-    this.scale = 1024;
-    this.ascent = 0;
-    this.descent = 0;
-    this.leading = 0;
-    this.hasLayout = false;
-  }
-  FlashFont.fromSwfTag = function(tag, encoding) {
-    var descriptor = FontDescriptor.fromSwfTag(tag, encoding);
-    var glyphs = tag.glyphs;
-    var layout = tag.layout;
-    var codeTables = tag.codeTables;
-    var codePointToGlyph = new Map();
-    var glyphsResult = [];
-    var kerningPairs = [];
-    var ascent = 0;
-    var descent = 0;
-    var leading = 0;
-    var hasLayout = false;
-    if (glyphs) {
-      for (var i = 0; i < glyphs.length; i++) {
-        var g = new Glyph(shapeUtils.convertWithCacheCodes(glyphs[i]));
-        glyphsResult.push(g);
-      }
-      if (codeTables) {
-        for (var i = 0; i < codeTables.length; i++) {
-          codePointToGlyph.set(codeTables[i], i)
-        }
-      }
-      if (layout) {
-        ascent = layout.ascent;
-        descent = layout.descent;
-        leading = layout.leading;
-        var advanceTable = layout.advanceTable;
-        for (var i = 0; i < advanceTable.length; i++) {
-          glyphsResult[i].advance = advanceTable[i];
-        }
-        hasLayout = true;
+  ScreenVideoDecoder.prototype.fillBlock = function(a, b, x, y, cur_w, cur_h) {
+    for (var _y = 0; _y < cur_h; _y++) {
+      for (var _x = 0; _x < cur_w; _x++) {
+        var rgbIdx = (_x + (cur_w * ((cur_h - _y) - 1))) * 3;
+        var idx = ((_x + x) + (this.w * (_y + y))) * 4;
+        a[idx] = b[rgbIdx + 2];
+        a[idx + 1] = b[rgbIdx + 1];
+        a[idx + 2] = b[rgbIdx];
+        a[idx + 3] = 255;
       }
     }
-    var f = new FlashFont();
-    f.descriptor = descriptor;
-    f.scale = (tag.version >= 3) ? 20480 : 1024;
-    f.ascent = ascent;
-    f.descent = descent;
-    f.leading = leading;
-    f.glyphs = new GlyphSourceMemory(glyphsResult, codePointToGlyph, kerningPairs);
-    f.hasLayout = hasLayout;
-    return f;
   }
-  FlashFont.prototype.getGlyphForChar = function(c) {
-    return this.glyphs.getByCodePoint(c);
+  ScreenVideoDecoder.prototype.decodeFrame = function(encodedFrame) {
+    var byte_input = new VByteReader(encodedFrame.data);
+    var isKeyframe = byte_input.readByte() >> 4 == 1;
+    if (!isKeyframe && !this.lastFrame)
+      throw new Error("Missing reference frame");
+    var hdr0 = byte_input.readUint16be();
+    var blk_w = ((hdr0 >> 12) * 16) + 16;
+    var w = hdr0 & 0xFFF;
+    var hdr1 = byte_input.readUint16be();
+    var blk_h = ((hdr1 >> 12) * 16) + 16;
+    var h = hdr1 & 0xFFF;
+    if (this.w != w || this.h != h || this.blockW != blk_w || this.blockH != blk_h) {
+      this.w = w;
+      this.h = h;
+      this.blockW = blk_w;
+      this.blockH = blk_h;
+      this.lastFrame = new Uint8Array(w * h * 4);
+    }
+    var rgba = this.lastFrame;
+    var is_intra = true;
+    for (var yc = 0; yc < this.h; yc += this.blockH) {
+      var cur_h = Math.min((this.h - yc), this.blockH);
+      for (var xc = 0; xc < this.w; xc += this.blockW) {
+        var cur_w = Math.min((this.w - xc), this.blockW);
+        var dataSize = byte_input.readUint16be();
+        if (dataSize > 0) this.fillBlock(rgba, pako.inflate(byte_input.readBuf(dataSize)), xc, (this.h - yc) - cur_h, cur_w, cur_h);
+        else is_intra = false;
+      }
+    }
+    if (is_intra != isKeyframe)
+      throw new Error("Not all blocks were updated by a supposed keyframe");
+    return new Bitmap(w, h, Bitmap.RGBA, rgba);
   }
-  FlashFont.prototype.getGlyph = function(index) {
-    return this.glyphs.getByIndex(index);
+  function crop(data, width, to_width, to_height) {
+    var height = (data.length / width) | 0;
+    if (width > to_width) {
+      var new_width = to_width;
+      var new_height = Math.min(height, to_height);
+      var _data = new Uint8Array(new_width * new_height);
+      for (var row = 0; row < new_height; row++) {
+        _data.set(data.subarray(row * width, (row * width + new_width)), row * new_width);
+      }
+      return _data;
+    } else {
+      return data.subarray(0, width * Math.min(height, to_height));
+    }
   }
-  var TextRenderSettings = function(type, gridFit, thickness, sharpness) {
-    this.type = type;
-    this.gridFit = gridFit;
-    this.thickness = thickness;
-    this.sharpness = sharpness;
+  var Vp6Decoder = function(size, withAlpha) {
+    this.width = size[0];
+    this.height = size[1];
+    this.withAlpha = withAlpha;
+    this.decoder = new AT_NIHAV_VP6.VP56Decoder(6, withAlpha, true);
+    this.support = new AT_NIHAV_VP6.NADecoderSupport();
+    this.bitreader = new AT_NIHAV_VP6.VP6BR();
+    this.initCalled = false;
+    this.lastFrame = null;
   }
-  TextRenderSettings.createNew = function() {
-    return new TextRenderSettings(TextRenderSettings.Normal, "pixel", 0, 0);
+  Vp6Decoder.prototype.preloadFrame = function(encodedFrame) {
+    var flag_index = this.withAlpha ? 3 : 0;
+    return encodedFrame.data[flag_index] & 128;
   }
-  TextRenderSettings.fromSwfTag = function(settings) {
-    return new TextRenderSettings(settings.useAdvancedRendering ? TextRenderSettings.Advanced : TextRenderSettings.Normal, settings.gridFit, settings.thickness, settings.sharpness);
+  Vp6Decoder.prototype.decodeFrame = function(encodedFrame) {
+    var videoData = encodedFrame.data;
+    if (!this.initCalled) {
+      var bool_coder = new AT_NIHAV_VP6.BoolCoder(videoData.subarray(this.withAlpha ? 3 : 0));
+      var header = this.bitreader.parseHeader(bool_coder);
+      var video_info = new AT_NIHAV_VP6.NAVideoInfo(header.disp_w * 16, header.disp_h * 16, true, this.withAlpha ? AT_NIHAV_VP6.VP_YUVA420_FORMAT : AT_NIHAV_VP6.YUV420_FORMAT);
+      this.decoder.init(this.support, video_info);
+      this.initCalled = true;
+    }
+    var decoded;
+    var frame = null;
+    decoded = this.decoder.decode_frame(this.support, videoData, this.bitreader);
+    frame = decoded[0].value;
+    var yuv = frame.get_data();
+    var wh = frame.get_dimensions(0);
+    var width = wh[0], height = wh[1];
+    var cwh = frame.get_dimensions(1);
+    var chroma_width = cwh[0], chroma_height = cwh[1];
+    var offsets = [
+      frame.get_offset(0),
+      frame.get_offset(1),
+      frame.get_offset(2)
+    ];
+    if ((width < this.width) || (height < this.height)) {
+      log.warn("A VP6 video frame is smaller than the bounds of the stream it belongs in. This is not supported.");
+    }
+    var y = yuv.subarray(offsets[0], offsets[0] + width * height);
+    var u = yuv.subarray(offsets[1], offsets[1] + chroma_width * chroma_height);
+    var v = yuv.subarray(offsets[2], offsets[2] + chroma_width * chroma_height);
+    var _y = crop(y, width, this.width, this.height);
+    var _u = crop(u, chroma_width, ((this.width + 1) / 2) | 0, ((this.height + 1) / 2) | 0);
+    var _v = crop(v, chroma_width, ((this.width + 1) / 2) | 0, ((this.height + 1) / 2) | 0);
+    width = this.width;
+    height = this.height;
+    if (this.withAlpha) {
+      var awh = frame.get_dimensions(3);
+      var alpha_width = awh[0], alpha_height = awh[1];
+      var alpha_offset = frame.get_offset(3);
+      var alpha = yuv.subarray(alpha_offset, alpha_offset + alpha_width * alpha_height);
+      var a = crop(alpha, alpha_width, this.width, this.height);
+      var yuvData = new Uint8Array(_y.length + _u.length + _v.length + a.length);
+      yuvData.set(_y, 0);
+      yuvData.set(_u, _y.length);
+      yuvData.set(_v, _y.length + _u.length);
+      yuvData.set(a, _y.length + _u.length + _v.length);
+      return new Bitmap(width, height, Bitmap.YUVA420P, yuvData);
+    } else {
+      var yuvData = new Uint8Array(_y.length + _u.length + _v.length);
+      yuvData.set(_y, 0);
+      yuvData.set(_u, _y.length);
+      yuvData.set(_v, _y.length + _u.length);
+      return new Bitmap(width, height, Bitmap.YUV420P, yuvData);
+    }
   }
-  TextRenderSettings.prototype.isAdvanced = function() {
-    return this.type == TextRenderSettings.Advanced;
+  var VideoStream = function(decoder) {
+    this.bitmap = null;
+    this.decoder = decoder;
   }
-  TextRenderSettings.Normal = 1;
-  TextRenderSettings.Advanced = 2;
-  var BinaryData = function(tag) {
-    this.data = tag.data;
+  var VideoBackend = function() {}
+  VideoBackend.prototype.registerVideoStream = function(_num_frames, size, codec, filter) {
+    var decoder;
+    switch (codec) {
+      case "none":
+        decoder = null;
+        break;
+      case "H263":
+        decoder = new H263Decoder(filter);
+        break;
+      case "ScreenVideo":
+        decoder = new ScreenVideoDecoder(false);
+        break;
+      case "Vp6":
+        decoder = new Vp6Decoder(size, false);
+        break;
+      case "Vp6WithAlpha":
+        decoder = new Vp6Decoder(size, true);
+        break;
+      default:
+        log.error("Unsupported video codec type " + codec);
+    }
+    return new VideoStream(decoder);
   }
-  BinaryData.fromSwfTag = function(tag) {
-    return new BinaryData(tag);
+  VideoBackend.prototype.preloadVideoStreamFrame = function(stream, encodedFrame) {
+    return stream.decoder.preloadFrame(encodedFrame);
   }
+  VideoBackend.prototype.decodeVideoStreamFrame = function(stream, encodedFrame, renderer) {
+    var _stream = stream;
+    var decoder = _stream.decoder;
+    var result = decoder.decodeFrame(encodedFrame);
+    var handle;
+    if (result || !stream.bitmap) {
+      if (stream.bitmap) {
+        handle = stream.bitmap;
+        renderer.updateTexture(handle, result);
+      } else {
+        handle = renderer.registerBitmap(result);
+      }    
+    } else {
+      handle = stream.bitmap;
+    }
+    stream.bitmap = handle;
+    return handle;
+  }
+
+  ////////// ./src/html //////////
+
+  ///// ./src/html/html_reader.js /////
+
   var HTMLReader = function(source) {
     this.source = source;
     this.index = 0;
@@ -17923,53 +10426,121 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }
     }
   }
-  var TextSpanFont = function() {
-    this.face = "";
-    this.size = 12;
-    this.color = [0, 0, 0, 0];
-    this.kerning = false;
-    this.letter_spacing = 0;
+
+  ///// ./src/html/text_format.js /////
+
+  function getAttribute(attribute, name) {
+    for (var i = 0; i < attribute.length; i++) {
+      var a = attribute[i];
+      if (a[0].toLowerCase() == name.toLowerCase()) {
+        return a[1];
+      }
+    }
+    return null;
   }
-  TextSpanFont.with_format = function(tf) {
-    var data = new TextSpanFont();
-    data.set_text_format(tf);
-    return data;
+  var HTML_NEWLINE = "\r";
+  function process_html_entity(src) {
+    var result_str = '';
+    var i = 0;
+    while(i < src.length) {
+      if (src[i] == "&") {
+        i++;
+        var j = "";
+        while(i < src.length) {
+          if (src[i] == ";") {
+            i++;
+            break;
+          }
+          j += src[i];
+          i++;
+        }
+        switch(j) {
+          case "amp":
+            result_str += "&";
+            break;
+          case "lt":
+            result_str += "<";
+            break;
+          case "gt":
+            result_str += ">";
+            break;
+          case "quot":
+            result_str += '"';
+            break;
+          case "apos":
+            result_str += "\'";
+            break;
+          case "nbsp":
+            result_str += "\xA0";
+            break;
+        }
+      }
+      result_str += src[i];
+      i++;
+    }
+    return result_str;
   }
-  TextSpanFont.prototype.set_text_format = function(tf) {
-    var font = tf.font;
-    var size = tf.size;
-    var color = tf.color;
-    var kerning = tf.kerning;
-    var letter_spacing = tf.letterSpacing;
-    if (font != null) {
-      
-    }
-    if (size != null) {
-      this.size = size;
-    }
-    if (color != null) {
-      this.color = color;
-    }
-    if (kerning != null) {
-      this.kerning = kerning;
-    }
-    if (letter_spacing != null) {
-      this.letter_spacing = letter_spacing;
-    }
+  var TextFormat = function() {
+    this.font = null;
+    this.size = null;
+    this.color = null;
+    this.align = null;
+    this.bold = null;
+    this.italic = null;
+    this.underline = null;
+    this.leftMargin = null;
+    this.rightMargin = null;
+    this.indent = null;
+    this.blockIndent = null;
+    this.kerning = null;
+    this.leading = null;
+    this.letterSpacing = null;
+    this.tabStops = null;
+    this.bullet = null;
+    this.url = null;
+    this.target = null;
+    this.display = null;
   }
-  TextSpanFont.prototype.clone = function() {
-    var c = new TextSpanFont();
-    c.face = this.face;
+  TextFormat.fromSwfTag = function(movie, tag) {
+    var tf = new TextFormat();
+    var layout = tag.layout;
+    if ("fontID" in tag) {
+    }
+    if ("fontHeight" in tag) {
+      tf.size = tag.fontHeight;
+    }
+    if ("textColor" in tag) {
+      tf.color = tag.textColor.slice(0);
+    }
+    if (layout) {
+      tf.leftMargin = layout.leftMargin;
+      tf.rightMargin = layout.rightMargin;
+      tf.indent = layout.indent;
+      tf.leading = layout.leading;
+    }
+    return tf;
+  }
+  TextFormat.prototype.clone = function() {
+    var c = new TextFormat();
+    c.font = this.font;
     c.size = this.size;
     c.color = this.color.slice(0);
+    c.align = this.align;
+    c.bold = this.bold;
+    c.italic = this.italic;
+    c.underline = this.underline;
+    c.leftMargin = this.leftMargin;
+    c.rightMargin = this.rightMargin;
+    c.indent = this.indent;
+    c.blockIndent = this.blockIndent;
     c.kerning = this.kerning;
-    c.letter_spacing = this.letter_spacing;
+    c.leading = this.leading;
+    c.letterSpacing = this.letterSpacing;
+    c.tabStops = this.tabStops;
+    c.bullet = this.bullet;
+    c.url = this.url;
+    c.target = this.target;
     return c;
-  }
-  var TextSpanStyle = function() {
-    this.bold = false;
-    this.italic = false;
-    this.underline = false;
   }
   var TextSpan = function() {
     this.span_length = 0;
@@ -18052,119 +10623,54 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     this.font.set_text_format(tf);
   }
-  var TextFormat = function() {
-    this.font = null;
-    this.size = null;
-    this.color = null;
-    this.align = null;
-    this.bold = null;
-    this.italic = null;
-    this.underline = null;
-    this.leftMargin = null;
-    this.rightMargin = null;
-    this.indent = null;
-    this.blockIndent = null;
-    this.kerning = null;
-    this.leading = null;
-    this.letterSpacing = null;
-    this.tabStops = null;
-    this.bullet = null;
-    this.url = null;
-    this.target = null;
-    this.display = null;
+  var TextSpanFont = function() {
+    this.face = "";
+    this.size = 12;
+    this.color = [0, 0, 0, 0];
+    this.kerning = false;
+    this.letter_spacing = 0;
   }
-  TextFormat.fromSwfTag = function(movie, tag) {
-    var tf = new TextFormat();
-    var layout = tag.layout;
-    if ("fontID" in tag) {
-    }
-    if ("fontHeight" in tag) {
-      tf.size = tag.fontHeight;
-    }
-    if ("textColor" in tag) {
-      tf.color = tag.textColor.slice(0);
-    }
-    if (layout) {
-      tf.leftMargin = layout.leftMargin;
-      tf.rightMargin = layout.rightMargin;
-      tf.indent = layout.indent;
-      tf.leading = layout.leading;
-    }
-    return tf;
+  TextSpanFont.with_format = function(tf) {
+    var data = new TextSpanFont();
+    data.set_text_format(tf);
+    return data;
   }
-  TextFormat.prototype.clone = function() {
-    var c = new TextFormat();
-    c.font = this.font;
+  TextSpanFont.prototype.set_text_format = function(tf) {
+    var font = tf.font;
+    var size = tf.size;
+    var color = tf.color;
+    var kerning = tf.kerning;
+    var letter_spacing = tf.letterSpacing;
+    if (font != null) {
+      
+    }
+    if (size != null) {
+      this.size = size;
+    }
+    if (color != null) {
+      this.color = color;
+    }
+    if (kerning != null) {
+      this.kerning = kerning;
+    }
+    if (letter_spacing != null) {
+      this.letter_spacing = letter_spacing;
+    }
+  }
+  TextSpanFont.prototype.clone = function() {
+    var c = new TextSpanFont();
+    c.face = this.face;
     c.size = this.size;
     c.color = this.color.slice(0);
-    c.align = this.align;
-    c.bold = this.bold;
-    c.italic = this.italic;
-    c.underline = this.underline;
-    c.leftMargin = this.leftMargin;
-    c.rightMargin = this.rightMargin;
-    c.indent = this.indent;
-    c.blockIndent = this.blockIndent;
     c.kerning = this.kerning;
-    c.leading = this.leading;
-    c.letterSpacing = this.letterSpacing;
-    c.tabStops = this.tabStops;
-    c.bullet = this.bullet;
-    c.url = this.url;
-    c.target = this.target;
+    c.letter_spacing = this.letter_spacing;
     return c;
   }
-  function getAttribute(attribute, name) {
-    for (var i = 0; i < attribute.length; i++) {
-      var a = attribute[i];
-      if (a[0].toLowerCase() == name.toLowerCase()) {
-        return a[1];
-      }
-    }
-    return null;
+  var TextSpanStyle = function() {
+    this.bold = false;
+    this.italic = false;
+    this.underline = false;
   }
-  function process_html_entity(src) {
-    var result_str = '';
-    var i = 0;
-    while(i < src.length) {
-      if (src[i] == "&") {
-        i++;
-        var j = "";
-        while(i < src.length) {
-          if (src[i] == ";") {
-            i++;
-            break;
-          }
-          j += src[i];
-          i++;
-        }
-        switch(j) {
-          case "amp":
-            result_str += "&";
-            break;
-          case "lt":
-            result_str += "<";
-            break;
-          case "gt":
-            result_str += ">";
-            break;
-          case "quot":
-            result_str += '"';
-            break;
-          case "apos":
-            result_str += "\'";
-            break;
-          case "nbsp":
-            result_str += "\xA0";
-            break;
-        }
-      }
-      result_str += src[i];
-      i++;
-    }
-    return result_str;
-  }
-  var HTML_NEWLINE = "\r";
   var FormatSpans = function() {
     this.text = "";
     this.displayedText = "";
@@ -18429,13 +10935,357 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   FormatSpans.prototype.normalize = function() {
     
   }
-  var SwfMovie = function(data, header, movieInfo, fileAttributes, encoding) {
+
+  ///// ./src/context.js /////
+
+  var UpdateContext = function(data) {
+    this.player = data.player;
+    this.renderer = data.renderer;
+    this.library = data.library;
+    this.audio = data.audio;
+    this.audioManager = data.audioManager;
+    this.avm1 = data.avm1;
+    this.avm2 = data.avm2;
+    this.input = data.input;
+    this.ui = data.ui;
+    this.log = data.log;
+    this.video = data.video;
+    this.stage = data.stage;
+    this.actionQueue = data.actionQueue;
+    this.timers = data.timers;
+    this.mousePosition = data.mousePosition;
+    this.unbound_text_fields = data.unbound_text_fields;
+    this.framePhase = data.framePhase;
+    this.updateStart = data.updateStart;
+  }
+  Object.defineProperties(UpdateContext.prototype, {
+    "startTime": {
+      get: function() {
+        return this.player.startTime;
+      }
+    },
+    "currentContextMenu": {
+      get: function() {
+        return this.player.currentContextMenu;
+      },
+      set: function(val) {
+        this.player.currentContextMenu = val;
+      },
+    },
+    "instanceCounter": {
+      get: function() {
+        return this.player.instanceCounter;
+      },
+      set: function(val) {
+        this.player.instanceCounter = val;
+      },
+    },
+    "swf": {
+      get: function() {
+        return this.player.swf;
+      },
+      set: function(val) {
+        this.player.swf = val;
+      },
+    },
+    "needsRender": {
+      get: function() {
+        return this.player.needsRender;
+      },
+      set: function(val) {
+        this.player.needsRender = val;
+      },
+    }
+  });
+  UpdateContext.prototype.getDragObject = function() {
+    return this.player.dragObject;
+  }
+  UpdateContext.prototype.setDragObject = function(dragObject) {
+    this.player.dragObject = dragObject;
+  }
+  UpdateContext.prototype.isSoundPlaying = function(sound) {
+    return this.audioManager.isSoundPlaying(sound);
+  }
+  UpdateContext.prototype.isSoundPlayingWithHandle = function(sound) {
+    return this.audioManager.isSoundPlayingWithHandle(sound);
+  }
+  UpdateContext.prototype.startStream = function(movie_clip, frame, data, stream_info) {
+    return this.audioManager.startStream(this.audio, movie_clip, frame, data, stream_info);
+  }
+  UpdateContext.prototype.startSound = function(sound, settings, transform, owner, avm1_object) {
+    return this.audioManager.startSound(this.audio, sound, settings, transform, owner, avm1_object);
+  }
+  UpdateContext.prototype.setSoundTransformsDirty = function() {
+    this.audioManager.setSoundTransformsDirty();
+  }
+  UpdateContext.prototype.stopSound = function(instance) {
+    this.audioManager.stopSound(this.audio, instance);
+  }
+  UpdateContext.prototype.stopSoundsWithHandle = function(sound) {
+    this.audioManager.stopSoundsWithHandle(this.audio, sound);
+  }
+  UpdateContext.prototype.stopSoundsWithDisplayObject = function(display_object) {
+    this.audioManager.stopSoundsWithDisplayObject(this.audio, display_object);
+  }
+  UpdateContext.prototype.getGlobalSoundTransform = function() {
+    return this.audioManager.globalSoundTransform;
+  }
+  UpdateContext.prototype.setGlobalSoundTransform = function(sound_transform) {
+    this.audioManager.setGlobalSoundTransform(sound_transform);
+  }
+  UpdateContext.prototype.stopAllSounds = function() {
+    this.audioManager.stopAllSounds(this.audio);
+  }
+  UpdateContext.prototype.avm_trace = function(message) {
+    this.log.avm_trace(message.replace('\r', "\n"));
+  }
+  UpdateContext.prototype.avm_warning = function(message) {
+    this.log.avm_warning(message);
+  }
+  UpdateContext.prototype.setRootMovie = function(movie) {
+    var version = movie.version;
+    var width = movie.width;
+    var height = movie.height;
+    var frameRate = movie.frameRate;
+    log.log(`Loaded SWF version ${version}, resolution ${width}x${height} @ ${frameRate} FPS`);
+    this.swf = movie;
+    this.avm1.version = version;
+    this.stage.setMovieSize(width, height);
+    this.stage.setMovie(movie);
+    var stage_domain = this.avm2.stage_domain;
+    movie.library.avm2Domain = stage_domain;
+    var root = MovieClip.playerRootMovie(null, movie);
+    root.setIsRoot(true);
+    root.postInstantiation(this, null, Instantiator.Movie, false);
+    root.setDefaultRootName(this);
+    this.stage.replaceAtDepth(this, root, 0);
+  }
+  var RenderContext = function(data) {
+    this.library = data.library;
+    this.renderer = data.renderer;
+    this.commands = data.commands;
+    this.transformStack = data.transformStack;
+    this.cacheDraws = data.cacheDraws;
+    this.isOffscreen = data.isOffscreen;
+    this.useBitmapCache = data.useBitmapCache;
+    this.stage = data.stage;
+  }
+  var ActionQueue = function() {
+    this.actionQueue = [[], [], []];
+  }
+  ActionQueue.priority = function(action) {
+    var type = action.type;
+    switch(type) {
+      case "initialize": return 2;
+      case "construct": return 1;
+      default: return 0;
+    }
+  }
+  ActionQueue.prototype.queueAction = function(clip, action, isUnload) {
+    var _action = {};
+    _action.clip = clip;
+    var priority = ActionQueue.priority(action);
+    _action.action = action;
+    _action.isUnload = isUnload;
+    this.actionQueue[priority].splice(0, 0, _action);
+  }
+  ActionQueue.prototype.popAction = function() {
+    for (var i = 2; i >= 0; i--) {
+      var a = this.actionQueue[i];
+      if (a.length > 0) {
+        return a.pop();
+      }
+    }
+    return null;
+  }
+
+  ///// ./src/character.js /////
+
+  var Character = function(type, data) {
+    this.type = type;
+    this.data = data;
+  }
+  Object.defineProperty(Character.prototype, "displayType", {
+    get: function() {
+      switch (this.type) {
+        case Character.EditText: return "EditText";
+        case Character.Graphic: return "Graphic";
+        case Character.MovieClip: return "MovieClip";
+        case Character.Bitmap: return "Bitmap";
+        case Character.Avm1Button: return "Avm1Button";
+        case Character.Avm2Button: return "Avm2Button";
+        case Character.Font: return "Font";
+        case Character.MorphShape: return "MorphShape";
+        case Character.Text: return "Text";
+        case Character.Sound: return "Sound";
+        case Character.Video: return "Video";
+        case Character.BinaryData: return "BinaryData";
+      }
+    }
+  });
+  Character.EditText = 1;
+  Character.Graphic = 2;
+  Character.MovieClip = 3;
+  Character.Bitmap = 4;
+  Character.Avm1Button = 5;
+  Character.Avm2Button = 6;
+  Character.Font = 7;
+  Character.MorphShape = 8;
+  Character.Text = 9;
+  Character.Sound = 10;
+  Character.Video = 11;
+  Character.BinaryData = 12;
+  var CompressedBitmap = function(type, data) {
+    this.type = type;
+    this.data = data;
+  }
+  CompressedBitmap.Lossless = 1;
+  CompressedBitmap.Jpeg = 2;
+  CompressedBitmap.prototype.decode = function() {
+    switch (this.type) {
+      case CompressedBitmap.Lossless:
+        return decodeDefineBitsLossless(this.data);
+      case CompressedBitmap.Jpeg:
+        return decodeDefineBitsJpeg(this.data.data, this.data.alpha);
+    }
+  }
+
+  ///// ./src/font.js /////
+
+  var Glyph = function(commands) {
+    this.shapeHandle = null;
+    this.commands = commands;
+    this.advance = 0;
+  }
+  Glyph.prototype.getShapeHandle = function(renderer) {
+    if (!this.shapeHandle) {
+      this.shapeHandle = renderer.registerShape(shapeUtils.shapeToRendererInfo(this.commands));
+    }
+    return this.shapeHandle;
+  }
+  var GlyphSourceMemory = function(glyphs, codePointToGlyph, kerningPairs) {
+    this.glyphs = glyphs;
+    this.codePointToGlyph = codePointToGlyph;
+    this.kerningPairs = kerningPairs;
+  }
+  GlyphSourceMemory.prototype.getByIndex = function(i) {
+    return this.glyphs[i];
+  }
+  GlyphSourceMemory.prototype.getByCodePoint = function(codePoint) {
+    var index = this.codePointToGlyph.get(codePoint);
+    if (index != null) return this.glyphs[index];
+    else return null;
+  }
+  var FontDescriptor = function() {
+    this.name = "";
+    this.lowercaseName = "";
+    this.isBold = false;
+    this.isItalic = false;
+  }
+  FontDescriptor.fromSwfTag = function(val, encoding) {
+    var name = ("fontNameData" in val) ? encoding.decode(val.fontNameData) : "";
+    var lowercaseName = name.toLowerCase();
+    var f = new FontDescriptor();
+    f.name = name;
+    f.lowercaseName = lowercaseName;
+    f.isBold = val.isBold;
+    f.isItalic = val.isItalic;
+    return f;
+  }
+  var FlashFont = function() {
+    this.glyphs = null;
+    this.scale = 1024;
+    this.ascent = 0;
+    this.descent = 0;
+    this.leading = 0;
+    this.hasLayout = false;
+  }
+  FlashFont.fromSwfTag = function(tag, encoding) {
+    var descriptor = FontDescriptor.fromSwfTag(tag, encoding);
+    var glyphs = tag.glyphs;
+    var layout = tag.layout;
+    var codeTables = tag.codeTables;
+    var codePointToGlyph = new Map();
+    var glyphsResult = [];
+    var kerningPairs = [];
+    var ascent = 0;
+    var descent = 0;
+    var leading = 0;
+    var hasLayout = false;
+    if (glyphs) {
+      for (var i = 0; i < glyphs.length; i++) {
+        var g = new Glyph(shapeUtils.convertWithCacheCodes(glyphs[i]));
+        glyphsResult.push(g);
+      }
+      if (codeTables) {
+        for (var i = 0; i < codeTables.length; i++) {
+          codePointToGlyph.set(codeTables[i], i)
+        }
+      }
+      if (layout) {
+        ascent = layout.ascent;
+        descent = layout.descent;
+        leading = layout.leading;
+        var advanceTable = layout.advanceTable;
+        for (var i = 0; i < advanceTable.length; i++) {
+          glyphsResult[i].advance = advanceTable[i];
+        }
+        hasLayout = true;
+      }
+    }
+    var f = new FlashFont();
+    f.descriptor = descriptor;
+    f.scale = (tag.version >= 3) ? 20480 : 1024;
+    f.ascent = ascent;
+    f.descent = descent;
+    f.leading = leading;
+    f.glyphs = new GlyphSourceMemory(glyphsResult, codePointToGlyph, kerningPairs);
+    f.hasLayout = hasLayout;
+    return f;
+  }
+  FlashFont.prototype.getGlyphForChar = function(c) {
+    return this.glyphs.getByCodePoint(c);
+  }
+  FlashFont.prototype.getGlyph = function(index) {
+    return this.glyphs.getByIndex(index);
+  }
+  var TextRenderSettings = function(type, gridFit, thickness, sharpness) {
+    this.type = type;
+    this.gridFit = gridFit;
+    this.thickness = thickness;
+    this.sharpness = sharpness;
+  }
+  TextRenderSettings.createNew = function() {
+    return new TextRenderSettings(TextRenderSettings.Normal, "pixel", 0, 0);
+  }
+  TextRenderSettings.fromSwfTag = function(settings) {
+    return new TextRenderSettings(settings.useAdvancedRendering ? TextRenderSettings.Advanced : TextRenderSettings.Normal, settings.gridFit, settings.thickness, settings.sharpness);
+  }
+  TextRenderSettings.prototype.isAdvanced = function() {
+    return this.type == TextRenderSettings.Advanced;
+  }
+  TextRenderSettings.Normal = 1;
+  TextRenderSettings.Advanced = 2;
+
+  ///// ./src/binary_data.js /////
+
+  var BinaryData = function(tag) {
+    this.data = tag.data;
+  }
+  BinaryData.fromSwfTag = function(tag) {
+    return new BinaryData(tag);
+  }
+
+  ///// ./src/tag_utils.js /////
+
+  var SwfMovie = function(data, header, movieInfo, fileAttributes, encoding, url) {
     this.isMovie = true;
     this.data = data;
     this.header = header;
     this.movieInfo = movieInfo;
     this.encoding = encoding;
-    this.url = "pinkfie/movie.swf";
+    this.url = url;
+    this.loader_url = null;
     this.parameters = [];
     this.attributes = {
       useDirectBlit: !!fileAttributes.useDirectBlit,
@@ -18450,19 +11300,19 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var headerMovie = {
       bounds: {xMin: 0, yMin: 0, xMax: 0, yMax: 0},
       frameRate: 1,
-      numFrames: 0,
+      numFrames: 0
     };
     var header = {
       compression: "",
       version: swf_version,
-      uncompressedLength: 0,
+      uncompressedLength: 0
     };
-    return new SwfMovie(new Uint8Array(0), header, headerMovie, {}, AT_UTF_8);
+    return new SwfMovie(new Uint8Array(0), header, headerMovie, {}, AT_UTF_8, "file:///");
   }
-  SwfMovie.from = function(result) {
-    var version = result.header.version;
-    var movie = new SwfMovie(result.data, result.header, result.movieInfo, result.fileAttributes, SwfEncoding.encodingForVersion(version));
-    return movie;
+  SwfMovie.fromData = function(data, url, loader_url, load_bytes_info) {
+    var swfBuf = SwfInput.decompressSwf(data);
+    var version = swfBuf.header.version;
+    return new SwfMovie(swfBuf.data, swfBuf.header, swfBuf.movieInfo, swfBuf.fileAttributes, SwfEncoding.encodingForVersion(version), url);
   }
   Object.defineProperties(SwfMovie.prototype, {
     version: {
@@ -18504,16 +11354,17 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   SwfMovie.prototype.getStageSize = function() {
     return this.movieInfo.bounds;
   }
-  var SwfSlice = function(movie, start, end) {
-    this.movie = movie;
+  var SwfSlice = function(entire_data, swf_version, start, end) {
+    this.entire_data = entire_data;
+    this.swf_version = swf_version;
     this.start = start;
     this.end = end;
   }
   SwfSlice.from = function(movie) {
-    return new SwfSlice(movie, 0, movie.data.length);
+    return new SwfSlice(movie.data, movie.version, 0, movie.data.length);
   }
   SwfSlice.empty = function(movie) {
-    return new SwfSlice(movie, 0, 0);
+    return new SwfSlice(movie.data, movie.version, 0, 0);
   }
   Object.defineProperties(SwfSlice.prototype, {
     length: {
@@ -18522,309 +11373,67 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }
     }
   });
+  SwfSlice.prototype.clone = function() {
+    return new SwfSlice(this.entire_data, this.swf_version, this.start, this.end);
+  }
   SwfSlice.prototype.copyEmpty = function() {
-    return SwfSlice.empty(this.movie);
+    return new SwfSlice(this.entire_data, this.swf_version, 0, 0);
   }
-  SwfSlice.prototype.getData = function() {
-    return this.movie.data.subarray(this.start, this.end);
-  }
-  SwfSlice.prototype.readFrom = function(from) {
-    var b = this.getData();
-    var r = new SwfInput(b, this.movie.version);
-    r.byteStream.byte_offset = from;
-    return r;
-  }
-  SwfSlice.prototype.toStartAndEnd = function(start, end) {
-    var new_start = this.start + start;
-    var new_end = this.start + end;
-    return new SwfSlice(this.movie, new_start, new_end);
-  }
-  SwfSlice.prototype.resizeToReader = function(reader, size) {
-    var outer_offset = (reader.byteStream.data.byteOffset + reader.byteStream.byte_offset) - this.movie.data.byteOffset;
-    var new_start = outer_offset;
-    var new_end = outer_offset + size;
-    var len = this.movie.data.length;
-    if (new_start < len && new_end < len) {
-      return new SwfSlice(this.movie, new_start, new_end);
+  SwfSlice.prototype.toSubslice = function(slice) {
+    var movieData = this.entire_data;
+    var self_pval = movieData.byteOffset;
+    var slice_pval = slice.byteOffset;
+    if ((self_pval + this.start) <= slice_pval && slice_pval < (self_pval + this.end)) {
+      return new SwfSlice(this.entire_data, this.swf_version, slice_pval - self_pval, (slice_pval - self_pval) + slice.length);
     } else {
       return this.copyEmpty();
     }
   }
   SwfSlice.prototype.toUnboundedSubslice = function(slice) {
-    var movieData = this.movie.data;
+    var movieData = this.entire_data;
     var self_pval = movieData.byteOffset;
     var self_len = movieData.length;
     var slice_pval = slice.byteOffset;
     if (self_pval <= slice_pval && slice_pval < (self_pval + self_len)) {
-      return new SwfSlice(this.movie, slice_pval - self_pval, (slice_pval - self_pval) + slice.length);
+      return new SwfSlice(this.entire_data, this.swf_version, slice_pval - self_pval, (slice_pval - self_pval) + slice.length);
     } else {
       return this.copyEmpty();
     }
   }
+  SwfSlice.prototype.resizeToReader = function(reader) {
+    return this.toSubslice(reader.byteStream.data.subarray(reader.byteStream.byte_offset));
+  }
+  SwfSlice.prototype.getData = function() {
+    return this.entire_data.subarray(this.start, this.end);
+  }
   SwfSlice.prototype.isEmpty = function() {
     return this.end == this.start;
+  }
+  SwfSlice.prototype.readFrom = function(from) {
+    var b = this.getData();
+    var r = new SwfInput(b, this.swf_version);
+    r.byteStream.byte_offset = from;
+    return r;
   }
   function decode_tags(reader, tag_callback) {
     while (true) {
       if (reader.isEmpty()) break;
       var t = reader.parseTagCodeLength();
       var startO = reader.byteStream.byte_offset;
-      var c = tag_callback(reader, t.tagcode, t.length);
-      var s = startO + t.length;
-      reader.byteStream.setOffset(s, 0);
+      var endO = startO + t.length;
+      var rdata = reader.byteStream.data;
+      reader.byteStream.setOffset(0, 0);
+      reader.byteStream.data = rdata.subarray(startO, endO);
+      var c = tag_callback(reader, t.tagcode);
+      reader.byteStream.data = rdata;
+      reader.byteStream.setOffset(endO, 0);
       if (c) break;
     }
     return true;
   }
-  var H263Decoder = function(deblocking) {
-    this.state = new AT_H263.State({
-      sorensonSpark: true,
-      useScalabilityMode: false
-    });
-    this.deblocking = deblocking;
-  }
-  H263Decoder.prototype.preloadFrame = function(encodedFrame) {
-    var reader = new AT_H263.Reader(encodedFrame.data);
-    var picture = this.state.parsePicture(reader, null);
-    switch (picture.picture_type.getType()) {
-      case "IFrame":
-        return false;
-      case "PFrame":
-      case "DisposablePFrame":
-        return true;
-      default:
-        throw new Error("Invalid picture type code: " + picture.picture_type.type);
-    }
-  }
-  H263Decoder.prototype.decodeFrame = function(encodedFrame) {
-    var reader = new AT_H263.Reader(encodedFrame.data);
-    this.state.decodeNextPicture(reader);
-    var picture = this.state.getLastPicture();
-    var ybr = picture.as_yuv();
-    var wh = picture.format.intoWidthAndHeight();
-    var yuv = new Uint8Array(ybr[0].length + ybr[1].length + ybr[2].length);
-    yuv.set(ybr[0], 0);
-    yuv.set(ybr[1], ybr[0].length);
-    yuv.set(ybr[2], ybr[0].length + ybr[1].length);
-    return new Bitmap(wh[0], wh[1], Bitmap.YUV420P, yuv);
-  }
-  var VByteReader = function(data) {
-    this.data = data;
-    this.offest = 0;
-  }
-  VByteReader.prototype.readByte = function() {
-    if (this.offest >= this.data.length)
-      throw new Error("Unexpected end of file");
-    return this.data[this.offest++];
-  }
-  VByteReader.prototype.readUint16be = function() {
-    var byte1 = this.readByte();
-    var byte2 = this.readByte();
-    return (byte1 << 8) | byte2;
-  }
-  VByteReader.prototype.readBuf = function(length) {
-    if ((this.offest + length) > this.data.length)
-      throw new Error("Unexpected end of file");
-    var result = this.data.subarray(this.offest, this.offest + length);
-    this.offest += length;
-    return result;
-  }
-  var ScreenVideoDecoder = function(version) {
-    this.version = version;
-    this.w = 0;
-    this.h = 0;
-    this.blockW = 0;
-    this.blockH = 0;
-    this.lastFrame = null;
-  }
-  ScreenVideoDecoder.prototype.preloadFrame = function(encodedFrame) {
-    var byte_input = new VByteReader(encodedFrame.data);
-    var type = byte_input.readByte() >> 4;
-    switch (type) {
-      case 1:
-        return 0;
-      case 2:
-        return 1;
-      default:
-        throw new Error("Invalid frame type: " + type);
-    }
-  }
-  ScreenVideoDecoder.prototype.fillBlock = function(a, b, x, y, cur_w, cur_h) {
-    for (var _y = 0; _y < cur_h; _y++) {
-      for (var _x = 0; _x < cur_w; _x++) {
-        var rgbIdx = (_x + (cur_w * ((cur_h - _y) - 1))) * 3;
-        var idx = ((_x + x) + (this.w * (_y + y))) * 4;
-        a[idx] = b[rgbIdx + 2];
-        a[idx + 1] = b[rgbIdx + 1];
-        a[idx + 2] = b[rgbIdx];
-        a[idx + 3] = 255;
-      }
-    }
-  }
-  ScreenVideoDecoder.prototype.decodeFrame = function(encodedFrame) {
-    var byte_input = new VByteReader(encodedFrame.data);
-    var isKeyframe = byte_input.readByte() >> 4 == 1;
-    if (!isKeyframe && !this.lastFrame)
-      throw new Error("Missing reference frame");
-    var hdr0 = byte_input.readUint16be();
-    var blk_w = ((hdr0 >> 12) * 16) + 16;
-    var w = hdr0 & 0xFFF;
-    var hdr1 = byte_input.readUint16be();
-    var blk_h = ((hdr1 >> 12) * 16) + 16;
-    var h = hdr1 & 0xFFF;
-    if (this.w != w || this.h != h || this.blockW != blk_w || this.blockH != blk_h) {
-      this.w = w;
-      this.h = h;
-      this.blockW = blk_w;
-      this.blockH = blk_h;
-      this.lastFrame = new Uint8Array(w * h * 4);
-    }
-    var rgba = this.lastFrame;
-    var is_intra = true;
-    for (var yc = 0; yc < this.h; yc += this.blockH) {
-      var cur_h = Math.min((this.h - yc), this.blockH);
-      for (var xc = 0; xc < this.w; xc += this.blockW) {
-        var cur_w = Math.min((this.w - xc), this.blockW);
-        var dataSize = byte_input.readUint16be();
-        if (dataSize > 0) this.fillBlock(rgba, pako.inflate(byte_input.readBuf(dataSize)), xc, (this.h - yc) - cur_h, cur_w, cur_h);
-        else is_intra = false;
-      }
-    }
-    if (is_intra != isKeyframe)
-      throw new Error("Not all blocks were updated by a supposed keyframe");
-    return new Bitmap(w, h, Bitmap.RGBA, rgba);
-  }
-  function crop(data, width, to_width, to_height) {
-    var height = (data.length / width) | 0;
-    if (width > to_width) {
-      var new_width = to_width;
-      var new_height = Math.min(height, to_height);
-      var _data = new Uint8Array(new_width * new_height);
-      for (var row = 0; row < new_height; row++) {
-        _data.set(data.subarray(row * width, (row * width + new_width)), row * new_width);
-      }
-      return _data;
-    } else {
-      return data.subarray(0, width * Math.min(height, to_height));
-    }
-  }
-  var Vp6Decoder = function(size, withAlpha) {
-    this.width = size[0];
-    this.height = size[1];
-    this.withAlpha = withAlpha;
-    this.decoder = new AT_NIHAV_VP6.VP56Decoder(6, withAlpha, true);
-    this.support = new AT_NIHAV_VP6.NADecoderSupport();
-    this.bitreader = new AT_NIHAV_VP6.VP6BR();
-    this.initCalled = false;
-    this.lastFrame = null;
-  }
-  Vp6Decoder.prototype.preloadFrame = function(encodedFrame) {
-    var flag_index = this.withAlpha ? 3 : 0;
-    return encodedFrame.data[flag_index] & 128;
-  }
-  Vp6Decoder.prototype.decodeFrame = function(encodedFrame) {
-    var videoData = encodedFrame.data;
-    if (!this.initCalled) {
-      var bool_coder = new AT_NIHAV_VP6.BoolCoder(videoData.subarray(this.withAlpha ? 3 : 0));
-      var header = this.bitreader.parseHeader(bool_coder);
-      var video_info = new AT_NIHAV_VP6.NAVideoInfo(header.disp_w * 16, header.disp_h * 16, true, this.withAlpha ? AT_NIHAV_VP6.VP_YUVA420_FORMAT : AT_NIHAV_VP6.YUV420_FORMAT);
-      this.decoder.init(this.support, video_info);
-      this.initCalled = true;
-    }
-    var decoded;
-    var frame = null;
-    decoded = this.decoder.decode_frame(this.support, videoData, this.bitreader);
-    frame = decoded[0].value;
-    var yuv = frame.get_data();
-    var wh = frame.get_dimensions(0);
-    var width = wh[0], height = wh[1];
-    var cwh = frame.get_dimensions(1);
-    var chroma_width = cwh[0], chroma_height = cwh[1];
-    var offsets = [
-      frame.get_offset(0),
-      frame.get_offset(1),
-      frame.get_offset(2)
-    ];
-    if ((width < this.width) || (height < this.height)) {
-      log.warn("A VP6 video frame is smaller than the bounds of the stream it belongs in. This is not supported.");
-    }
-    var y = yuv.subarray(offsets[0], offsets[0] + width * height);
-    var u = yuv.subarray(offsets[1], offsets[1] + chroma_width * chroma_height);
-    var v = yuv.subarray(offsets[2], offsets[2] + chroma_width * chroma_height);
-    var _y = crop(y, width, this.width, this.height);
-    var _u = crop(u, chroma_width, ((this.width + 1) / 2) | 0, ((this.height + 1) / 2) | 0);
-    var _v = crop(v, chroma_width, ((this.width + 1) / 2) | 0, ((this.height + 1) / 2) | 0);
-    width = this.width;
-    height = this.height;
-    if (this.withAlpha) {
-      var awh = frame.get_dimensions(3);
-      var alpha_width = awh[0], alpha_height = awh[1];
-      var alpha_offset = frame.get_offset(3);
-      var alpha = yuv.subarray(alpha_offset, alpha_offset + alpha_width * alpha_height);
-      var a = crop(alpha, alpha_width, this.width, this.height);
-      var yuvData = new Uint8Array(_y.length + _u.length + _v.length + a.length);
-      yuvData.set(_y, 0);
-      yuvData.set(_u, _y.length);
-      yuvData.set(_v, _y.length + _u.length);
-      yuvData.set(a, _y.length + _u.length + _v.length);
-      return new Bitmap(width, height, Bitmap.YUVA420P, yuvData);
-    } else {
-      var yuvData = new Uint8Array(_y.length + _u.length + _v.length);
-      yuvData.set(_y, 0);
-      yuvData.set(_u, _y.length);
-      yuvData.set(_v, _y.length + _u.length);
-      return new Bitmap(width, height, Bitmap.YUV420P, yuvData);
-    }
-  }
-  var VideoStream = function(decoder) {
-    this.bitmap = null;
-    this.decoder = decoder;
-  }
-  var VideoBackend = function() {}
-  VideoBackend.prototype.registerVideoStream = function(_num_frames, size, codec, filter) {
-    var decoder;
-    switch (codec) {
-      case "none":
-        decoder = null;
-        break;
-      case "H263":
-        decoder = new H263Decoder(filter);
-        break;
-      case "ScreenVideo":
-        decoder = new ScreenVideoDecoder(false);
-        break;
-      case "Vp6":
-        decoder = new Vp6Decoder(size, false);
-        break;
-      case "Vp6WithAlpha":
-        decoder = new Vp6Decoder(size, true);
-        break;
-      default:
-        log.error("Unsupported video codec type " + codec);
-    }
-    return new VideoStream(decoder);
-  }
-  VideoBackend.prototype.preloadVideoStreamFrame = function(stream, encodedFrame) {
-    return stream.decoder.preloadFrame(encodedFrame);
-  }
-  VideoBackend.prototype.decodeVideoStreamFrame = function(stream, encodedFrame, renderer) {
-    var _stream = stream;
-    var decoder = _stream.decoder;
-    var result = decoder.decodeFrame(encodedFrame);
-    var handle;
-    if (result || !stream.bitmap) {
-      if (stream.bitmap) {
-        handle = stream.bitmap;
-        renderer.updateTexture(handle, result);
-      } else {
-        handle = renderer.registerBitmap(result);
-      }    
-    } else {
-      handle = stream.bitmap;
-    }
-    stream.bitmap = handle;
-    return handle;
-  }
+
+  ///// ./src/library.js /////
+
   var MovieLibrary = function(swf) {
     this.swf = swf;
     this.characters = [];
@@ -18833,17 +11442,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.jpegTables = null;
     this.fonts = null;
     this.avm2Domain = null;
-  }
-  MovieLibrary.prototype.characterById = function(id) {
-    return this.characters[id];
-  }
-  MovieLibrary.prototype.characterByExportName = function(exportName) {
-    var g = this.exportCharacters.get(exportName, false);
-    if (g != null) {
-      return [g, this.characters[g]];
-    } else {
-      return null;
-    }
   }
   MovieLibrary.prototype.registerCharacter = function(id, character) {
     if (!this.containsCharacter(id)) {
@@ -18856,7 +11454,24 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.exportCharacters.insert(exportName, id, false);
   }
   MovieLibrary.prototype.containsCharacter = function(id) {
-    return (id in this.characters);
+    return id in this.characters;
+  }
+  MovieLibrary.prototype.characterById = function(id) {
+    return this.characters[id];
+  }
+  MovieLibrary.prototype.characterByExportName = function(exportName) {
+    var g = this.exportCharacters.get(exportName, false);
+    if (g != null) {
+      return [g, this.characters[g]];
+    } else {
+      return null;
+    }
+  }
+  MovieLibrary.prototype.characterByImportName = function(name) {
+    return this.imported_assets.get(name);
+  }
+  MovieLibrary.prototype.registerImport = function(name, id) {
+    this.imported_assets.set(name, id);
   }
   MovieLibrary.prototype.instantiateById = function(id) {
     var c = this.characterById(id);
@@ -19008,6 +11623,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var b = FlashFont.fromSwfTag(definition.tag, definition.encoding);
     this.deviceFont = b;
   }
+
+  ///// ./src/vminterface.js /////
+
   var Instantiator = {
     Movie: 0,
     Avm1: 1,
@@ -19016,7 +11634,37 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return i == Instantiator.Avm1 || i == Instantiator.Avm2;
     }
   }
+  var AvmObject = function(type, object) {
+    this.type = type;
+    this.object = object;
+  }
+  AvmObject.fromAvm1Object = function(t) {
+    return new AvmObject(AvmObject.Avm1, t);
+  }
+  AvmObject.fromAvm2Object = function(t) {
+    return new AvmObject(AvmObject.Avm2, t);
+  }
+  AvmObject.prototype.asAvm1Object = function() {
+    return (this.type == AvmObject.Avm1) ? this.object : null;
+  }
+  AvmObject.prototype.asAvm2Object = function() {
+    return (this.type == AvmObject.Avm2) ? this.object : null;
+  }
+  AvmObject.Avm1 = 1;
+  AvmObject.Avm2 = 2;
 
+  ///// ./src/events.js /////
+
+  var PlayerEvent = function(type, data) {
+    this.type = type;
+    this.data = data;
+  }
+  PlayerEvent.KeyDown = 1;
+  PlayerEvent.KeyUp = 2;
+  PlayerEvent.MouseMove = 3;
+  PlayerEvent.MouseUp = 4;
+  PlayerEvent.MouseDown = 5;
+  PlayerEvent.MouseLeave = 6;
   var ClipEvent = function() {
     this.type = arguments[0];
     if (arguments.length > 1) {
@@ -19149,24 +11797,284 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     INSERT: 45,
     DELETE: 46
   }
-  var AvmObject = function(type, object) {
+
+  ///// ./src/frame_lifecycle.js /////
+
+  var FramePhase = function(type) {
     this.type = type;
-    this.object = object;
   }
-  AvmObject.fromAvm1Object = function(t) {
-    return new AvmObject(AvmObject.Avm1, t);
+  FramePhase.prototype.set = function(other) {
+    this.type = other.type;
   }
-  AvmObject.fromAvm2Object = function(t) {
-    return new AvmObject(AvmObject.Avm2, t);
+  FramePhase.Enter = 1;
+  FramePhase.Construct = 1;
+  FramePhase.FrameScripts = 1;
+  FramePhase.Exit = 1;
+  FramePhase.Idle = 1;
+  function run_all_phases_avm2(context) {
+    var stage = context.stage;
+    if (!stage.movie.isActionScript3() || true) return;
+    context.framePhase.type = FramePhase.Enter;
+    Avm2.each_orphan_obj(context, function(orphan, context) {
+      orphan.enterFrame(context);
+    });
+    stage.enterFrame(context);
+    context.framePhase.type = FramePhase.Construct;
+    Avm2.each_orphan_obj(context, function(orphan, context) {
+      orphan.constructFrame(context);
+    });
+    stage.constructFrame(context);
+    stage.frameConstructed(context);
+    context.framePhase.type = FramePhase.FrameScripts;
+    Avm2.each_orphan_obj(context, function(orphan, context) {
+      orphan.runFrameScripts(context);
+    });
+    stage.runFrameScripts(context);
+    context.framePhase.type = FramePhase.Exit;
+    stage.exitFrame(context);
+    Avm2.cleanup_dead_orphans(context);
+    context.framePhase.type = FramePhase.Idle;
   }
-  AvmObject.prototype.asAvm1Object = function() {
-    return (this.type == AvmObject.Avm1) ? this.object : null;
+  function run_inner_goto_frame(context, removed_frame_scripts, initial_clip) {
+    if (initial_clip.swfVersion() <= 9 && initial_clip.getMovie().isActionScript3()) {
+      initial_clip.constructFrame(context);
+      initial_clip.setSkipNextEnterFrame(true);
+      return;
+    }
+    var stage = context.stage;
+    var old_phase = context.framePhase.type;
+    context.framePhase.type = FramePhase.Construct;
+    Avm2.each_orphan_obj(context, function(orphan, context) {
+      orphan.constructFrame(context);
+    });
+    stage.constructFrame(context);
+    stage.frameConstructed(context);
+    context.framePhase.type = FramePhase.FrameScripts;
+    stage.runFrameScripts(context);
+    Avm2.each_orphan_obj(context, function(orphan, context) {
+      orphan.runFrameScripts(context);
+    });
+    for (var i = 0; i < removed_frame_scripts.length; i++) {
+      var child = removed_frame_scripts[i];
+      child.runFrameScripts(context);
+    }
+    context.framePhase.type = FramePhase.Exit;
+    stage.exitFrame(context);
+    Avm2.cleanup_dead_orphans(context);
+    context.framePhase.type = old_phase;
   }
-  AvmObject.prototype.asAvm2Object = function() {
-    return (this.type == AvmObject.Avm2) ? this.object : null;
+  function catchup_display_object_to_frame(context, dobj) {
+    if (!dobj.getMovie().isActionScript3() || true) {
+      return;
+    }
+    switch (context.framePhase.type) {
+      case FramePhase.Enter:
+        dobj.enterFrame(context);
+        break;
+      case FramePhase.Construct:
+        dobj.enterFrame(context);
+        dobj.constructFrame(context);
+        break;
+    }
   }
-  AvmObject.Avm1 = 1;
-  AvmObject.Avm2 = 2;
+
+  ///// ./src/timer.js /////
+
+  var Timers = function() {
+    this.timers = [];
+    this.timer_counter = 0;
+    this.cur_time = 0;
+  }
+  Timers.prototype.update_timers = function(context, dt) {
+    var level0 = context.stage.getRootClip();
+    this.cur_time += dt;
+    for (var i = 0; i < this.timers.length; i++) {
+      var timer = this.timers[i];
+      if ((timer.tick_time - this.cur_time) < 0) {
+        timer.tick_time = this.cur_time + timer.interval;
+        var callback = timer.callback;
+        switch(callback.type) {
+          case "avm1_function":
+            var avm1_activation = Avm1Activation.fromNothing(context, Avm1ActivationIdentifier.root("[Timer Callback]"), level0);
+            callback.func.call("[Timer Callback]", avm1_activation, Avm1Value.INSTANCE.Undefined, callback.params);
+            break;
+          case "avm1_method":
+            var avm1_activation = Avm1Activation.fromNothing(context, Avm1ActivationIdentifier.root("[Timer Callback]"), level0);
+            callback.this.callMethod(callback.methodName, callback.params, avm1_activation, Avm1ExecutionReason.INSTANCE.Special);
+            break;
+        }
+        if (timer.is_timeout) {
+          timer.id = null;
+        }
+      }
+    }
+    this._timersRetain();
+  }
+  Timers.prototype._timersRetain = function() {
+    var newA = [];
+    for (var i = 0; i < this.timers.length; i++) {
+      var t = this.timers[i];
+      if (t.id != null) {
+        newA.push(t);
+      }
+    }
+    this.timers = newA;
+  }
+  Timers.prototype.remove = function(id) {
+    for (var i = 0; i < this.timers.length; i++) {
+      var t = this.timers[i];
+      if (t.id == id) {
+        t.id = null;
+        this._timersRetain();
+        return true;
+      }
+    }
+    return false;
+  }
+  Timers.prototype.addTimer = function(callback, interval, is_timeout) {
+    this.timer_counter++;
+    var id = this.timer_counter;
+    var timer = {
+      id: id,
+      callback: callback,
+      tick_time: this.cur_time + interval,
+      interval: interval,
+      is_timeout: is_timeout
+    }
+    this.timers.push(timer);
+    return id;
+  }
+
+  ///// ./src/input.js /////
+
+  var InputEvent = function(type, data) {
+    this.type = type;
+    this.data = data;
+  }
+  InputEvent.KeyDown = 1;
+  InputEvent.KeyUp = 2;
+  InputEvent.MouseMove = 3;
+  InputEvent.MouseUp = 4;
+  InputEvent.MouseDown = 5;
+  InputEvent.MouseLeave = 6;
+  var InputManager = function() {
+    this.keysDown = [];
+    this.lastKey = 0;
+  }
+  InputManager.prototype.addKey = function(keyCode) {
+    this.lastKey = keyCode;
+    this.keysDown[keyCode] = true;
+  }
+  InputManager.prototype.removeKey = function(keyCode) {
+    this.lastKey = keyCode;
+    this.keysDown[keyCode] = false;
+  }
+  InputManager.prototype.isKeyDown = function(keyCode) {
+    return !!this.keysDown[keyCode];
+  }
+  InputManager.prototype.processEvent = function(event) {
+    var result;
+    switch(event.type) {
+      case PlayerEvent.MouseUp:
+        result = new InputEvent(InputEvent.MouseUp, event.data);
+        break;
+      case PlayerEvent.MouseMove:
+        result = new InputEvent(InputEvent.MouseMove, event.data);
+        break;
+      case PlayerEvent.MouseDown:
+        result = new InputEvent(InputEvent.MouseDown, event.data);
+        break;
+      case PlayerEvent.KeyDown:
+        result = new InputEvent(InputEvent.KeyDown, event.data);
+        break;
+      case PlayerEvent.KeyUp:
+        result = new InputEvent(InputEvent.KeyUp, event.data);
+        break;
+    }
+    if (result) {
+      this.handleEvent(result);
+      return result;
+    }
+    return null;
+  }
+  InputManager.prototype.handleEvent = function(event) {
+    switch(event.type) {
+      case InputEvent.KeyDown:
+        this.addKey(event.data);
+        break;
+      case InputEvent.KeyUp:
+        this.removeKey(event.data);
+        break;
+    }
+  }
+  InputManager.prototype.getLastKeyCode = function() {
+    return this.lastKey;
+  }
+
+  ///// ./src/context_menu.js /////
+
+  var ContextMenuState = function() {
+    this.info = [];
+    this.callbacks = [];
+    this.object = null;
+  }
+  ContextMenuState.prototype.push = function(item, callback) {
+    this.info.push(item);
+    this.callbacks.push(callback);
+  }
+  ContextMenuState.prototype.build_builtin_items = function(item_flags, context) {
+    var stage = context.stage;
+    var root_mc = stage.getRootClip();
+    if (!root_mc) return;
+    if (item_flags.play) {
+      var is_playing_root_movie = root_mc.isPlaying;
+      this.push(new ContextMenuItem(true, true, is_playing_root_movie, "Play"), { type: "play" });
+    }
+    if (item_flags.loop_) {
+      this.push(new ContextMenuItem(true, true, root_mc.isLoop, "Loop"), { type: "loop" });
+    }
+    if (item_flags.rewind) {
+      var is_first_frame = root_mc.currentFrame <= 1;
+      this.push(new ContextMenuItem(!is_first_frame, true, false, "Rewind"), { type: "rewind" });
+    }
+    if (item_flags.forward_and_back) {
+      var is_first_frame = root_mc.currentFrame <= 1;
+      this.push(new ContextMenuItem(true, true, false, "Forward"), { type: "forward" });
+      this.push(new ContextMenuItem(!is_first_frame, true, false, "Back"), { type: "back" });
+    }
+  }
+  ContextMenuState.prototype.build_text_items = function(text, context) {
+    
+  }
+
+  var ContextMenuItem = function(enabled, separator_before, checked, caption) {
+    this.enabled = enabled;
+    this.separator_before = separator_before;
+    this.checked = checked;
+    this.caption = caption;
+  }
+
+  var BuiltInItemFlags = function(forward_and_back, loop_, play, print, quality, rewind, save, zoom) {
+    this.forward_and_back = forward_and_back;
+    this.loop_ = loop_;
+    this.play = play;
+    this.print = print;
+    this.quality = quality;
+    this.rewind = rewind;
+    this.save = save;
+    this.zoom = zoom;
+  }
+  BuiltInItemFlags.fromStage = function(stage) {
+    var r = stage.getRootClip();
+    if (r && r.getHeaderFrames() > 1) {
+      return new BuiltInItemFlags(true, true, true, true, true, true, false, true);
+    } else {
+      return new BuiltInItemFlags(false, false, false, true, true, false, false, true);
+    }
+  }
+
+  ///// ./src/drawing.js /////
+
   var Drawing = function() {
     this.renderHandle = null;
     this.shapeBounds = null;
@@ -19257,56 +12165,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   DrawingPath.Fill = 1;
   DrawingPath.Line = 2;
-  var SoundTransform = function() {
-    this.volume = 100;
-    this.left_to_left = 100;
-    this.left_to_right = 0;
-    this.right_to_left = 0;
-    this.right_to_right = 100;
-  }
-  SoundTransform.prototype.concat = function(other) {
-    this.volume = (this.volume * other.volume) / SoundTransform.MAX_VOLUME;
-    var ll0 = this.left_to_left;
-    var lr0 = this.left_to_right;
-    var rl0 = this.right_to_left;
-    var rr0 = this.right_to_right;
-    var ll1 = other.left_to_left;
-    var lr1 = other.left_to_right;
-    var rl1 = other.right_to_left;
-    var rr1 = other.right_to_right;
-    this.left_to_left = ((ll0 * ll1 + rl0 * lr1) / SoundTransform.MAX_VOLUME) | 0;
-    this.left_to_right = ((lr0 * ll1 + rr0 * lr1) / SoundTransform.MAX_VOLUME) | 0;
-    this.right_to_left = ((ll0 * rl1 + rl0 * rr1) / SoundTransform.MAX_VOLUME) | 0;
-    this.right_to_right = ((lr0 * rl1 + rr0 * rr1) / SoundTransform.MAX_VOLUME) | 0;
-  }
-  SoundTransform.prototype.getPan = function() {
-    if (this.left_to_left != SoundTransform.MAX_VOLUME) {
-      return SoundTransform.MAX_VOLUME - Math.abs(this.left_to_left);
-    } else {
-      return Math.abs(this.right_to_right) - SoundTransform.MAX_VOLUME;
-    }
-  }
-  SoundTransform.prototype.setPan = function(pan) {
-    if (pan >= 0) {
-      this.left_to_left = SoundTransform.MAX_VOLUME - pan;
-      this.right_to_right = SoundTransform.MAX_VOLUME;
-    } else {
-      this.left_to_left = SoundTransform.MAX_VOLUME;
-      this.right_to_right = SoundTransform.MAX_VOLUME - pan;
-    }
-    this.left_to_right = 0;
-    this.right_to_left = 0;
-  }
-  SoundTransform.prototype.clone = function() {
-    var c = new SoundTransform();
-    c.volume = this.volume;
-    c.left_to_left = this.left_to_left;
-    c.left_to_right = this.left_to_right;
-    c.right_to_left = this.right_to_left;
-    c.right_to_right = this.right_to_right;
-    return c;
-  }
-  SoundTransform.MAX_VOLUME = 100;
+
+  ////////// ./src/display_object //////////
+
+  ///// ./src/display_object.js /////
+
   function getBlendMode(blendMode) {
     switch (blendMode) {
       case 0:
@@ -19342,11 +12205,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         return "normal";
     }
   }
-
-  ////////// DisplayObjects //////////
-
-  ///// DisplayObject.js /////
-
   var BitmapCache = function() {
     this.matrix_a = 0;
     this.matrix_b = 0;
@@ -20213,9 +13071,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.maskee = node;
   }
   DisplayObject.prototype.runFrameAvm1 = function() {}
-  DisplayObject.prototype.isInteractive = function() {
-    return false;
-  }
   DisplayObject.prototype.isContainer = function() {
     return false;
   }
@@ -20223,9 +13078,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   DisplayObject.prototype.exitFrame = function(context) {}
   DisplayObject.prototype.getDisplayName = function() {
     return this.displayType + ": " + this.getId();
-  }
-  DisplayObject.prototype.mousePickAvm1 = function() {
-    return null;
   }
   
   DisplayObject.prototype.enterFrame = function() {}
@@ -20430,6 +13282,34 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       console.log("Downgrade not yet implemented for", this);
     }
   }
+  var HitTestOptions = function(SKIP_MASK, SKIP_INVISIBLE, SKIP_CHILDREN) {
+    this.SKIP_MASK = SKIP_MASK;
+    this.SKIP_INVISIBLE = SKIP_INVISIBLE;
+    this.SKIP_CHILDREN = SKIP_CHILDREN;
+  }
+  HitTestOptions.SKIP_MASK = new HitTestOptions(true, false, false);
+  HitTestOptions.SKIP_INVISIBLE = new HitTestOptions(false, true, false);
+  HitTestOptions.SKIP_CHILDREN = new HitTestOptions(false, false, true);
+  HitTestOptions.AVM_HIT_TEST = new HitTestOptions(true, false, false);
+  HitTestOptions.MOUSE_PICK = new HitTestOptions(true, true, false);
+  HitTestOptions.prototype.contains = function(other) {
+    if (other.SKIP_MASK) {
+      if (this.SKIP_MASK) {
+        return true;
+      }
+    }
+    if (other.SKIP_INVISIBLE) {
+      if (this.SKIP_INVISIBLE) {
+        return true;
+      }
+    }
+    if (other.SKIP_CHILDREN) {
+      if (this.SKIP_CHILDREN) {
+        return true;
+      }
+    }
+    return false;
+  }
   var Avm1TextFieldBinding = function(text_field, variable_name) {
     this.text_field = text_field;
     this.variable_name = variable_name;
@@ -20473,6 +13353,56 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var bindings = dobj.getAvm1TextFieldBindings();
     if (bindings) bindings.push(this);
   }
+  var SoundTransform = function() {
+    this.volume = 100;
+    this.left_to_left = 100;
+    this.left_to_right = 0;
+    this.right_to_left = 0;
+    this.right_to_right = 100;
+  }
+  SoundTransform.prototype.concat = function(other) {
+    this.volume = (this.volume * other.volume) / SoundTransform.MAX_VOLUME;
+    var ll0 = this.left_to_left;
+    var lr0 = this.left_to_right;
+    var rl0 = this.right_to_left;
+    var rr0 = this.right_to_right;
+    var ll1 = other.left_to_left;
+    var lr1 = other.left_to_right;
+    var rl1 = other.right_to_left;
+    var rr1 = other.right_to_right;
+    this.left_to_left = ((ll0 * ll1 + rl0 * lr1) / SoundTransform.MAX_VOLUME) | 0;
+    this.left_to_right = ((lr0 * ll1 + rr0 * lr1) / SoundTransform.MAX_VOLUME) | 0;
+    this.right_to_left = ((ll0 * rl1 + rl0 * rr1) / SoundTransform.MAX_VOLUME) | 0;
+    this.right_to_right = ((lr0 * rl1 + rr0 * rr1) / SoundTransform.MAX_VOLUME) | 0;
+  }
+  SoundTransform.prototype.getPan = function() {
+    if (this.left_to_left != SoundTransform.MAX_VOLUME) {
+      return SoundTransform.MAX_VOLUME - Math.abs(this.left_to_left);
+    } else {
+      return Math.abs(this.right_to_right) - SoundTransform.MAX_VOLUME;
+    }
+  }
+  SoundTransform.prototype.setPan = function(pan) {
+    if (pan >= 0) {
+      this.left_to_left = SoundTransform.MAX_VOLUME - pan;
+      this.right_to_right = SoundTransform.MAX_VOLUME;
+    } else {
+      this.left_to_left = SoundTransform.MAX_VOLUME;
+      this.right_to_right = SoundTransform.MAX_VOLUME - pan;
+    }
+    this.left_to_right = 0;
+    this.right_to_left = 0;
+  }
+  SoundTransform.prototype.clone = function() {
+    var c = new SoundTransform();
+    c.volume = this.volume;
+    c.left_to_left = this.left_to_left;
+    c.left_to_right = this.left_to_right;
+    c.right_to_left = this.right_to_left;
+    c.right_to_right = this.right_to_right;
+    return c;
+  }
+  SoundTransform.MAX_VOLUME = 100;
   var DisplayObjectWeak = function(type, data) {
     this.type = type;
     this.data = data;
@@ -20488,34 +13418,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   DisplayObjectWeak.MovieClip = 1;
   DisplayObjectWeak.LoaderDisplay = 2;
   DisplayObjectWeak.Bitmap = 3;
-  var HitTestOptions = function(SKIP_MASK, SKIP_INVISIBLE, SKIP_CHILDREN) {
-    this.SKIP_MASK = SKIP_MASK;
-    this.SKIP_INVISIBLE = SKIP_INVISIBLE;
-    this.SKIP_CHILDREN = SKIP_CHILDREN;
-  }
-  HitTestOptions.SKIP_MASK = new HitTestOptions(true, false, false);
-  HitTestOptions.SKIP_INVISIBLE = new HitTestOptions(false, true, false);
-  HitTestOptions.SKIP_CHILDREN = new HitTestOptions(false, false, true);
-  HitTestOptions.AVM_HIT_TEST = new HitTestOptions(true, false, false);
-  HitTestOptions.MOUSE_PICK = new HitTestOptions(true, true, false);
-  HitTestOptions.prototype.contains = function(other) {
-    if (other.SKIP_MASK) {
-      if (this.SKIP_MASK) {
-        return true;
-      }
-    }
-    if (other.SKIP_INVISIBLE) {
-      if (this.SKIP_INVISIBLE) {
-        return true;
-      }
-    }
-    if (other.SKIP_CHILDREN) {
-      if (this.SKIP_CHILDREN) {
-        return true;
-      }
-    }
-    return false;
-  }
+
+  ///// ./src/display_object/interactive.js /////
+
   var InteractiveObject = function() {
     DisplayObject.call(this);
     this.MOUSE_ENABLED = true;
@@ -20524,8 +13429,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   inherits(InteractiveObject, DisplayObject);
   InteractiveObject.prototype.displayType = "InteractiveObject";
-  InteractiveObject.prototype.isInteractive = function() {
-    return true;
+  InteractiveObject.prototype.filterClipEvent = function(context, event) {
+    return false;
   }
   InteractiveObject.prototype.propagateToChildren = function(context, event) {
     if (event.propagates()) {
@@ -20543,6 +13448,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return false;
   }
+  InteractiveObject.prototype.eventDispatch = function(context, event) {
+    return false;
+  }
+  InteractiveObject.prototype.eventDispatchToAvm2 = function(context, event) {
+    return false;
+  }
   InteractiveObject.prototype.handleClipEvent = function(context, event) {
     if (!this.MOUSE_ENABLED) {
       return false;
@@ -20555,6 +13466,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return this.eventDispatch(context, event);
   }
+  InteractiveObject.prototype.mousePickAvm1 = function() {
+    return null;
+  }
+  InteractiveObject.prototype.mousePickAvm2 = function() {
+    return Avm2MousePick.INSTANCE.Miss;
+  }
   InteractiveObject.prototype.shouldFireEventHandlers = function(context, event) {
     if (this.getMovie().version < 6) {
       return false;
@@ -20564,17 +13481,51 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     } 
     return false;
   }
-  InteractiveObject.prototype.eventDispatch = function(context, event) {
-    return false;
+  var Avm2MousePick = function(type, data) {
+    this.type = type;
+    this.data = data;
   }
-  InteractiveObject.prototype.filterClipEvent = function(context, event) {
-    return false;
+  Avm2MousePick.Hit = 1;
+  Avm2MousePick.PropagateToParent = 2;
+  Avm2MousePick.Miss = 3;
+  Avm2MousePick.prototype.combine_with_parent = function(parent) {
+    switch(this.type) {
+      case Avm2MousePick.Hit:
+        if (parent.MOUSE_ENABLED && true) {
+          return this;
+        } else {
+          if (parent.MOUSE_ENABLED) {
+            return new Avm2MousePick(Avm2MousePick.Hit, parent);
+          } else {
+            return Avm2MousePick.INSTANCE.PropagateToParent;
+          }
+        }
+        break;
+      case Avm2MousePick.PropagateToParent:
+        if (parent.MOUSE_ENABLED) {
+          return new Avm2MousePick(Avm2MousePick.Hit, parent);
+        } else {
+          return Avm2MousePick.INSTANCE.PropagateToParent;
+        }
+      case Avm2MousePick.Miss:
+        return Avm2MousePick.INSTANCE.Miss;
+
+    }
   }
+  Avm2MousePick.INSTANCE = {
+    Miss: new Avm2MousePick(Avm2MousePick.Miss, null),
+    PropagateToParent: new Avm2MousePick(Avm2MousePick.PropagateToParent, null),
+  }
+
+  ///// ./src/display_object/container.js /////
+  
   var ChildContainer = function(movie) {
     this.renderList = [];
     this.depthList = new BTreeMap();
-    this.is_action_script_3 = movie.isActionScript3();
     this.has_pending_removals = false;
+    this.mouse_children = true;
+    this.is_action_script_3 = false;//movie.isActionScript3();
+    this.tab_children = true;
   }
   ChildContainer.shouldDelayRemoval = function(activation, child) {
     if (child instanceof MovieClip) {
@@ -20852,7 +13803,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.invalidateCachedBitmap();
   }
   DisplayObjectContainer.prototype.removeChild = function(context, child) {
-    if (!this.container.is_action_script_3 || true) {
+    if (!this.container.is_action_script_3) {
       var should_delay_removal;
       var activation = Avm1Activation.fromNothing(context, Avm1ActivationIdentifier.root("[Unload Handler Check]"), this.getAvm1Root());
       should_delay_removal = ChildContainer.shouldDelayRemoval(activation, child);
@@ -20877,7 +13828,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     rawContainer.removeChildFromDepthList(child);
     var removed_from_render_list = rawContainer.removeChildFromRenderList(child, context)
     if (removed_from_render_list) {
-      if (!this.container.is_action_script_3 || true) {
+      if (!this.container.is_action_script_3) {
         child.avm1Unload(context);
       }
       this.invalidateCachedBitmap();
@@ -20941,6 +13892,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     player.debugTransformStack.stackPop();
   }
+
+  ///// ./src/display_object/graphic.js /////
+
   var Graphic = function() {
     DisplayObject.call(this);
     this.shapeData = null;
@@ -21003,6 +13957,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     shape.init(this);
     return shape;
   }
+
+  ///// ./src/display_object/morph_shape.js /////
+
   var MorphShape = function() {
     DisplayObject.call(this);
     this.morphShapeData = null;
@@ -21116,7 +14073,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return {
         color: this.lerpColor(fillStyle.startColor, fillStyle.endColor, per),
         type: fillStyleType
-      };
+      }
     } else {
       if (fillStyleType == 0x40 || fillStyleType == 0x41 || fillStyleType == 0x42 || fillStyleType == 0x43) {
         return {
@@ -21125,7 +14082,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           isSmoothed: fillStyle.isSmoothed,
           isRepeating: fillStyle.isRepeating,
           type: fillStyleType
-        };
+        }
       } else {
         var focalPoint = 0;
         if (fillStyleType == 19) {
@@ -21134,9 +14091,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         var gradient = this.lerpGradient(fillStyle.gradient, per);
         return {
           gradient: gradient,
-          focalPoint,
+          focalPoint: focalPoint,
           type: fillStyleType
-        };
+        }
       }
     }
   }
@@ -21354,8 +14311,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       bounds: Rectangle.fromObject(bounds),
       shape: shape,
       shapeRender: null
-    };
+    }
   }
+
+  ///// ./src/display_object/text.js /////
+
   var StaticText = function() {
     DisplayObject.call(this);
     this.staticData = null;
@@ -21492,6 +14452,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     d.init(this);
     return d;
   }
+
+  ///// ./src/display_object/edit_text.js /////
+
   var EditTextStyleSheet = function(type, data) {
     this.type = type;
     this.data = data;
@@ -21793,6 +14756,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   EditTextStatic.prototype.setRenderSettings = function(settings) {
     this.settings = TextRenderSettings.fromSwfTag(settings);
   }
+
+  ///// ./src/display_object/video.js /////
+
   var VideoDisplay = function() {
     DisplayObject.call(this);
     this.__size = [0, 0];
@@ -21936,6 +14902,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   DefineVideoData.prototype.preloadSwfFrame = function(tag) {
     this.frames[tag.frameNum] = tag.videoData;
   }
+
+  ///// ./src/display_object/bitmap.js /////
+
   var BitmapGraphic = function(id, bitmap, swf) {
     DisplayObject.call(this);
     this.movie = swf;
@@ -21965,15 +14934,14 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     context.commands.renderBitmap(this.handle, context.transformStack.getTransform(), false, this.pixelSnapping);
   }
+
+  ///// ./src/display_object/button.js /////
+
   var typeButton = {
     "up": "buttonStateUp",
     "over": "buttonStateOver",
     "down": "buttonStateDown",
-  }
-  var typeButtonCxform = {
-    "up": 0,
-    "over": 1,
-    "down": 2,
+    "hit": "buttonStateHitTest"
   }
   var Avm1Button = function(staticData) {
     DisplayObjectContainer.call(this, staticData.movie);
@@ -21986,8 +14954,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this._recordSounds = null;
     this._state = "";
     this.text_field_bindings = [];
-    this.__clickflag = false;
-    this.___appendclick = false;
     this.___object = null;
     this.___hitArea = [];
   }
@@ -21995,7 +14961,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm1Button.prototype.displayType = "Buttom";
   Avm1Button.prototype._debug_colorDisplayType = [0, 255, 0, 1];
   Avm1Button.fromSwfTag = function(movie, tag) {
-    return new ButtonData(movie, tag);
+    return new ButtonData(movie, tag, false);
   }
   Avm1Button.prototype.getMovie = function() {
     return this.staticData.movie;
@@ -22013,7 +14979,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   Avm1Button.prototype.postInstantiation = function(context, initObject, instantiatedBy, runFrame) {
     this.setDefaultInstanceName(context);
-    if (!this.getMovie().isActionScript3() || true) {
+    var movie = this.getMovie();
+    if (!movie.isActionScript3() || true) {
       if (!this.___object) {
         var id = Avm1ActivationIdentifier.root("[Construct]");
         var activation = Avm1Activation.fromNothing(context, id, this);
@@ -22024,7 +14991,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         this.___object = scriptObject;
       } 
     }
-    var movie = this.getMovie();
     if (!this.__initialized) {
       var new_children = [];
       this.__initialized = true;
@@ -22081,10 +15047,15 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           children.push([record.depth, child]);
         }
         child.applyMatrix(Matrix.fromArray(record.matrix));
-        if ("colorTransform" in record) {
-          child.applyColorTransform(record.colorTransform);
+        var gfd = this._recordColorTransforms && this._recordColorTransforms[i];
+        if (gfd) {
+          child.applyColorTransform(gfd);
         } else {
-          child.applyColorTransform([1, 1, 1, 1, 0, 0, 0, 0]);
+          if ("colorTransform" in record) {
+            child.applyColorTransform(record.colorTransform);
+          } else {
+            child.applyColorTransform([1, 1, 1, 1, 0, 0, 0, 0]);
+          }  
         }
         if ("blendMode" in record) {
           child.setBlendMode(record.blendMode);
@@ -22124,12 +15095,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       child.postInstantiation(context, null, Instantiator.Movie, false);
       if (child instanceof MovieClip) child.runFrameAvm1(context);
       this.replaceAtDepth(context, child, depth);
-    }
-    if (this._recordColorTransforms) {
-      var g = this._recordColorTransforms[typeButtonCxform[state]];
-      if (g) {
-        this.applyColorTransform(g);
-      }
     }
     this.invalidateCachedBitmap();
   }
@@ -22308,16 +15273,191 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       } 
     }
   }
-  var ButtonData = function(movie, data) {
+  var Avm2Button = function(staticData) {
+    DisplayObjectContainer.call(this, staticData.movie);
+    this.staticData = staticData;
+    this.__initialized = false;
+    this._records = staticData.data.records;
+    this._soundInfo = staticData.soundInfo;
+    this._actions = staticData.actions;
+    this._recordColorTransforms = staticData.colorTransforms;
+    this._recordSounds = null;
+    this._state = "up";
+    this.text_field_bindings = [];
+    this._hit_area = null;
+    this._up_state = null;
+    this._over_state = null;
+    this._down_state = null;
+    this.___object = null;
+  }
+  inherits(Avm2Button, InteractiveObject);
+  Avm2Button.prototype.displayType = "Buttom";
+  Avm2Button.prototype._debug_colorDisplayType = [0, 255, 0, 1];
+  Avm2Button.fromSwfTag = function(movie, tag) {
+    return new ButtonData(movie, tag, true);
+  }
+  Avm2Button.prototype.getMovie = function() {
+    return this.staticData.movie;
+  }
+  Avm2Button.prototype.getId = function() {
+    return this.staticData.characterId;
+  }
+  Avm2Button.prototype.create_state = function(context, swf_state) {
+    var movie = this.getMovie();
+    var children = [];
+    for (var i = 0; i < this._records.length; i++) {
+      var record = this._records[i];
+      if (record[typeButton[swf_state]]) {
+        var child = movie.library.instantiateById(record.characterId);
+        child.applyMatrix(Matrix.fromArray(record.matrix));
+        child.setDepth(record.depth);
+        if (swf_state != "hit") {
+          var gfd = this._recordColorTransforms && this._recordColorTransforms[i];
+          if (gfd) {
+            child.applyColorTransform(gfd);
+          } else {
+            if ("colorTransform" in record) {
+              child.applyColorTransform(record.colorTransform);
+            } else {
+              child.applyColorTransform([1, 1, 1, 1, 0, 0, 0, 0]);
+            }  
+          }
+          if ("blendMode" in record) {
+            child.setBlendMode(record.blendMode);
+          } else {
+            child.setBlendMode(0);
+          }
+          if ("filters" in record) {
+            var filters = record.filters;
+            var result = [];
+            for (var j = 0; j < filters.length; j++) {
+              var _ = Filter.from(filters[j]);
+              if (_) result.push(_);
+            }
+            child.setFilters(result);
+          } else {
+            child.setFilters([]);
+          }
+        }
+        children.push([child, record.depth]);
+      }
+    }
+    this.invalidateCachedBitmap();
+    if (children.length == 1) {
+      var child = children[0][0];
+      child.setParent(context, this);
+      child.postInstantiation(context, null, Instantiator.Movie, false);
+      catchup_display_object_to_frame(context, child);
+      child.constructFrame(context);
+      return [child, false];
+    } else {
+      var state_sprite = MovieClip.createNew(movie);
+      state_sprite.setParent(context, this);
+      catchup_display_object_to_frame(context, state_sprite);
+      for (var i = 0; i < children.length; i++) {
+        var child = children[i][0];
+        var depth = children[i][1];
+        state_sprite.replaceAtDepth(context, child, depth);
+        child.setParent(context, this);
+        child.postInstantiation(context, null, Instantiator.Movie, false);
+        catchup_display_object_to_frame(context, child);
+        child.setParent(context, state_sprite);
+        child.constructFrame(context);
+      }
+      state_sprite.constructFrame(context);
+      return [state_sprite, true];
+    }
+  }
+  Avm2Button.prototype.setState = function(context, state) {
+    this.invalidateCachedBitmap();
+    this._state = state;
+    var children = this.all_state_children(false);
+    for (var i = 0; i < children.length; i++) {
+      var _state = children[i];
+      _state.setParent(context, null);
+    }
+    var _state = this.get_state_child(state);
+    if (_state) _state.setParent(context, this);
+  }
+  Avm2Button.prototype.all_state_children = function(weird_order) {
+    return weird_order ? [this._up_state, this._over_state, this._down_state, this._hit_area] : [this._hit_area, this._up_state, this._down_state, this._over_state];
+  }
+  Avm2Button.prototype.postInstantiation = function(context, initObject, instantiatedBy, runFrame) {
+    this.setDefaultInstanceName(context);
+  }
+  Avm2Button.prototype.get_state_child = function(state) {
+    switch(state) {
+      case "up":
+        return this._up_state;
+      case "over":
+        return this._over_state;
+      case "down":
+        return this._down_state;
+      case "hit":
+        return this._hit_area;
+      default:
+        return null;
+    }
+  }
+  Avm2Button.prototype.renderSelf = function(context) {
+    var current_state = this.get_state_child(this._state);
+    if (current_state) {
+      current_state.preRender(context);
+      current_state.render(context);
+    }
+  }
+  Avm2Button.prototype.getBoundsWithTransform = function(matrix) {
+    var bounds = matrix.mulRectangle(this.selfBounds());
+    var child = this.get_state_child(this._state);
+    if (child) {
+      var mat = matrix.mul(child.getMatrix());
+      bounds = bounds.union(child.getBoundsWithTransform(mat));
+    }
+    return bounds;
+  }
+  Avm2Button.prototype.renderBoundsWithTransform = function(matrix, include_own_filters, view_matrix) {
+    var bounds = matrix.mulRectangle(this.selfBounds());
+    var child = this.get_state_child(this._state);
+    if (child) {
+      var mat = matrix.mul(child.getMatrix());
+      bounds = bounds.union(child.renderBoundsWithTransform(mat, true, view_matrix));
+    }
+    if (include_own_filters) {
+      var filters = this.getFilters();
+      for (var i = 0; i < filters.length; i++) {
+        var filter = filters[i].clone();
+        filter.scale(view_matrix.a, view_matrix.d);
+        bounds = filter.calculateDestRect(bounds);
+      }
+    }
+    return bounds;
+  }
+  Avm2Button.prototype.selfBounds = function() {
+    return Rectangle.INVALID.clone();
+  }
+  Avm2Button.prototype.allowAsMask = function() {
+    var child = this.get_state_child(this._state);
+    if (child && child.isContainer()) {
+      return child.isEmpty();
+    } else {
+      return false;
+    }
+  }
+  var ButtonData = function(movie, data, is_avm2) {
     this.movie = movie;
     this.data = data;
     this.characterId = data.id;
     this.actions = data.actions || [];
     this.soundInfo = {};
     this.colorTransforms = [];
+    this.is_avm2 = is_avm2;
   }
   ButtonData.prototype.instantiate = function() {
-    return new Avm1Button(this);
+    if (this.is_avm2) {
+      return new Avm2Button(this);
+    } else {
+      return new Avm1Button(this);
+    }
   }
   ButtonData.prototype.setSounds = function(tag) {
     if (tag.buttonStateUpSoundInfo) {
@@ -22351,6 +15491,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       this.colorTransforms = colorTransforms;
     }
   }
+
+  ///// ./src/display_object/movie_clip.js /////
+
   var GotoPlaceObject = function(frame, place, isRewind, index) {
     this.frame = frame;
     this.place = place;
@@ -22464,7 +15607,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   QueuedTagList.Remove = 2;
   QueuedTagList.RemoveThenAdd = 3;
   var MovieClip = function(staticData) {
-    DisplayObjectContainer.call(this, staticData.getMovie());
+    DisplayObjectContainer.call(this, staticData.movie);
     this.staticData = staticData;
     this.tagStreamPos = 0;
     this.object1 = null;
@@ -22475,6 +15618,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.drawing = null;
     this.currentFrame = 0;
     this.avm1_text_field_bindings = [];
+    this.queued_tags_place = [];
+    this.queued_tags_remove = [];
 
     // flags
     this.isPlaying = true;
@@ -22490,7 +15635,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   MovieClip.prototype.displayType = "MovieClip";
   MovieClip.prototype._debug_colorDisplayType = [255, 0, 0, 1];
   MovieClip.playerRootMovie = function(activation, movie) {
-    var root = MovieClipStatic.forFullMovie(movie);
+    var root = MovieClipStatic.forFullMovie(movie, null, null);
     var s = root.instantiate();
     s.setIsRoot(true);
     return s;
@@ -22501,7 +15646,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return mc;
   }
   MovieClip.prototype.getMovie = function() {
-    return this.staticData.swf.movie;
+    return this.staticData.movie;
   }
   MovieClip.prototype.getId = function() {
     return this.staticData.characterId;
@@ -22605,11 +15750,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       var cur_frame = 1;
       var reader = this.staticData.swf.readFrom(0);
       while(cur_frame <= frame) {
-        var tagCallback = function(reader, tagCode, tagLen) {
+        var tagCallback = function(reader, tagCode) {
           switch (tagCode) {
             case 12:
               if (cur_frame == frame) {
-                var slice = this.staticData.swf.resizeToReader(reader, tagLen);
+                var slice = this.staticData.swf.resizeToReader(reader);
                 if (!slice.isEmpty()) {
                   actions.push(slice);  
                 }
@@ -22710,7 +15855,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var nextFrame = this.determineNextFrame();
     switch (nextFrame) {
       case "next":
-        if (!false) {
+        if (!is_action_script_3 || true) {
           this.currentFrame++;
           if ((!this.isLoop) && (this.currentFrame == this.getFramesloaded())) {
             this.stop(context);
@@ -22736,25 +15881,37 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     var data = this.staticData.swf;
     var reader = data.readFrom(this.tagStreamPos);
-    var tagCallback = function(reader, tagCode, tagLength) {
+    var tagCallback = function(reader, tagCode) {
       switch (tagCode) {
         case 4:
-          if (runDisplayAction) this.placeObject(context, reader, 1, tagLength);
+          if (runDisplayAction) {
+            this.placeObject(context, reader, 1);
+          }
           break;
         case 26:
-          if (runDisplayAction) this.placeObject(context, reader, 2, tagLength);
+          if (runDisplayAction) {
+            this.placeObject(context, reader, 2);
+          }
           break;
         case 70:
-          if (runDisplayAction) this.placeObject(context, reader, 3, tagLength);
+          if (runDisplayAction) {
+            this.placeObject(context, reader, 3);
+          }
           break;
         case 94:
-          if (runDisplayAction) this.placeObject(context, reader, 4, tagLength);
+          if (runDisplayAction) {
+            this.placeObject(context, reader, 4);
+          }
           break;
         case 5:
-          if (runDisplayAction) this.removeObject(context, reader, 1);
+          if (runDisplayAction) {
+            this.removeObject(context, reader, 1);
+          }
           break;
         case 28:
-          if (runDisplayAction) this.removeObject(context, reader, 2);
+          if (runDisplayAction) {
+            this.removeObject(context, reader, 2);
+          }
           break;
         case 15:
         case 89:
@@ -22764,7 +15921,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           if (runSounds) this.soundStreamBlock(context);
           break;
         case 12:
-          this.doAction(context, reader, tagLength);
+          this.doAction(context, reader);
           break;
         case 9:
           this.setBackgroundColor(context, reader);
@@ -22775,7 +15932,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return false;
     };
     decode_tags(reader, tagCallback.bind(this));
-    //this.run_abc_and_symbol_tags(context, this.currentFrame - 1);
+    //this.run_abc_and_symbol_tags(context, this.currentFrame);
     this.tagStreamPos = reader.byteStream.byte_offset;
     if (this.audioStream) {
       if (!context.isSoundPlaying(this.audioStream)) {
@@ -22840,23 +15997,23 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     while (this.currentFrame < clamped_frame && !reader.isEmpty()) {
       this.incrementCurrentFrame();
       frame_pos = reader.byteStream.byte_offset;
-      var tagCallback = function(reader, tagcode, tagLen) {
+      var tagCallback = function(reader, tagcode) {
         switch (tagcode) {
           case 4:
             index++;
-            this.gotoPlaceObject(reader, 1, tagLen, gotoCommands, isRewind, index);
+            this.gotoPlaceObject(reader, 1, gotoCommands, isRewind, index);
             break;
           case 26:
             index++;
-            this.gotoPlaceObject(reader, 2, tagLen, gotoCommands, isRewind, index);
+            this.gotoPlaceObject(reader, 2, gotoCommands, isRewind, index);
             break;
           case 70:
             index++;
-            this.gotoPlaceObject(reader, 3, tagLen, gotoCommands, isRewind, index);
+            this.gotoPlaceObject(reader, 3, gotoCommands, isRewind, index);
             break;
           case 94:
             index++;
-            this.gotoPlaceObject(reader, 4, tagLen, gotoCommands, isRewind, index);
+            this.gotoPlaceObject(reader, 4, gotoCommands, isRewind, index);
             break;
           case 5:
             this.gotoRemoveObject(reader, 1, context, gotoCommands, isRewind, fromFrame, removed_frame_scripts);
@@ -22985,8 +16142,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return ratio_equals;
     }
   }
-  MovieClip.prototype.gotoPlaceObject = function(reader, version, tagLen, gotoCommands, isRewind, index) {
-    var place = reader.parsePlaceObject(version, tagLen);
+  MovieClip.prototype.gotoPlaceObject = function(reader, version, gotoCommands, isRewind, index) {
+    var place = reader.parsePlaceObject(version);
     var depth = place.depth;
     var gotoPlace = new GotoPlaceObject(this.currentFrame, place, isRewind, index);
     var j = false;
@@ -23131,10 +16288,10 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       this.setSkipNextEnterFrame(false);
       return;
     }
-    if (this.getMovie().isActionScript3()) {
+    if (this.getMovie().isActionScript3() && false) {
       var is_playing = this.isPlaying;
       if (is_playing) {
-        //this.runIntervalFrame(context, true, true, true);
+        this.runIntervalFrame(context, true, true, true);
       }
     }
   }
@@ -23309,12 +16466,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return null;
   }
-  MovieClip.prototype.doAction = function(context, reader, tagLen) {
+  MovieClip.prototype.doAction = function(context, reader) {
     if (this.getMovie().isActionScript3()) {
       log.warn("DoAction tag in AVM2 movie");
       return; 
     }
-    var slice = this.staticData.swf.resizeToReader(reader, tagLen);
+    var slice = this.staticData.swf.resizeToReader(reader);
     if (!slice.isEmpty()) {
       context.actionQueue.queueAction(this, {
         type: "normal",
@@ -23322,8 +16479,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }, false);
     }
   }
-  MovieClip.prototype.placeObject = function(context, reader, version, tagLen) {
-    var place = reader.parsePlaceObject(version, tagLen);
+  MovieClip.prototype.placeObject = function(context, reader, version) {
+    var place = reader.parsePlaceObject(version);
     if ("characterId" in place) {
       if (place.isMove) {
         var child = this.childByDepth(place.depth);
@@ -23357,7 +16514,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     if (this.isPlaying) {
       var stream_info = this.staticData.audioStreamInfo;
       if (stream_info && !this.audioStream) {
-        var slice = this.staticData.swf.toStartAndEnd(this.tagStreamPos, this.tagStreamLen());
+        var slice = this.staticData.swf.clone();
+        slice.end = slice.start + this.tagStreamLen();
+        slice.start += this.tagStreamPos;
         var audioStream = context.startStream(this, this.currentFrame, slice, stream_info);
         this.audioStream = audioStream;
       }
@@ -23375,8 +16534,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.nextPreloadChunk = 0;
     this.curPreloadFrame = 1;
     this.curPreloadSymbol = null;
+    this.awaiting_import = false;
   }
-  var MovieClipStatic = function() {
+  var MovieClipStatic = function(movie, swf_data) {
+    this.movie = movie;
+    this.swf = swf_data;
     this.totalframes = 0;
     this.characterId = 0;
     this.audioStreamInfo = null;
@@ -23387,36 +16549,33 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.eagerTags = [];
     this.preloadProgress = new PreloadProgress();
   }
-  MovieClipStatic.forFullMovie = function(movie) {
+  MovieClipStatic.forFullMovie = function(movie, loader_info, importer_movie) {
     var num_frames = movie.numFrames;
-    return MovieClipStatic.withData(0, SwfSlice.from(movie), num_frames, null);
+    return MovieClipStatic.withData(0, movie, SwfSlice.from(movie), num_frames, loader_info, importer_movie);
   }
-  MovieClipStatic.withData = function(id, swf, totalFrames, loader_info) {
-    var mcs = new MovieClipStatic();
+  MovieClipStatic.withData = function(id, movie, swf, totalFrames, loader_info, importer_movie) {
+    var mcs = new MovieClipStatic(movie, swf);
     mcs.characterId = id;
-    mcs.swf = swf;
     mcs.totalframes = totalFrames;
     return mcs;
   }
   MovieClipStatic.empty = function(movie) {
-    var s = MovieClipStatic.withData(0, SwfSlice.empty(movie), 1, null);
+    var s = MovieClipStatic.withData(0, movie, SwfSlice.empty(movie), 1, null, null);
     s.preloadProgress.curPreloadFrame = s.totalframes + 1;
     return s;
   }
   MovieClipStatic.prototype.instantiate = function() {
     return new MovieClip(this);
   }
-  MovieClipStatic.prototype.getMovie = function() {
-    return this.swf.movie;
-  }
   MovieClipStatic.prototype.preload = function(context, chunkLimit) {
     var preloadProgress = this.preloadProgress;
+    if (preloadProgress.awaiting_import) return false;
     var nextPreloadChunk = preloadProgress.nextPreloadChunk;
     var curPreloadSymbol = preloadProgress.curPreloadSymbol;
     if (nextPreloadChunk === null) return true;
     var g = this.swf.readFrom(nextPreloadChunk);
     if (curPreloadSymbol !== null) {
-      var preloadSymbol = this.swf.movie.library.characterById(curPreloadSymbol).data;
+      var preloadSymbol = this.movie.library.characterById(curPreloadSymbol).data;
       var sub_preload_done = preloadSymbol.preload(context, chunkLimit);
       if (sub_preload_done) {
         preloadProgress.curPreloadSymbol = null;
@@ -23424,7 +16583,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     var endTagFound = false;
     var subPreloadDone = preloadProgress.curPreloadSymbol === null;
-    var tagCallback = function(reader, tagCode, tagLength) {
+    var tagCallback = function(reader, tagCode) {
+      var tag_len = reader.byteStream.length;
       switch (tagCode) {
         case 0:
           endTagFound = true;
@@ -23434,13 +16594,13 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           break;
         case 72:
         case 82:
-          this.preloadBytecodeTag(tagCode, reader, context, preloadProgress.curPreloadFrame - 1, tagLength);
+          this.preloadBytecodeTag(tagCode, reader);
           break;
         case 76:
-          this.preloadSymbolClass(reader, context, preloadProgress.curPreloadFrame - 1);
+          this.preloadSymbolClass(reader);
           break;
         case 43:
-          this.frameLabel(reader, preloadProgress.curPreloadFrame, context, tagLength);
+          this.frameLabel(reader);
           break;
         case 18:
           this.soundStreamHead(reader, 1);
@@ -23453,34 +16613,34 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           break;
         //////// Define ////////
         case 10:
-          this.defineFont(reader, 1, tagLength);
+          this.defineFont(reader, 1);
           break;
         case 48:
-          this.defineFont(reader, 2, tagLength);
+          this.defineFont(reader, 2);
           break;
         case 75:
-          this.defineFont(reader, 3, tagLength);
+          this.defineFont(reader, 3);
           break;
         case 20:
-          this.defineLossless(reader, 1, tagLength);
+          this.defineLossless(reader, 1);
           break;
         case 36:
-          this.defineLossless(reader, 2, tagLength);
+          this.defineLossless(reader, 2);
           break;
         case 6:
-          this.defineBits(reader, 1, tagLength);
+          this.defineBits(reader, 1);
           break;
         case 21:
-          this.defineBits(reader, 2, tagLength);
+          this.defineBits(reader, 2);
           break;
         case 35:
-          this.defineBits(reader, 3, tagLength);
+          this.defineBits(reader, 3);
           break;
         case 90:
-          this.defineBits(reader, 4, tagLength);
+          this.defineBits(reader, 4);
           break;
         case 14:
-          this.defineSound(context, reader, tagLength);
+          this.defineSound(context, reader);
           break;
         case 60:
           this.defineVideoStream(reader);
@@ -23510,31 +16670,31 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           this.defineText(reader, 2);
           break;
         case 59:
-          this.doInitAction(reader, tagLength, preloadProgress.curPreloadFrame);
+          this.doInitAction(reader);
           break;
         case 37:
           this.defineEditText(reader);
           break;
         case 7:
-          this.defineButton(reader, 1, tagLength);
+          this.defineButton(reader, 1);
           break;
         case 34:
-          this.defineButton(reader, 2, tagLength);
+          this.defineButton(reader, 2);
           break;
         case 87:
-          this.defineBinaryData(reader, tagLength);
+          this.defineBinaryData(reader);
           break;
         case 17:
           this.defineButtonSound(reader);
           break;
         case 23:
-          this.defineButtonCxform(reader, tagLength);
+          this.defineButtonCxform(reader);
           break;
         case 8:
-          this.jpegTables(reader, tagLength);
+          this.jpegTables(reader);
           break;
         case 61:
-          this.preloadVideoFrame(reader, tagLength);
+          this.preloadVideoFrame(reader);
           break;
         case 56:
           this.exportAssets(reader);
@@ -23542,10 +16702,16 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         case 74:
           this.csmTextSettings(reader);
           break;
+        case 57:
+          this.import_assets(context, reader, chunkLimit, 1);
+          break;
+        case 71:
+          this.import_assets(context, reader, chunkLimit, 2);
+          break;
         case 39:
-          return this.defineSprite(context, reader, tagLength, chunkLimit);
+          return this.defineSprite(context, reader, chunkLimit);
       }
-      if (chunkLimit.didOpsBreachLimit(context, tagLength)) {
+      if (chunkLimit.didOpsBreachLimit(context, tag_len)) {
         return true;
       }
       return false;
@@ -23559,21 +16725,50 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     if (subPreloadDone) {
       preloadProgress.nextPreloadChunk = g.byteStream.byte_offset;
     }
-    var is_finished = endTagFound || g.isEmpty();
+    var is_finished = !preloadProgress.awaiting_import && (endTagFound || g.isEmpty());
     if (is_finished) {
       preloadProgress.nextPreloadChunk = null;
     }
     return is_finished;
   }
-  MovieClipStatic.prototype.preloadBytecodeTag = function(tagCode, reader, context, cur_frame, tagLength) {
-    var tag = reader.parseTagWithCode(tagCode, tagLength);
+  MovieClipStatic.prototype.import_assets = function(context, reader, _chunk_limit, version) {
+    var obj = reader.parseImportAssets(version);
+    var asset_url = new TextDecoder().decode(obj.url);
+    if (!asset_url) return;
+    var exported_assets = obj.imports;
+    var movie = this.movie;
+    //console.log(asset_url);
+    for (var i = 0; i < exported_assets.length; i++) {
+      var asset = exported_assets[i];
+      var name = movie.encoding.decode(asset.name);
+      var id = asset.id;
+      //console.log("Importing asset: " + name + " (ID: " + id + ")");
+      //movie.library.registerImport(name, id);
+    }
+    //this.preloadProgress.awaiting_import = true;
+  }
+  MovieClipStatic.prototype.finish_importing = function() {
+    this.preloadProgress.awaiting_import = false;
+  }
+  MovieClipStatic.prototype.preloadBytecodeTag = function(tagCode, reader) {
+    var cur_frame = this.preloadProgress.curPreloadFrame - 1;
+    var tag;
+    switch (tagCode) {
+      case 72:
+        tag = reader.parseDoABC(1);
+        break;
+      case 82:
+        tag = reader.parseDoABC(2);
+        break;
+    }
     tag.tagcode = tagCode;
     if (!this.eagerTags[cur_frame]) {
       this.eagerTags[cur_frame] = new EagerTags();
     }
     this.eagerTags[cur_frame].abcTags.push(tag);
   }
-  MovieClipStatic.prototype.preloadSymbolClass = function(reader, context, cur_frame) {
+  MovieClipStatic.prototype.preloadSymbolClass = function(reader) {
+    var cur_frame = this.preloadProgress.curPreloadFrame - 1;
     var byteStream = reader.byteStream;
     var num_symbols = byteStream.readUint16();
     var symbolclass_names = [];
@@ -23590,11 +16785,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       symbols: symbolclass_names
     });
   }
-  MovieClipStatic.prototype.frameLabel = function(reader, cur_frame, context, tagLength) {
-    var movie = this.getMovie();
-    var frame_label = reader.parseFrameLabel(tagLength);
+  MovieClipStatic.prototype.frameLabel = function(reader) {
+    var cur_frame = this.preloadProgress.curPreloadFrame;
+    var frame_label = reader.parseFrameLabel();
     var label = reader.getEncoding().decode(frame_label.label);
-    if (!movie.isActionScript3()) {
+    if (!this.movie.isActionScript3()) {
       label = label.toLowerCase();
     }
     this.frameLabels.push([cur_frame, label]);
@@ -23605,29 +16800,29 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       this.frameLabelsMap.set(label, cur_frame);
     }
   }
-  MovieClipStatic.prototype.defineFont = function(reader, version, tagLength) {
-    var movie = this.getMovie();
+  MovieClipStatic.prototype.defineFont = function(reader, version) {
+    var movie = this.movie;
     var font;
     switch (version) {
       case 1:
-        font = reader.parseDefineFont1(tagLength);
+        font = reader.parseDefineFont1();
         break;
       case 2:
-        font = reader.parseDefineFont2(2, tagLength);
+        font = reader.parseDefineFont2(2);
         break;
       case 3:
-        font = reader.parseDefineFont2(3, tagLength);
+        font = reader.parseDefineFont2(3);
         break;
       case 4:
-        font = reader.parseDefineFont4(tagLength);
+        font = reader.parseDefineFont4();
         break;
     }
     var font_object = FlashFont.fromSwfTag(font, movie.encoding);
     movie.library.registerCharacter(font.id, new Character(Character.Font, font_object));
   }
-  MovieClipStatic.prototype.defineBits = function(reader, version, tagLength) {
-    var movie = this.getMovie();
-    var tag1 = reader.parseDefineBits(version, tagLength);
+  MovieClipStatic.prototype.defineBits = function(reader, version) {
+    var movie = this.movie;
+    var tag1 = reader.parseDefineBits(version);
     var rr = movie.library.jpegTables;
     var jpegTables = (version == 1) ? rr : null;
     var data = tag1.data;
@@ -23639,41 +16834,39 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         alpha: bitmadA
       }),
       handle: null,
-      avm2BitmapDataClass: null,
+      avm2BitmapDataClass: null
     }));
   }
-  MovieClipStatic.prototype.defineLossless = function(reader, version, tagLength) {
-    var movie = this.getMovie();
-    var bitmapInfo = reader.parseDefineBitsLossLess(version, tagLength);
-    movie.library.registerCharacter(bitmapInfo.id, new Character(Character.Bitmap, {
+  MovieClipStatic.prototype.defineLossless = function(reader, version) {
+    var bitmapInfo = reader.parseDefineBitsLossLess(version);
+    this.movie.library.registerCharacter(bitmapInfo.id, new Character(Character.Bitmap, {
       compressed: new CompressedBitmap(CompressedBitmap.Lossless, bitmapInfo),
       handle: null,
-      avm2BitmapDataClass: null,
+      avm2BitmapDataClass: null
     }));
   }
-  MovieClipStatic.prototype.defineSound = function(context, reader, tagLength) {
-    var movie = this.getMovie();
-    var tag = reader.parseDefineSound(tagLength);
+  MovieClipStatic.prototype.defineSound = function(context, reader) {
+    var tag = reader.parseDefineSound();
     var sp = context.audio.registerSound(tag);
-    movie.library.registerCharacter(tag.id, new Character(Character.Sound, sp));
+    this.movie.library.registerCharacter(tag.id, new Character(Character.Sound, sp));
   }
   MovieClipStatic.prototype.defineShape = function(reader, version) {
-    var movie = this.getMovie();
+    var movie = this.movie;
     var tag = reader.parseDefineShape(version);
     var shape = Graphic.fromSwfTag(movie, tag);
     movie.library.registerCharacter(tag.id, new Character(Character.Graphic, shape));
   }
   MovieClipStatic.prototype.defineMorphShape = function(reader, version) {
-    var movie = this.getMovie();
+    var movie = this.movie;
     var tag = reader.parseDefineMorphShape(version);
     var morph_shape = MorphShape.fromSwfTag(movie, tag);
     movie.library.registerCharacter(tag.id, new Character(Character.MorphShape, morph_shape));
   }
-  MovieClipStatic.prototype.defineSprite = function(context, reader, tagLength, chunkLimit) {
-    var movie = this.getMovie();
+  MovieClipStatic.prototype.defineSprite = function(context, reader, chunkLimit) {
+    var movie = this.movie;
     var id = reader.byteStream.readUint16();
     var numFrames = reader.byteStream.readUint16();
-    var movieClip = MovieClipStatic.withData(id, this.swf.resizeToReader(reader, tagLength - 4), numFrames, null);
+    var movieClip = MovieClipStatic.withData(id, movie, this.swf.resizeToReader(reader), numFrames, null, null);
     movie.library.registerCharacter(id, new Character(Character.MovieClip, movieClip));
     this.preloadProgress.curPreloadSymbol = id;
     var should_exit = chunkLimit.didOpsBreachLimit(context, 4);
@@ -23687,41 +16880,39 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
   MovieClipStatic.prototype.defineText = function(reader, version) {
-    var movie = this.getMovie();
+    var movie = this.movie;
     var tag = reader.parseDefineText(version);
     var text = StaticText.fromSwfTag(movie, tag);
     movie.library.registerCharacter(tag.id, new Character(Character.Text, text));
   }
   MovieClipStatic.prototype.defineEditText = function(reader) {
-    var movie = this.getMovie();
+    var movie = this.movie;
     var edit_text = reader.parseDefineEditText();
     var et_obj = TextField.fromSwfTag(movie, edit_text);
     movie.library.registerCharacter(edit_text.id, new Character(Character.EditText, et_obj));
   }
-  MovieClipStatic.prototype.defineButton = function(reader, version, tagLength) {
-    var movie = this.getMovie();
+  MovieClipStatic.prototype.defineButton = function(reader, version) {
+    var movie = this.movie;
 
-    var tag = reader.parseDefineButton(version, tagLength);
+    var tag = reader.parseDefineButton(version);
 
     var r = Avm1Button.fromSwfTag(movie, tag);
     movie.library.registerCharacter(tag.id, new Character(Character.Avm1Button, r));
   }
-  MovieClipStatic.prototype.defineBinaryData = function(reader, tagLength) {
-    var movie = this.getMovie();
-    var tag = reader.parseDefineBinaryData(tagLength);
+  MovieClipStatic.prototype.defineBinaryData = function(reader) {
+    var tag = reader.parseDefineBinaryData();
     var binarydata_obj = BinaryData.fromSwfTag(tag);
-    movie.library.registerCharacter(tag.id, new Character(Character.BinaryData, binarydata_obj));
+    this.movie.library.registerCharacter(tag.id, new Character(Character.BinaryData, binarydata_obj));
   }
   MovieClipStatic.prototype.defineVideoStream = function(reader) {
-    var movie = this.getMovie();
+    var movie = this.movie;
     var streamdef = reader.parseDefineVideoStream();
     var video = VideoDisplay.fromSwfTag(movie, streamdef);
     movie.library.registerCharacter(streamdef.id, new Character(Character.Video, video));
   }
   MovieClipStatic.prototype.defineButtonSound = function(reader) {
-    var movie = this.getMovie();
     var tag = reader.parseDefineButtonSound();
-    var resultButton = movie.library.characterById(tag.buttonId);
+    var resultButton = this.movie.library.characterById(tag.buttonId);
     if (resultButton) {
       if ((resultButton.type == Character.Avm1Button) || (resultButton.type == Character.Avm2Button)) {
         resultButton.data.setSounds(tag);
@@ -23732,10 +16923,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       log.warn("DefineButtonSound: Character ID " + tag.buttonId + " doesn't exist");
     }
   }
-  MovieClipStatic.prototype.defineButtonCxform = function(reader, tagLength) {
-    var movie = this.getMovie();
-    var tag = reader.parseDefineButtonCxform(tagLength);
-    var resultButton = movie.library.characterById(tag.id);
+  MovieClipStatic.prototype.defineButtonCxform = function(reader) {
+    var tag = reader.parseDefineButtonCxform();
+    var resultButton = this.movie.library.characterById(tag.id);
     if (resultButton) {
       if (resultButton.type == Character.Avm1Button) {
         resultButton.data.setColorTransforms(tag);
@@ -23746,11 +16936,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       log.warn("DefineButtonSound: Character ID " + tag.id + " doesn't exist");
     }
   }
-  MovieClipStatic.prototype.doInitAction = function(reader, tagLength, cur_frame) {
-    var movie = this.getMovie();
+  MovieClipStatic.prototype.doInitAction = function(reader) {
+    var cur_frame = this.preloadProgress.curPreloadFrame;
     var spriteId = reader.byteStream.readUint16();
-    var action = this.swf.resizeToReader(reader, tagLength - 2);
-    var movieclip = movie.library.characterById(spriteId);
+    var action = this.swf.resizeToReader(reader);
+    var movieclip = this.movie.library.characterById(spriteId);
     if (movieclip.type == Character.MovieClip) {
       if (this.initActions.has(cur_frame)) {
         this.initActions.get(cur_frame).push(action);
@@ -23766,18 +16956,16 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var sfl_data = reader.parseDefineSceneAndFrameLabelData();
     console.log(sfl_data);
   }
-  MovieClipStatic.prototype.preloadVideoFrame = function(reader, tagLength) {
-    var movie = this.getMovie();
-    var vframe = reader.parseVideoFrame(tagLength);
-    var library = movie.library;
+  MovieClipStatic.prototype.preloadVideoFrame = function(reader) {
+    var vframe = reader.parseVideoFrame();
+    var library = this.movie.library;
     var v = library.characterById(vframe.streamId);
     if (v.type == Character.Video) {
       v.data.preloadSwfFrame(vframe);
     }
   }
   MovieClipStatic.prototype.getRegisteredCharacterById = function(id) {
-    var movie = this.getMovie();
-    return movie.library.characterById(id);
+    return this.movie.library.characterById(id);
   }
   MovieClipStatic.prototype.registerExport = function(id, name, movie) {
     movie.library.registerExport(id, name);
@@ -23791,7 +16979,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
   MovieClipStatic.prototype.exportAssets = function(reader) {
-    var movie = this.getMovie();
     var tag = reader.parseExportAssets();
     var encoding = reader.getEncoding();
     var packages = tag.packages;
@@ -23801,16 +16988,15 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       var name = encoding.decode(_package[1]);
       var character = this.getRegisteredCharacterById(id);
       if (character) {
-        this.registerExport(id, name, movie);
+        this.registerExport(id, name, this.movie);
       } else {
         log.warn("Export asset: " + name + " (ID: " + id + ") not found in library");
       }
     }
   }
   MovieClipStatic.prototype.csmTextSettings = function(reader) {
-    var movie = this.getMovie();
     var tag = reader.parseCSMTextSettings();
-    var ch = movie.library.characterById(tag.id);
+    var ch = this.movie.library.characterById(tag.id);
     if (ch) {
       if (ch.type == Character.Text) {
         ch.data.setRenderSettings(tag);
@@ -23823,11 +17009,13 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       log.warn("Tried to apply CSMTextSettings to unregistered character ID");
     }
   }
-  MovieClipStatic.prototype.jpegTables = function(reader, tagLength) {
-    var movie = this.getMovie();
-    var jpeg_data = reader.byteStream.readBytes(tagLength);
-    movie.library.setJpegTables(jpeg_data);
+  MovieClipStatic.prototype.jpegTables = function(reader) {
+    var jpeg_data = reader.byteStream.readBytesToEnd();
+    this.movie.library.setJpegTables(jpeg_data);
   }
+
+  ///// ./src/display_object/stage.js /////
+
   var StageScaleMode = function(type) {
     this.type = type;
   }
@@ -23928,7 +17116,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Stage.prototype.setAlign = function(context, align) {
     this.align.set(align);
   }
-  Stage.prototype.getMovie = function(movie) {
+  Stage.prototype.getMovie = function() {
     return this.movie;
   }
   Stage.prototype.setMovie = function(movie) {
@@ -23986,7 +17174,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
 
-  ////////// Avm1.js //////////
+  ////////// ./src/avm1/ //////////
+
+  ///// ./src/avm1/value.js /////
 
   var Avm1Value = function() {
     this.a = arguments[0];
@@ -24328,15 +17518,15 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm1Value.Object = 6;
   Avm1Value.MovieClip = 7;
   Avm1Value.INSTANCE = {Undefined: new Avm1Value(Avm1Value.Undefined), Null: new Avm1Value(Avm1Value.Null)};
+
+  ///// ./src/avm1/error.js /////
+
   var Avm1Error = function(value) {
     this.value = value;
   }
-  var Avm1ExecutionName = function(type, str) {
-    this.type = type;
-    this.name = str;
-  }
-  Avm1ExecutionName.Static = 1;
-  Avm1ExecutionName.Dynamic = 2;
+
+  ///// ./src/avm1/property.js /////
+
   var Avm1Attribute = function() {
     this.DONT_ENUM = false;
     this.DONT_DELETE = false;
@@ -24409,6 +17599,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.getter = getter;
     this.setter = setter;
   }
+
+  ///// ./src/avm1/property_map.js /////
+
   var Avm1PropertyMapEntry = function(key, data) {
     this.key = key;
     this.data = data;
@@ -24460,6 +17653,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     result.reverse();
     return result;
   }
+
+  ///// ./src/avm1/object.js /////
+
   var Avm1NativeObject = function(type, data) {
     this.type = type;
     this.data = data;
@@ -25119,6 +18315,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return null;
   }
+
+  ///// ./src/avm1/super_object.js /////
+
   var Avm1SuperObject = function(thisObject, depth) {
     this.thisObject = thisObject;
     this.depth = depth;
@@ -25182,6 +18381,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return method.call(name, activation, Avm1Value.fromObject(_this), args);
     }
   }
+
+  ///// ./src/avm1/function.js /////
+
   var Avm1ExecutionReason = function(type) {
     this.type = type;
   }
@@ -25364,6 +18566,14 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm1Executable.EMPTY = new Avm1Executable(Avm1Executable.Native, function(a, b, c) {
     return Avm1Value.INSTANCE.Undefined;
   });
+  
+  var Avm1ExecutionName = function(type, str) {
+    this.type = type;
+    this.name = str;
+  }
+  Avm1ExecutionName.Static = 1;
+  Avm1ExecutionName.Dynamic = 2;
+
   var Avm1FunctionObject = function(_function, _constructor) {
     this._function = _function;
     this._constructor = _constructor;
@@ -25475,184 +18685,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return Avm1Value.fromObject(_this);
     }
   }
-  var Avm1ArrayBuilder = function(proto, constr) {
-    this.length_prop = "length";
-    this.proto_prop = "__proto__";
-    this.constructor_prop = "constructor";
-    this.proto = proto;
-    this.constr = constr;
-  }
-  Avm1ArrayBuilder.createNew = function(activation) {
-    var constr = activation.resolve_class(["Button"]);
-    var proto = constr ? constr.getPrototype(activation) : null;
-    return new Avm1ArrayBuilder(proto, constr);
-  }
-  Avm1ArrayBuilder.createEmpty = function(activation) {
-    return Avm1ArrayBuilder.createNew(activation).with([]);
-  }
-  Avm1ArrayBuilder.prototype.init_with = function(_this, elements) {
-    var length = 0;
-    for (var i = 0; i < elements.length; i++) {
-      var length_str = length + "";
-      _this.defineValue(length_str, elements[i], new Avm1Attribute());
-      length++;
-    }
-    _this.defineValue(this.length_prop, Avm1Value.fromNumber(length), new Avm1Attribute().dontEnum().dontDelete());
-    _this.setNative(new Avm1NativeObject(Avm1NativeObject.Array, this));
-  }
-  Avm1ArrayBuilder.prototype.with = function(elements) {
-    var obj = Avm1Object.createNewWithoutProto();
-    if (this.proto) obj.defineValue(this.proto_prop, this.proto, new Avm1Attribute().dontEnum().dontDelete());
-    if (this.constr) obj.defineValue(this.constructor_prop, Avm1Value.fromObject(this.constr), new Avm1Attribute().dontEnum().dontDelete());
-    this.init_with(obj, elements);
-    return obj;
-  }
-  var Avm1Sound = function(owner) {
-    this.sound = null;
-    this.sound_instance = null;
-    this.owner = owner;
-    this.position = 0;
-    this.duration = null;
-    this.is_streaming = false;
-  }
-  Avm1Sound.prototype.setSound = function(sound) {
-    this.sound = sound;
-  }
-  Avm1Sound.prototype.setPosition = function(position) {
-    this.position = position;
-  }
-  Avm1Sound.prototype.setIsStreaming = function(is_streaming) {
-    this.is_streaming = is_streaming;
-  }
-  Avm1Sound.prototype.setSoundInstance = function(a) {
-    this.sound_instance = a;
-  }
-  var Avm1ColorTransformObject = function(data) {
-    this.red_multiplier = data.red_multiplier;
-    this.green_multiplier = data.green_multiplier;
-    this.blue_multiplier = data.blue_multiplier;
-    this.alpha_multiplier = data.alpha_multiplier;
-    this.red_offset = data.red_offset;
-    this.green_offset = data.green_offset;
-    this.blue_offset = data.blue_offset;
-    this.alpha_offset = data.alpha_offset;
-  }
-  Avm1ColorTransformObject.construct = function(activation, color_transform) {
-    var args = [
-      Avm1Value.fromNumber(color_transform[0]),
-      Avm1Value.fromNumber(color_transform[1]),
-      Avm1Value.fromNumber(color_transform[2]),
-      Avm1Value.fromNumber(color_transform[3]),
-      Avm1Value.fromNumber(color_transform[4]),
-      Avm1Value.fromNumber(color_transform[5]),
-      Avm1Value.fromNumber(color_transform[6]),
-      Avm1Value.fromNumber(color_transform[7])
-    ];
-    return activation.instantiate_class_as_script(["flash", "geom", "ColorTransform"], args);
-  }
-  Avm1ColorTransformObject.cast = function(value) {
-    if (value.a == Avm1Value.Object) {
-      var native = value.b.getNative();
-      if (native.type == Avm1NativeObject.ColorTransform) {
-        return native.data;
-      }
-    }
-    return null;
-  }
-  Avm1ColorTransformObject.fromColorTransform = function(color_transform) {
-    return [color_transform.red_multiplier, color_transform.green_multiplier, color_transform.blue_multiplier, color_transform.alpha_multiplier, color_transform.red_offset, color_transform.green_offset, color_transform.blue_offset, color_transform.alpha_offset];
-  }
-  Avm1ColorTransformObject.prototype.clone = function() {
-    return new Avm1ColorTransformObject({
-      red_multiplier: this.red_multiplier,
-      green_multiplier: this.green_multiplier,
-      blue_multiplier: this.blue_multiplier,
-      alpha_multiplier: this.alpha_multiplier,
-      red_offset: this.red_offset,
-      green_offset: this.green_offset,
-      blue_offset: this.blue_offset,
-      alpha_offset: this.alpha_offset,
-    });
-  }
-  Avm1ColorTransformObject.IDENTITY = new Avm1ColorTransformObject({
-    red_multiplier: 1,
-    green_multiplier: 1,
-    blue_multiplier: 1,
-    alpha_multiplier: 1,
-    red_offset: 0,
-    green_offset: 0,
-    blue_offset: 0,
-    alpha_offset: 0
-  });
-  var Avm1TransformObject = function(clip) {
-    this.clip = clip;
-  }
-  Avm1TransformObject.createNew = function(activation, args) {
-    var arg = args[0];
-    if (arg) {
-      var clip;
-      switch (arg.a) {
-        case Avm1Value.MovieClip:
-          clip = arg.b;
-          break;
-        case Avm1Value.Object:
-          clip = Avm1MovieClipReference.tryFromStagePbject(activation, arg.b);
-          break;
-        default:
-          return null;
-      }
-      return new Avm1TransformObject(clip);
-    } else {
-      return null;
-    }
-  }
-  Avm1TransformObject.prototype.getClip = function(activation) {
-    var clip = this.clip;
-    if (clip) {
-      var res = clip.resolveReference(activation);
-      return res ? res[2] : null;
-    } else {
-      return null;
-    }
-  }
-  var Avm1SharedObject = function() {
-    this.name = "";
-  }
-  function avm1_args_try_get_object(myargs, activation, i) {
-    var value = myargs[i];
-    if (value) {
-      return value.coerceToObject(activation);
-    }
-    return null;
-  }
-  function avm1_args_try_get_i32(myargs, activation, i, undefined_behaviour) {
-    var value = myargs[i];
-    if (value) {
-      if ((undefined_behaviour == false) && (value.a == Avm1Value.Undefined)) {
-        return null;
-      }
-      return value.coerceToI32(activation);
-    }
-    return null;
-  }
-  var Avm1FSCommand = {
-    parse: function(url) {
-      var prefix = "fscommand:";
-      if (url.length < prefix.length) {
-        return null;
-      }
-      var head = url.slice(0, prefix.length);
-      var tail = url.slice(prefix.length);
-      if (head == prefix) {
-        return tail;
-      } else {
-        return null;
-      }
-    },
-    handle: function(command, args, activation) {
-      
-    }
-  }
+
+  ///// ./src/avm1/property_decl.js /////
+  
   var Avm1PropertyOrder = {
     PrototypeFirst: 1,
     PrototypeLast: 2
@@ -25789,6 +18824,183 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       attributes: attributes || []
     }
   }
+
+  ///// ./src/avm1/parameters.js /////
+
+  function avm1_args_try_get_object(myargs, activation, i) {
+    var value = myargs[i];
+    if (value) {
+      return value.coerceToObject(activation);
+    }
+    return null;
+  }
+  function avm1_args_try_get_i32(myargs, activation, i, undefined_behaviour) {
+    var value = myargs[i];
+    if (value) {
+      if ((undefined_behaviour == false) && (value.a == Avm1Value.Undefined)) {
+        return null;
+      }
+      return value.coerceToI32(activation);
+    }
+    return null;
+  }
+
+  ///// ./src/avm1/globals.js /////
+
+  var Avm1ArrayBuilder = function(proto, constr) {
+    this.length_prop = "length";
+    this.proto_prop = "__proto__";
+    this.constructor_prop = "constructor";
+    this.proto = proto;
+    this.constr = constr;
+  }
+  Avm1ArrayBuilder.createNew = function(activation) {
+    var constr = activation.resolve_class(["Array"]);
+    var proto = constr ? constr.getPrototype(activation) : null;
+    return new Avm1ArrayBuilder(proto, constr);
+  }
+  Avm1ArrayBuilder.createEmpty = function(activation) {
+    return Avm1ArrayBuilder.createNew(activation).with([]);
+  }
+  Avm1ArrayBuilder.prototype.init_with = function(_this, elements) {
+    var length = 0;
+    for (var i = 0; i < elements.length; i++) {
+      var length_str = length + "";
+      _this.defineValue(length_str, elements[i], new Avm1Attribute());
+      length++;
+    }
+    _this.defineValue(this.length_prop, Avm1Value.fromNumber(length), new Avm1Attribute().dontEnum().dontDelete());
+    _this.setNative(new Avm1NativeObject(Avm1NativeObject.Array, this));
+  }
+  Avm1ArrayBuilder.prototype.with = function(elements) {
+    var obj = Avm1Object.createNewWithoutProto();
+    if (this.proto) obj.defineValue(this.proto_prop, this.proto, new Avm1Attribute().dontEnum().dontDelete());
+    if (this.constr) obj.defineValue(this.constructor_prop, Avm1Value.fromObject(this.constr), new Avm1Attribute().dontEnum().dontDelete());
+    this.init_with(obj, elements);
+    return obj;
+  }
+  var Avm1Sound = function(owner) {
+    this.sound = null;
+    this.sound_instance = null;
+    this.owner = owner;
+    this.position = 0;
+    this.duration = null;
+    this.is_streaming = false;
+  }
+  Avm1Sound.prototype.setSound = function(sound) {
+    this.sound = sound;
+  }
+  Avm1Sound.prototype.setPosition = function(position) {
+    this.position = position;
+  }
+  Avm1Sound.prototype.setIsStreaming = function(is_streaming) {
+    this.is_streaming = is_streaming;
+  }
+  Avm1Sound.prototype.setSoundInstance = function(a) {
+    this.sound_instance = a;
+  }
+  var Avm1ColorTransformObject = function(data) {
+    this.red_multiplier = data.red_multiplier;
+    this.green_multiplier = data.green_multiplier;
+    this.blue_multiplier = data.blue_multiplier;
+    this.alpha_multiplier = data.alpha_multiplier;
+    this.red_offset = data.red_offset;
+    this.green_offset = data.green_offset;
+    this.blue_offset = data.blue_offset;
+    this.alpha_offset = data.alpha_offset;
+  }
+  Avm1ColorTransformObject.construct = function(activation, color_transform) {
+    var args = [
+      Avm1Value.fromNumber(color_transform[0]),
+      Avm1Value.fromNumber(color_transform[1]),
+      Avm1Value.fromNumber(color_transform[2]),
+      Avm1Value.fromNumber(color_transform[3]),
+      Avm1Value.fromNumber(color_transform[4]),
+      Avm1Value.fromNumber(color_transform[5]),
+      Avm1Value.fromNumber(color_transform[6]),
+      Avm1Value.fromNumber(color_transform[7])
+    ];
+    return activation.instantiate_class_as_script(["flash", "geom", "ColorTransform"], args);
+  }
+  Avm1ColorTransformObject.cast = function(value) {
+    if (value.a == Avm1Value.Object) {
+      var native = value.b.getNative();
+      if (native.type == Avm1NativeObject.ColorTransform) {
+        return native.data;
+      }
+    }
+    return null;
+  }
+  Avm1ColorTransformObject.fromColorTransform = function(color_transform) {
+    return [color_transform.red_multiplier, color_transform.green_multiplier, color_transform.blue_multiplier, color_transform.alpha_multiplier, color_transform.red_offset, color_transform.green_offset, color_transform.blue_offset, color_transform.alpha_offset];
+  }
+  Avm1ColorTransformObject.prototype.clone = function() {
+    return new Avm1ColorTransformObject({
+      red_multiplier: this.red_multiplier,
+      green_multiplier: this.green_multiplier,
+      blue_multiplier: this.blue_multiplier,
+      alpha_multiplier: this.alpha_multiplier,
+      red_offset: this.red_offset,
+      green_offset: this.green_offset,
+      blue_offset: this.blue_offset,
+      alpha_offset: this.alpha_offset,
+    });
+  }
+  Avm1ColorTransformObject.IDENTITY = new Avm1ColorTransformObject({
+    red_multiplier: 1,
+    green_multiplier: 1,
+    blue_multiplier: 1,
+    alpha_multiplier: 1,
+    red_offset: 0,
+    green_offset: 0,
+    blue_offset: 0,
+    alpha_offset: 0
+  });
+  var Avm1TransformObject = function(clip) {
+    this.clip = clip;
+  }
+  Avm1TransformObject.createNew = function(activation, args) {
+    var arg = args[0];
+    if (arg) {
+      var clip;
+      switch (arg.a) {
+        case Avm1Value.MovieClip:
+          clip = arg.b;
+          break;
+        case Avm1Value.Object:
+          clip = Avm1MovieClipReference.tryFromStagePbject(activation, arg.b);
+          break;
+        default:
+          return null;
+      }
+      return new Avm1TransformObject(clip);
+    } else {
+      return null;
+    }
+  }
+  Avm1TransformObject.prototype.getClip = function(activation) {
+    var clip = this.clip;
+    if (clip) {
+      var res = clip.resolveReference(activation);
+      return res ? res[2] : null;
+    } else {
+      return null;
+    }
+  }
+  var Avm1SharedObject = function() {
+    this.name = "";
+  }
+
+  var AVM1_PLAYERGLOBAL = (function() {
+    var base64 = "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";
+    var str = atob(base64);
+    var data = new Uint8Array(str.length);
+    for (var i = 0; i < data.length; i++) {
+      data[i] = str.charCodeAt(i);
+    }
+    return data;
+  }());
+
   var avm1_globals = {};
   var AVM1_DEPTH_BIAS = 16384;
   var AVM1_MAX_DEPTH = 2130706428;
@@ -27994,7 +21206,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return Avm1Value.INSTANCE.Undefined;
     }
     return {
-      asnative: asnative,
+      asnative: asnative
     }
   }());
   var avm1_global = (function() {
@@ -28194,7 +21406,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         "Button": avm1_dsp_value(button.constr, a_d_e),
         "TextField": avm1_dsp_value(text_field.constr, a_d_e),
         "Stage": avm1_dsp_value(stage, a_d_e),
-        "flash": avm1_dsp_value(flash, a_d_e),
+        "flash": avm1_dsp_value(flash, a_d_e)
       });
 
       // flash
@@ -28210,7 +21422,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         "Point": avm1_dsp_value(null),
         "Matrix": avm1_dsp_value(null),
         "ColorTransform": avm1_dsp_value(color_transform.constr),
-        "Transform": avm1_dsp_value(transform.constr),
+        "Transform": avm1_dsp_value(transform.constr)
       });
 
       return [
@@ -28239,27 +21451,20 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         builtins = null;
       }
       if (builtins) {
-        if (builtins.get("zoom", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("zoom", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.zoom = false;
-        }
-        if (builtins.get("quality", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("quality", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.quality = false;
-        }
-        if (builtins.get("play", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("play", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.play = false;
-        }
-        if (builtins.get("loop", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("loop", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.loop_ = false;
-        }
-        if (builtins.get("rewind", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("rewind", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.rewind = false;
-        }
-        if (builtins.get("forward_back", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("forward_back", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.forward_and_back = false;
-        }
-        if (builtins.get("print", activation).eq(Avm1Value.fromBoolean(false))) {
+        if (builtins.get("print", activation).eq(Avm1Value.fromBoolean(false))) 
           builtin_items.print = false;
-        }
       }
     }
     result.build_builtin_items(builtin_items, activation.context);
@@ -28309,6 +21514,30 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return result;
   };
+
+  ///// ./src/avm1/fscommand.js /////
+
+  var Avm1FSCommand = {
+    parse: function(url) {
+      var prefix = "fscommand:";
+      if (url.length < prefix.length) {
+        return null;
+      }
+      var head = url.slice(0, prefix.length);
+      var tail = url.slice(prefix.length);
+      if (head == prefix) {
+        return tail;
+      } else {
+        return null;
+      }
+    },
+    handle: function(command, args, activation) {
+      
+    }
+  }
+
+  ///// ./src/avm1/stage_object.js /////
+
   var avm1_stage_object = {};
   avm1_stage_object.get_property = function(dobj, name, activation) {
     var magic_property = name[0] == "_";
@@ -28686,6 +21915,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       ["_ymouse", y_mouse, null]
     ]
   }());
+
+  ///// ./src/avm1/scope.js /////
+
   var Avm1ScopeClass = function(type) {
     this.type = type;
   }
@@ -28777,58 +22009,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return this.parent.delete(activation, name);
     return false;
   }
-  var Avm1ReturnType = function(type, value) {
-    this.type = type;
-    if (arguments.length == 2) 
-      this.value = value;
-  }
-  Avm1ReturnType.prototype.getValue = function() {
-    return (this.type == Avm1ReturnType.explicit) ? this.value : Avm1Value.INSTANCE.Undefined;
-  }
-  Avm1ReturnType.implicit = 0;
-  Avm1ReturnType.explicit = 1;
-  var Avm1FrameControl = function(type, value) {
-    this.type = type;
-    if (arguments.length == 2) 
-      this.value = value;
-  }
-  Avm1FrameControl.continue = 0;
-  Avm1FrameControl.return = 1;
-  Avm1FrameControl.objContinue = new Avm1FrameControl(Avm1FrameControl.continue);
-  var Avm1ActivationIdentifier = function(data) {
-    this.parent = data.parent;
-    this.name = data.name;
-    this.depth = data.depth;
-    this.function_count = data.function_count;
-    this.special_count = data.special_count;
-  }
-  Avm1ActivationIdentifier.root = function(name) {
-    return new Avm1ActivationIdentifier({
-      parent: null,
-      name: name,
-      depth: 0,
-      function_count: 0,
-      special_count: 0
-    });
-  }
-  Avm1ActivationIdentifier.prototype.child = function(name) {
-    return new Avm1ActivationIdentifier({
-      parent: this,
-      name: name,
-      depth: this.depth + 1,
-      function_count: this.function_count,
-      special_count: this.special_count
-    });
-  }
-  Avm1ActivationIdentifier.prototype.function = function(name, reason, max_recursion_depth) {
-    return new Avm1ActivationIdentifier({
-      parent: this,
-      name: name,
-      depth: this.depth + 1,
-      function_count: this.function_count,
-      special_count: this.special_count
-    });
-  }
+
+  ///// ./src/avm1/callable_value.js /////
+  
   var Avm1CallableValue = function(type, value, value2) {
     this.type = type;
     this.value = value;
@@ -28855,6 +22038,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   Avm1CallableValue.UnCallable = 1;
   Avm1CallableValue.Callable = 2;
+
+  ///// ./src/avm1/object_reference.js /////
+
   var MovieClipPath = function(path) {
     var level = 0;
     var parts = path.split(".");
@@ -28960,6 +22146,61 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       return [false, dd.getObject1OrBare(), dd];
     }
     return null;
+  }
+
+  ///// ./src/avm1/object_reference.js /////
+
+  var Avm1ReturnType = function(type, value) {
+    this.type = type;
+    if (arguments.length == 2) 
+      this.value = value;
+  }
+  Avm1ReturnType.prototype.getValue = function() {
+    return (this.type == Avm1ReturnType.explicit) ? this.value : Avm1Value.INSTANCE.Undefined;
+  }
+  Avm1ReturnType.implicit = 0;
+  Avm1ReturnType.explicit = 1;
+  var Avm1FrameControl = function(type, value) {
+    this.type = type;
+    if (arguments.length == 2) 
+      this.value = value;
+  }
+  Avm1FrameControl.continue = 0;
+  Avm1FrameControl.return = 1;
+  Avm1FrameControl.objContinue = new Avm1FrameControl(Avm1FrameControl.continue);
+  var Avm1ActivationIdentifier = function(data) {
+    this.parent = data.parent;
+    this.name = data.name;
+    this.depth = data.depth;
+    this.function_count = data.function_count;
+    this.special_count = data.special_count;
+  }
+  Avm1ActivationIdentifier.root = function(name) {
+    return new Avm1ActivationIdentifier({
+      parent: null,
+      name: name,
+      depth: 0,
+      function_count: 0,
+      special_count: 0
+    });
+  }
+  Avm1ActivationIdentifier.prototype.child = function(name) {
+    return new Avm1ActivationIdentifier({
+      parent: this,
+      name: name,
+      depth: this.depth + 1,
+      function_count: this.function_count,
+      special_count: this.special_count
+    });
+  }
+  Avm1ActivationIdentifier.prototype.function = function(name, reason, max_recursion_depth) {
+    return new Avm1ActivationIdentifier({
+      parent: this,
+      name: name,
+      depth: this.depth + 1,
+      function_count: this.function_count,
+      special_count: this.special_count
+    });
   }
   var Avm1Activation = function(context, id) {
     this.context = context;
@@ -29411,9 +22652,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }
     }
     return new Avm1ReturnType(Avm1ReturnType.implicit);
-  }
-  Avm1Activation.prototype.doAction = function(code, read) {
-    
   }
   Avm1Activation.prototype.actionEnd = function() {
     return new Avm1FrameControl(Avm1FrameControl.return, new Avm1ReturnType(Avm1ReturnType.implicit));
@@ -30274,21 +23512,21 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return Avm1FrameControl.objContinue;
   }
   Avm1Activation.prototype.actionBitLShift = function() { // ActionBitLShift
-    var a = this.pop().coerceToI32(this) & 0b11111;
+    var a = this.pop().coerceToI32(this) & 0x1f;
     var b = this.pop().coerceToI32(this);
     var result = b << a;
     this.push(Avm1Value.fromNumber(result));
     return Avm1FrameControl.objContinue;
   }
   Avm1Activation.prototype.actionBitRShift = function() { // ActionBitRShift
-    var a = this.pop().coerceToU32(this) & 0b11111;
+    var a = this.pop().coerceToU32(this) & 0x1f;
     var b = this.pop().coerceToI32(this);
     var result = b >> a;
     this.push(Avm1Value.fromNumber(result));
     return Avm1FrameControl.objContinue;
   }
   Avm1Activation.prototype.actionBitURShift = function() { // ActionBitURShift
-    var a = this.pop().coerceToU32(this) & 0b11111;
+    var a = this.pop().coerceToU32(this) & 0x1f;
     var b = this.pop().coerceToU32(this);
     var result = b >>> a;
     if ((this.swfVersion >= 8) && (this.swfVersion <= 9)) {
@@ -30800,6 +24038,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return Avm1FrameControl.objContinue;
   }
   
+  ///// ./src/avm1/runtime.js /////
   var Avm1GlobalEnv = function() {
     var result_globals  = avm1_global.create_globals();
     this.globalScope = Avm1Scope.fromGlobalObject(result_globals[1]);
@@ -30807,15 +24046,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.broadcasterFunctions = null;
     this.constructorRegistry = new Avm1PropertyMap();
   }
-  var AVM1_PLAYERGLOBAL = (function() {
-    var base64 = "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";
-    var str = atob(base64);
-    var data = new Uint8Array(str.length);
-    for (var i = 0; i < data.length; i++) {
-      data[i] = str.charCodeAt(i);
-    }
-    return data;
-  }());
   var Avm1 = function() {
     this.version = 6;
     this.constantPool = [];
@@ -30846,12 +24076,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return swf_version >= 7;
   }
   Avm1.load_player_globals = function(context) {
-    var movie_data = SwfMovie.from(SwfInput.decompressSwf(AVM1_PLAYERGLOBAL));
+    var movie_data = SwfMovie.fromData(AVM1_PLAYERGLOBAL, "file:///", null, null);
     var slice = SwfSlice.from(movie_data);
     var reader = slice.readFrom(0);
-    var tag_callback = function(reader, tagCode, tagLen) {
+    var tag_callback = function(reader, tagCode) {
       if (tagCode == 12) {
-        Avm1.runStackFrameForGlobals(slice.resizeToReader(reader, tagLen), context);
+        Avm1.runStackFrameForGlobals(slice.resizeToReader(reader), context);
       }
       return false;
     }
@@ -30918,9 +24148,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         continue;
       }
       if (method_name) {
-        listener_object.callMethod(method_name, call_args, activation, Avm1ExecutionReason.INSTANCE.Special);
+        listener_object.callMethod(method_name, [], activation, Avm1ExecutionReason.INSTANCE.Special);
       } else {
-        listener_object.call(method_name, activation, l, call_args);
+        listener_object.call(method_name, activation, l, []);
       }
     }
     return has_listeners;
@@ -30933,7 +24163,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       this.has_mouse_listener = has_listener;
     }
   }
-  Avm1.prototype.runStacFrameForMethod = function(active_clip, obj, name, args, context) {
+  Avm1.prototype.runStackFrameForMethod = function(active_clip, obj, name, args, context) {
     if (context.avm1.halted) {
       return;
     }
@@ -31072,11 +24302,14 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
 
-  ////////// Avm2.js //////////
+  ////////// ./src/avm2/ //////////
+
+  ///// ./src/avm2/namespace.js /////
 
   var Avm2NamespaceData = function(kind, string) {
     this.type = kind;
     this.string = string;
+    this.version = null;
   }
   Avm2NamespaceData.Namespace = 1;
   Avm2NamespaceData.PackageInternal = 2;
@@ -31131,6 +24364,20 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2Namespace.prototype.is_private = function() {
     return this._ ? this._.type == Avm2NamespaceData.Private : false;
   }
+  var Avm2CommonNamespaces = function() {
+    this.public_namespace = new Avm2Namespace(new Avm2NamespaceData(Avm2NamespaceData.Namespace, ""));
+  }
+  Avm2CommonNamespaces.prototype.public_all = function() {
+    return this.public_namespace;
+  }
+  Avm2CommonNamespaces.prototype.public_vm_internal = function() {
+    return this.public_namespace;
+  }
+  Avm2CommonNamespaces.prototype.public_for = function(version) {
+    return this.public_namespace;
+  }
+
+  ///// ./src/avm2/multiname.js /////
 
   var ATSome = function(data) {
     this.data = data;
@@ -31245,7 +24492,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         if (abc_multiname.parameters.length != 1) {
           throw new Error("make_error_1107");
         }
-        _base.param = translation_unit.poolMultinameStaticAny(activation, abc_multiname.parameters[0]);
+        _base.param = new ATSome(translation_unit.poolMultinameStaticAny(activation, abc_multiname.parameters[0]));
         multiname = _base;
         break;
     }
@@ -31297,6 +24544,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return result;
   }
 
+  ///// ./src/avm2/qname.js /////
+
   var Avm2QName = function(ns, name) {
     this.ns = ns;
     this.name = name;
@@ -31309,7 +24558,31 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return new Avm2QName(name.namespaceSet()[0], name.name);
   }
 
-  ////////// Avm2Property //////////
+  ///// ./src/avm2/property.js /////
+
+  var Avm2Property = function(type, data) {
+    this.type = type;
+    this.data = data;
+  }
+  Avm2Property.newMethod = function(disp_id) {
+    return new Avm2Property(Avm2Property.Method, disp_id);
+  }
+  Avm2Property.newGetter = function(disp_id) {
+    return new Avm2Property(Avm2Property.Virtual, {get:disp_id,set:null});
+  }
+  Avm2Property.newSetter = function(disp_id) {
+    return new Avm2Property(Avm2Property.Virtual, {get:null,set:disp_id});
+  }
+  Avm2Property.newSlot = function(slot_id) {
+    return new Avm2Property(Avm2Property.Slot, slot_id);
+  }
+  Avm2Property.newConstSlot = function(slot_id) {
+    return new Avm2Property(Avm2Property.ConstSlot, slot_id);
+  }
+  Avm2Property.Virtual = 1;
+  Avm2Property.Method = 2;
+  Avm2Property.Slot = 3;
+  Avm2Property.ConstSlot = 4;
   var Avm2PropertyClass = function(type) {
     this._ = type;
     this.a = null;
@@ -31337,37 +24610,38 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2PropertyClass.prototype.get_name = function() {
     
   }
-  var Avm2Property = function(type, data) {
-    this.type = type;
-    this.data = data;
-  }
-  Avm2Property.newMethod = function(disp_id) {
-    return new Avm2Property(Avm2Property.Method, disp_id);
-  }
-  Avm2Property.newGetter = function(disp_id) {
-    return new Avm2Property(Avm2Property.Virtual, {get:disp_id,set:null});
-  }
-  Avm2Property.newSetter = function(disp_id) {
-    return new Avm2Property(Avm2Property.Virtual, {get:null,set:disp_id});
-  }
-  Avm2Property.newSlot = function(slot_id) {
-    return new Avm2Property(Avm2Property.Slot, slot_id);
-  }
-  Avm2Property.newConstSlot = function(slot_id) {
-    return new Avm2Property(Avm2Property.ConstSlot, slot_id);
-  }
-  Avm2Property.Virtual = 1;
-  Avm2Property.Method = 2;
-  Avm2Property.Slot = 3;
-  Avm2Property.ConstSlot = 4;
-  ////////// Avm2PropertyMap //////////
+
+  ///// ./src/avm2/property_map.js /////
   var Avm2PropertyMap = function() {
     this.properties = Object.create(null);
   }
-  Avm2PropertyMap.prototype.get = function(name) {}
-  Avm2PropertyMap.prototype.getForMultiname = function(name) {}
+  Avm2PropertyMap.prototype.get = function(name) {
+    var local_name = name.name;
+    if (local_name != null) {
+      var hgf = this.properties[local_name];
+      if (hgf) {
+        return hgf[1];
+      }
+    }
+    return null;
+  }
+  Avm2PropertyMap.prototype.getForMultiname = function(name) {
+    if (name.hasLazyComponent()) {
+      pinkfie_error("Lookup on lazy Multiname should never happen " + name.name);
+    }
+    var local_name = name.name;
+    if (local_name != null) {
+      var hgf = this.properties[local_name];
+      if (hgf) {
+        return hgf[1];
+      }
+    }
+    return null;
+  }
   Avm2PropertyMap.prototype.get_with_ns_for_multiname = function(name) {}
-  Avm2PropertyMap.prototype.contains_key = function(name) {}
+  Avm2PropertyMap.prototype.contains_key = function(name) {
+    return name.name in this.properties;
+  }
   Avm2PropertyMap.prototype.insert = function(name, value) {
     this.properties[name.name] = [name.ns, value];
   }
@@ -31377,10 +24651,10 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2PropertyMap.prototype.remove = function(name) {
 
   }
-  ////////// Value //////////
-  var Avm2ValueHint = function(type) {
-    this.type = type;
-  }
+
+  ///// ./src/avm2/value.js /////
+
+  var Avm2ValueHint = {};
   Avm2ValueHint.String = 1;
   Avm2ValueHint.Number = 2;
 
@@ -31622,17 +24896,225 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
 
-  // VTable
+  ///// ./src/avm2/vtable.js /////
 
-  var Avm2VTable = function() {
-    this.scope = null;
-    this.protected_namespace = null;
-    this.resolved_traits = new Avm2PropertyMap();
-    this.slot_metadata_table = new Map();
-    this.disp_metadata_table = new Map();
-    this.slot_classes = [];
-    this.method_table = [];
-    this.default_slots = [];
+  var Avm2SlotInfo = function(property_class, default_value) {
+    this.property_class = property_class;
+    this.default_value = default_value;
+  }
+
+  var Avm2ClassBoundMethod = function(super_class_obj, scope, method) {
+    this.super_class_obj = super_class_obj;
+    this.scope = scope;
+    this.method = method;
+  }
+
+  function avm2_trait_to_default_value(trait_data) {
+    switch(trait_data.kind) {
+      case 0: // Slot
+      case 6: // Const
+        return trait_data.data.defaultValue;
+      case 4: // Class
+        return Avm2Value.INSTANCE.Null;
+    }
+  }
+
+  var Avm2VTable = function(scope, protected_namespace, resolved_traits, slot_metadata_table, disp_metadata_table, slot_table, method_table) {
+    this.scope = scope;
+    this.protected_namespace = protected_namespace;
+    this.resolved_traits = resolved_traits;
+    this.slot_metadata_table = slot_metadata_table;
+    this.disp_metadata_table = disp_metadata_table;
+    this.slot_table = slot_table;
+    this.method_table = method_table;
+  }
+  Avm2VTable.empty = function() {
+    return new Avm2VTable(null, null, new Avm2PropertyMap(), new Map(), new Map(), [], []);
+  }
+  Avm2VTable.createNew = function(defining_class_def, super_class_obj, scope, superclass_vtable) {
+    return Avm2VTable.init_vtable(defining_class_def, super_class_obj, scope, superclass_vtable);
+  }
+  Avm2VTable.init_vtable = function(defining_class_def, super_class_obj, scope, superclass_vtable) {
+    var resolved_traits = new Avm2PropertyMap();
+    var slot_metadata_table = new Map();
+    var disp_metadata_table = new Map();
+    var slot_table = [];
+    var method_table = [];
+    var new_slots = [];
+    var first_slot_offset = 0;
+    var force_auto_assign_slots = false;
+    if (superclass_vtable) {
+
+    }
+    var defining_tunit = defining_class_def.translation_unit();
+    if (defining_tunit) {
+      var current_super_class = defining_class_def.super_class;
+      while (current_super_class) {
+        var super_tunit = current_super_class.translation_unit();
+        if (super_tunit) {
+          if (defining_tunit !== super_tunit && current_super_class.vtable.slot_count() != 0) {
+            force_auto_assign_slots = true;
+            break;
+          }
+        }
+        current_super_class = current_super_class.super_class;
+      }
+    }
+    for (var i = 0; i < defining_class_def.traits.length; i++) {
+      var trait_data = defining_class_def.traits[i];
+      switch(trait_data.kind) {
+        case 1: // Method
+          var entry = new Avm2ClassBoundMethod(super_class_obj, scope, trait_data.data.method);
+          var _trait = resolved_traits.get(trait_data.name);
+          if (_trait) {
+            var metadata = trait_data.metadata;
+            if (metadata) {
+              disp_metadata_table.set(_trait.data, metadata);
+            }
+            method_table[_trait.data] = entry;
+          } else {
+            var disp_id = method_table.length;
+            method_table.push(entry);
+            resolved_traits.insert(trait_data.name, Avm2Property.newMethod(disp_id));
+            var metadata = trait_data.metadata;
+            if (metadata) {
+              disp_metadata_table.set(disp_id, metadata);
+            }
+          }
+          break;
+        case 2: // Getter
+          var entry = new Avm2ClassBoundMethod(super_class_obj, scope, trait_data.data.method);
+          var _trait = resolved_traits.get(trait_data.name);
+          if (_trait) {
+            if (_trait.type == Avm2Property.Virtual) {
+              if (_trait.data.get != null) {
+                var metadata = trait_data.metadata;
+                if (metadata) {
+                  disp_metadata_table.set(_trait.data.get, metadata);
+                }
+                method_table[_trait.data.get] = entry;
+              } else {
+                var disp_id = method_table.length;
+                _trait.data.get = disp_id;
+                method_table.push(entry);
+                var metadata = trait_data.metadata;
+                if (metadata) {
+                  disp_metadata_table.set(disp_id, metadata);
+                }
+              }
+            } else {
+              pinkfie_error("`Class::validate_class` ensures overridden trait is correct");
+            }
+          } else {
+            var disp_id = method_table.length;
+            method_table.push(entry);
+            resolved_traits.insert(trait_data.name, Avm2Property.newGetter(disp_id));
+            var metadata = trait_data.metadata;
+            if (metadata) {
+              disp_metadata_table.set(disp_id, metadata);
+            }
+          }
+          break;
+        case 3: // Setter
+          var entry = new Avm2ClassBoundMethod(super_class_obj, scope, trait_data.data.method);
+          var _trait = resolved_traits.get(trait_data.name);
+          if (_trait) {
+            if (_trait.type == Avm2Property.Virtual) {
+              if (_trait.data.set != null) {
+                var metadata = trait_data.metadata;
+                if (metadata) {
+                  disp_metadata_table.set(_trait.data.set, metadata);
+                }
+                method_table[_trait.data.set] = entry;
+              } else {
+                var disp_id = method_table.length;
+                _trait.data.set = disp_id;
+                method_table.push(entry);
+                var metadata = trait_data.metadata;
+                if (metadata) {
+                  disp_metadata_table.set(disp_id, metadata);
+                }
+              }
+            } else {
+              pinkfie_error("`Class::validate_class` ensures overridden trait is correct");
+            }
+          } else {
+            var disp_id = method_table.length;
+            method_table.push(entry);
+            resolved_traits.insert(trait_data.name, Avm2Property.newGetter(disp_id));
+            var metadata = trait_data.metadata;
+            if (metadata) {
+              disp_metadata_table.set(disp_id, metadata);
+            }
+          }
+          break;
+        case 0: // Slot
+        case 4: // Class
+        case 6: // Const
+          var slot_id = trait_data.data.slotId;
+          var default_value = avm2_trait_to_default_value(trait_data);
+          var prop_class;
+          if (trait_data.kind == 4) {
+            prop_class = new Avm2PropertyClass(Avm2PropertyClass.Class);
+            prop_class.a = trait_data.data.class.c_class();
+          } else {
+            prop_class = trait_data.data.slotType;
+          }
+          var slot_info = new Avm2SlotInfo(prop_class, default_value);
+          var new_slot_id;
+          if (slot_id == 0 || force_auto_assign_slots) {
+            new_slots.push(slot_info);
+            new_slot_id = new_slots.length - 1;
+          } else {
+            var _slot_id = slot_id - 1;
+            if (_slot_id < first_slot_offset) {
+              throw new Error("VTableInitError::SlotConflict");
+            }
+            var __slot_id = _slot_id - first_slot_offset;
+            if (new_slots[__slot_id] != null) {
+              throw new Error("VTableInitError::SlotConflict");
+            } else {
+              new_slots[__slot_id] = slot_info;
+              new_slot_id = __slot_id;
+            }
+            var _new_slot_id = new_slot_id + first_slot_offset;
+            var metadata = trait_data.metadata;
+            if (metadata) {
+              slot_metadata_table.set(_new_slot_id, metadata);
+            }
+            var property;
+            switch(trait_data.kind) {
+              case 0: // Slot
+                property = Avm2Property.newSlot(_new_slot_id);
+                break;
+              case 6: // Const
+              case 4: // Class
+                property = Avm2Property.newConstSlot(_new_slot_id);
+                break;
+            }
+            resolved_traits.insert(trait_data.name, property);
+          }
+          break;
+      }
+    }
+    for (var i = 0; i < new_slots.length; i++) {
+      var slot = new_slots[i];
+      if (slot != null) {
+        slot_table.push(slot);
+      } else {
+        slot_table.push(new Avm2SlotInfo(new Avm2PropertyClass(Avm2PropertyClass.Any), Avm2Value.INSTANCE.Undefined));
+      }
+    }
+    return new Avm2VTable(scope, null, resolved_traits, slot_metadata_table, disp_metadata_table, slot_table, method_table);
+  }
+  Avm2VTable.new_with_interface_properties = function(defining_class_def, super_class_obj, scope, superclass_vtable, context) {
+    var obj = Avm2VTable.init_vtable(defining_class_def, super_class_obj, scope, superclass_vtable);
+    Avm2VTable.copy_interface_properties(obj, defining_class_def, context);
+    return obj;
+  }
+  Avm2VTable.copy_interface_properties = function(obj, _class, context) {
+    var internal_ns = context.avm2.namespaces.public_vm_internal();
+
   }
   Avm2VTable.prototype.get_metadata_for_slot = function() {
     
@@ -31664,6 +25146,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2VTable.prototype.default_slots = function() {
     
   }
+  Avm2VTable.prototype.slot_count = function() {
+    return this.slot_table.length;
+  }
   Avm2VTable.prototype.slot_classes = function() {
     
   }
@@ -31692,7 +25177,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     
   }
 
-  // Metadata
+  ///// ./src/avm2/metadata.js /////
 
   var Avm2MetadataItem = function(key, value) {
     this.key = key;
@@ -31723,7 +25208,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return trait_metadata_list;
   }
 
-  // Trait
+  ///// ./src/avm2/traits.js /////
 
   function slot_default_value(translation_unit, value, type_name, activation) {
     if (value) {
@@ -31769,7 +25254,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.data = data;
     this.FINAL = false;
     this.OVERRIDE = false;
-    this.metadata = [];
+    this.metadata = null;
   }
   Avm2Trait.from_abc_trait = function(unit, abc_trait, activation) {
     var name = Avm2QName.from_abc_multiname(activation, unit, abc_trait.id);
@@ -31862,23 +25347,16 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     str += ";";
     return str;
   }
-  
 
-  // Avm2 Object
+  ///// ./src/avm2/object.js /////
 
-  var Avm2Object = function(data) {
-    this.data = data;
-  }
-  Avm2Object.prototype.gc_base = function() {
-    return this.data;
-  }
-  Avm2Object.prototype.base = function() {
-    return new Avm1ScriptObjectWrapper(this.gc_base());
+  var Avm2Object = function(base) {
+    this.base = base;
   }
   Avm2Object.prototype.get_property_local = function(name, activation) {
     
   }
-  Avm2Object.prototype.get_string_property_local = function(name, activation) {
+  Avm2Object.prototype.get_dynamic_property = function(local_name, activation) {
     
   }
   Avm2Object.prototype.get_index_property = function(_index) {
@@ -31887,13 +25365,16 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2Object.prototype.set_property_local = function(name, value, activation) {
     
   }
-  Avm2Object.prototype.set_string_property_local = function(name, value, activation) {
-    
-  }
-  Avm2Object.prototype.init_property_local = function(name, value, activation) {
+  Avm2Object.prototype.set_dynamic_property = function(local_name, value, activation) {
     
   }
   Avm2Object.prototype.call_property_local = function(multiname, _arguments, activation) {
+    
+  }
+  Avm2Object.prototype.delete_property_local = function(activation, name) {
+    
+  }
+  Avm2Object.prototype.delete_dynamic_property = function(name, activation) {
     
   }
   Avm2Object.prototype.get_slot = function(id) {
@@ -31920,17 +25401,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2Object.prototype.has_trait = function(name) {
     
   }
-  Avm2Object.prototype.delete_property_local = function(activation, name) {
-    
-  }
-  Avm2Object.prototype.delete_string_property_local = function(name, activation) {
-    
-  }
   Avm2Object.prototype.getProto = function() {
-    
+    return this.base.proto;
   }
   Avm2Object.prototype.setProto = function(proto) {
-    
+    this.base.proto = proto;
   }
   Avm2Object.prototype.get_next_enumerant = function(last_index, _activation) {
     
@@ -31951,13 +25426,14 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     
   }
   Avm2Object.prototype.apply = function(activation, _params) {
-    
+    throw new Error("Err(error::make_error_1127(activation))");
   }
   Avm2Object.prototype.default_hint = function() {
-    
+    return Avm2ValueHint.Number;
   }
   Avm2Object.prototype.to_string = function() {
-    
+    var class_name = this.instance_class().name.name;
+    return `[object ${class_name}]`;
   }
   Avm2Object.prototype.public_vtable_properties = function(activation) {
     
@@ -31966,19 +25442,22 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     
   }
   Avm2Object.prototype.vtable = function() {
-    
+    return this.base.vtable;
   }
   Avm2Object.prototype.get_bound_method = function(id) {
     
   }
   Avm2Object.prototype.instance_class = function() {
-    
+    return this.base.instance_class;
   }
   Avm2Object.prototype.instance_of_class_name = function() {
     
   }
   Avm2Object.prototype.set_vtable = function(vtable) {
-    
+    this.base.vtable = vtable;
+  }
+  Avm2Object.prototype.xml_descendants = function() {
+    return null;
   }
   Avm2Object.prototype.as_class_object = function() {
     return null;
@@ -32143,78 +25622,99 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return null;
   }
 
-  // Avm1 ScriptObject
+  ///// ./src/avm2/object/script_object.js /////
 
-  var Avm1ScriptObjectWrapper = function(data) {
+  var Avm2ScriptObject = function(slots, proto, instance_class, vtable) {
+    this.values = Object.create(null);
+    this.slots = slots;
+    this.bound_methods = [];
+    this.proto = proto;
+    this.instance_class = instance_class;
+    this.vtable = vtable;
+  }
+  Avm2ScriptObject.newObject = function(context) {
+    
+  }
+  Avm2ScriptObject.createNew = function(instance_of) {
+    
+  }
+  Avm2ScriptObject.customNew = function(instance_class, proto, vtable) {
+    var slot_table = vtable.slot_table;
+    var slots = [];
+    for (var i = 0; i < slot_table.length; i++) {
+      var slot_info = slot_table[i];
+      slots.push(slot_info.default_value);
+    }
+    return new Avm2ScriptObject(slots, proto, instance_class, vtable);
+  }
+  Avm2ScriptObject.prototype.get_property_local = function(multiname, activation) {
+    var name = multiname.name;
+    if (name != null) {
+
+    }
+    return Avm2Value.INSTANCE.Undefined;
+  }
+  Avm2ScriptObject.prototype.set_property_local = function(multiname, value, activation) {
+    
+  }
+  Avm2ScriptObject.prototype.delete_property_local = function(multiname) {
+    return false;
+  }
+  Avm2ScriptObject.prototype.get_slot = function(id) {
+    return this.slots[id];
+  }
+  Avm2ScriptObject.prototype.set_slot = function(id, value) {
+    this.slots[id] = value;
+  }
+  Avm2ScriptObject.prototype.get_bound_method = function(id) {
+    
+  }
+  Avm2ScriptObject.prototype.has_own_dynamic_property = function(name) {
+    return false;
+  }
+  Avm2ScriptObject.prototype.has_own_property = function(name) {
+    return false;
+  }
+  Avm2ScriptObject.prototype.getProto = function() {
+    return this.proto;
+  }
+  Avm2ScriptObject.prototype.setProto = function(proto) {
+    this.proto = proto;
+  }
+  Avm2ScriptObject.prototype.get_next_enumerant = function(last_index) {
+    
+  }
+  Avm2ScriptObject.prototype.get_enumerant_name = function(index) {
+    
+  }
+  Avm2ScriptObject.prototype.property_is_enumerable = function(name) {
+    
+  }
+  Avm2ScriptObject.prototype.set_local_property_is_enumerable = function(name, is_enumerable) {
+    
+  }
+  Avm2ScriptObject.prototype.install_bound_method = function(disp_id, _function) {
+    
+  }
+  Avm2ScriptObject.prototype.is_sealed = function() {
+    return this.instance_class.SEALED
+  }
+  Avm2ScriptObject.prototype.set_vtable = function(vtable) {
+    this.vtable = vtable;
+  }
+  Avm2ScriptObject.prototype.class_name = function() {
+    return this.instance_class.name;
+  }
+
+  ///// ./src/avm2/class.js /////
+
+  var Avm2ClassLink = function(type, data) {
+    this.type = type;
     this.data = data;
   }
-  Avm1ScriptObjectWrapper.prototype.values = function() {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.bound_methods = function() {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.get_property_local = function(multiname, activation) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.set_property_local = function(multiname, value, activation) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.init_property_local = function(multiname, value, activation) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.delete_property_local = function(multiname) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.get_slot = function(id) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.set_slot = function(id, value) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.get_bound_method = function(id) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.has_own_dynamic_property = function(name) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.has_own_property = function(name) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.getProto = function() {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.setProto = function(proto) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.get_next_enumerant = function(last_index) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.get_enumerant_name = function(index) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.property_is_enumerable = function(name) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.set_local_property_is_enumerable = function(name, is_enumerable) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.install_bound_method = function(disp_id, _function) {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.instance_class = function() {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.vtable = function() {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.is_sealed = function() {
-    
-  }
-  Avm1ScriptObjectWrapper.prototype.set_vtable = function(vtable) {
-    
-  }
-  ////////// Class //////////
+  Avm2ClassLink.Unlinked = 1;
+  Avm2ClassLink.LinkToInstance = 2;
+  Avm2ClassLink.LinkToClass = 3;
   var Avm2Class = function(name) {
     this.name = name;
     this.param = null;
@@ -32224,7 +25724,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.INTERFACE = false;
     this.GENERIC = false;
     this.protected_namespace = null;
-    this.direct_interfaces = null;
+    this.direct_interfaces = [];
     this.all_interfaces = null;
     this.instance_allocator = null;
     this.instance_init = null;
@@ -32234,11 +25734,13 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.custom_constructor = null;
     this.linked_class = null;
     this.builtin_type = null;
-    this.applications = null;
-    this.class_objects = null;
+    this.applications_none = null;
+    this.applications = new Map();
+    this.class_objects = [];
   }
   Avm2Class.customNew = function(name, super_class, instance_init, traits) {
     var _class = new Avm2Class(name);
+    _class.linked_class = new Avm2ClassLink(Avm2ClassLink.Unlinked, null);
     _class.super_class = super_class;
     _class.instance_init = instance_init;
     _class.traits = traits;
@@ -32250,6 +25752,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     i_class.link_with_c_class(c_class);
     return i_class;
   }
+  Avm2Class.with_type_param = function() {
+    
+  }
   Avm2Class.instance_from_abc_index = function(unit, class_index, activation) {
     var abc_instance = unit.abc.instances[class_index];
     if (!abc_instance) throw new Error("make_error_1060");
@@ -32259,15 +25764,32 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       super_class = null;
     } else {
       var multiname = unit.poolMultinameStatic(activation, abc_instance.superName);
-      super_class = null;
+      super_class = activation.domain().get_class(activation.context, multiname);
+      if (super_class) {
+        
+      } else {
+        console.log(name.name+": make_error_1014:"+multiname.name);
+      }
     }
     var protected_namespace = null;
     if ("protectedNs" in abc_instance) {
       protected_namespace = unit.poolNamespace(activation, abc_instance.protectedNs);
     }
+    var interfaces = [];
+    for (var o = 0; o < abc_instance.interfaces.length; o++) {
+      var multiname = unit.poolMultinameStatic(activation, abc_instance.interfaces[o]);
+      var interface = activation.domain().get_class(activation.context, multiname);
+      if (interface) {
+        interfaces.push(interface);
+      } else {
+        console.log(name.name+"(interface):_make_error_1014:"+multiname.name);
+      }
+    }
     var instance_init = unit.loadMethod(abc_instance.initMethod, false, activation);
     var _class = new Avm2Class(name);
     _class.protected_namespace = protected_namespace;
+    _class.super_class = super_class;
+    _class.direct_interfaces = interfaces;
     _class.SEALED = !!abc_instance.isSealed;
     _class.FINAL = !!abc_instance.isFinal;
     _class.isInterface = !!abc_instance.isSealed;
@@ -32296,7 +25818,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return _class;
   }
   Avm2Class.prototype.loadTraits = function(activation, unit, class_index) {
-    var c_class = this.linked_class;
+    var c_class = this.linked_class.data;
     this.loadInstanceTraits(activation, unit, class_index);
     c_class.loadClassTraits(activation, unit, class_index);
   }
@@ -32317,8 +25839,40 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     this.traits = result;
   }
+  Avm2Class.prototype.init_empty_vtable = function() {
+    this.all_interfaces = [];
+    this.vtable = Avm2VTable.empty();
+  }
+  Avm2Class.prototype.init_vtable = function(activation) {
+    this.init_vtable_with_interfaces(activation.context, []);
+  }
+  Avm2Class.prototype.init_vtable_with_interfaces = function(context, interfaces) {
+    this.all_interfaces = interfaces;
+    this.vtable = Avm2VTable.new_with_interface_properties(this, null, null, this.super_class ? this.super_class.vtable : null, context);
+  }
+  Avm2Class.prototype.mark_builtin_type = function(builtin_type) {
+    this.builtin_type = builtin_type;
+  }
+  Avm2Class.prototype.translation_unit = function() {
+    return this.instance_init ? this.instance_init.translation_unit() : null;
+  }
+  Avm2Class.prototype.c_class = function() {
+    if (this.linked_class.type == Avm2ClassLink.LinkToClass) {
+      return this.linked_class.data;
+    } else {
+      return null;
+    }
+  }
+  Avm2Class.prototype.i_class = function() {
+    if (this.linked_class.type == Avm2ClassLink.LinkToInstance) {
+      return this.linked_class.data;
+    } else {
+      return null;
+    }
+  }
   Avm2Class.prototype.link_with_c_class = function(c_class) {
-    this.linked_class = c_class;
+    this.linked_class = new Avm2ClassLink(Avm2ClassLink.LinkToClass, c_class);
+    c_class.linked_class = new Avm2ClassLink(Avm2ClassLink.LinkToInstance, this);
   }
   function trait_to_string(traits, isS) {
     var str = "";
@@ -32329,15 +25883,31 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return str;
   }
   Avm2Class.prototype.class_to_string = function() {
-    var c_class = this.linked_class;
+    var c_class = this.linked_class.data;
     var str = "class ";
     str += this.name.name;
+    if (this.super_class) {
+      str += " extends ";
+      str += this.super_class.name.name;
+    }
     str += " {\n";
     str += trait_to_string(c_class.traits, true);
     str += trait_to_string(this.traits, false);
     str += "}\n";
     return str;
   }
+
+  var Avm2BuiltinType = function(type) {
+    this.type = type;
+  }
+  Avm2BuiltinType.Int = 0;
+  Avm2BuiltinType.Uint = 0;
+  Avm2BuiltinType.Number = 0;
+  Avm2BuiltinType.Boolean = 0;
+  Avm2BuiltinType.Void = 0;
+  Avm2BuiltinType.Object = 0;
+  Avm2BuiltinType.String = 0;
+  Avm2BuiltinType.ScriptTraits = 0;
 
   function valid_orphan(_dobj) {
     var dobj = _dobj.upgrade();
@@ -32348,7 +25918,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return null;
   }
-  ////////// Method //////////
+
+  ///// ./src/avm2/method.js /////
 
   var Avm2Method = function(txunit, abc, abc_method, abc_method_body, method_kind, signature, return_type) {
     this.txunit = txunit;
@@ -32372,7 +25943,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return new Avm2Method(txunit, txunit.abc, abc_method, abc_method_body, null, null, return_type);
   }
 
-  ////////// Script //////////
+  Avm2Method.prototype.translation_unit = function() {
+    return this.txunit;
+  }
+
+  ///// ./src/avm2/script.js /////
+
   var Avm2TranslationUnit = function(abc, domain, name, movie) {
     this.domain = domain;
     this.name = name;
@@ -32389,12 +25965,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var r = "";
     for (var i = 0; i < this.abc.classes.length; i++) {
       var _class = this.loadClass(i, activation);
-      //var gdf = _class.class_to_string(activation, this);
-      //r += gdf + "\n";
+      var gdf = _class.class_to_string(activation, this);
+      r += gdf + "\n";
       this.domain.export_class(_class.name, _class);
     }
-    //console.log([r]);
-    //console.log(this);
+    console.log([r]);
+    console.log(this);
   }
   Avm2TranslationUnit.prototype.setClass = function(index, _class) {
     this.classes[index] = _class;
@@ -32413,6 +25989,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     var _class = Avm2Class.fromAbcIndex(this, class_index, activation);
     _class.loadTraits(activation, this, class_index);
+    _class.init_vtable(activation);
+    var c_class = _class.c_class();
+    c_class.init_vtable(activation);
     this.classes[class_index] = _class;
     return _class;
   }
@@ -32505,6 +26084,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return this._globals;
   }
 
+  var avm2_global_scope_create_class = function(activation, init_method, traits) {
+    var _class = Avm2Class.customNew(new Avm2QName(activation.context.avm2.namespaces.public_all(), "global"));
+    _class.FINAL = true;
+    _class.mark_builtin_type(new Avm2BuiltinType(Avm2BuiltinType.ScriptTraits));
+    return _class;
+  }
 
   var Avm2SystemClassDefs = function(object, _class, _null, _void) {
     this.object = object;
@@ -32512,14 +26097,20 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
 
   function avm2_global_init_early_classes(activation, tunit) {
-    var object_i_class = Avm2Class.customNew(new Avm2QName(Avm2Namespace.any(), "Object"));
-    var class_i_class = Avm2Class.customNew(new Avm2QName(Avm2Namespace.any(), "Class"));
-    activation.domain.export_class(object_i_class.name, object_i_class);
-    activation.domain.export_class(class_i_class.name, class_i_class);
-    activation.avm2.system_class_defs = new Avm2SystemClassDefs(object_i_class, class_i_class);
-  } 
+    var object_i_class = Avm2Class.customNew(new Avm2QName(activation.context.avm2.namespaces.public_all(), "Object"), null, null, []);
+    object_i_class.init_vtable(activation);
+    var class_i_class = Avm2Class.customNew(new Avm2QName(activation.context.avm2.namespaces.public_all(), "Class"), null, null, []);
+    class_i_class.init_vtable(activation);
+    activation.domain().export_class(object_i_class.name, object_i_class);
+    activation.domain().export_class(class_i_class.name, class_i_class);
+    activation.context.avm2.system_class_defs = new Avm2SystemClassDefs(object_i_class, class_i_class);
+    var dummy_object = Avm2ScriptObject.customNew(object_i_class, null, object_i_class.vtable);
 
-  ////////// Scope //////////
+
+  }
+
+  ///// ./src/avm2/scope.js /////
+  
   var Avm2Scope = function(values, _with) {
     this.values = 0;
     this.with = _with;
@@ -32553,9 +26144,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.domain = domain;
   }
   Avm2ScopeChain.createNew = function(domain) {
-    return new ScopeChain(null, domain);
+    return new Avm2ScopeChain(null, domain);
   }
-  ////////// Domain //////////
+
+  ///// ./src/avm2/domain.js /////
+
   var Avm2Domain = function() {
     this.defs = new Avm2PropertyMap();
     this.classes = new Avm2PropertyMap();
@@ -32568,6 +26161,19 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     var domain = new Avm2Domain();
     domain.parent = parent;
     return domain;
+  }
+  Avm2Domain.prototype.get_class_inner = function(multiname) {
+    var _class = this.classes.getForMultiname(multiname);
+    if (_class) return _class;
+    if (this.parent) {
+      return this.parent.get_class_inner(multiname);
+    }
+    return null;
+  }
+  Avm2Domain.prototype.get_class = function(context, multiname) {
+    var _class = this.get_class_inner(multiname);
+
+    return _class;
   }
   Avm2Domain.prototype.has_definition = function(name) {
     if (this.defs.contains_key(name)) {
@@ -32595,13 +26201,15 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     if (this.has_class(export_name)) return;
     this.classes.insert_at_end(export_name, _class);
   }
-  // 
+
+  ///// ./src/avm2/error.js /////
 
   var Avm2Error = function(value) {
     this.value = value;
   }
 
-  ////////// Activation //////////
+  ///// ./src/avm2/activation.js /////
+
   var Avm2Activation = function(context, outer) {
     this.numLocals = 0;
     this.outer = outer;
@@ -32618,7 +26226,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return n;
   }
   Avm2Activation.fromDomain = function(context, domain) {
-    var n = new Avm2Activation(context, domain);
+    var n = new Avm2Activation(context, Avm2ScopeChain.createNew(context.avm2.stage_domain));
     n.callerDomain = domain;
     return n;
   }
@@ -33095,6 +26703,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Avm2Activation.prototype.op_coerce_swap_pop = function() {
   }
   Avm2Activation.prototype.domain = function() {
+    return this.outer.domain;
   }
   Avm2Activation.prototype.domain_memory = function() {
   }
@@ -33141,7 +26750,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     throw new Avm2Error(error_val);
   }
 
-  ////////// Avm2 //////////
+  ///// ./src/avm2/runtime.js /////
+
   var Avm2 = function() {
     var playerglobals_domain = Avm2Domain.uninitializedDomain(null);
     var stage_domain = Avm2Domain.uninitializedDomain(playerglobals_domain);
@@ -33152,6 +26762,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.playerglobals_domain = playerglobals_domain;
     this.stage_domain = stage_domain;
     this.orphanObjects = [];
+    this.namespaces = new Avm2CommonNamespaces();
   }
   Avm2.each_orphan_obj = function(context, callback) {
     var orphan_objs = context.avm2.orphanObjects;
@@ -33212,9 +26823,26 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
   Avm2.load_player_globals = function(context) {
+    /*var movie_data = SwfMovie.fromData(AVM2_PLAYERGLOBAL, "file:///", null, null);
+    var slice = SwfSlice.from(movie_data);
+    var reader = slice.readFrom(0);
+    var tag_callback = function(reader, tagCode) {
+      if (tagCode == 82) {
+        Avm2.loadBuiltinAbc(context, reader.parseDoABC(2).abc, context.avm2.playerglobals_domain, movie_data);
+      }
+      return false;
+    }
+    decode_tags(reader, tag_callback);*/
     
   }
   Avm2.loadBuiltinAbc = function(context, data, domain, movie) {
+    var abc;
+    try {
+      abc = new Avm2Reader(data).read();
+    } catch(e) {
+      console.log("Builtin ABC should be valid");
+      return;
+    }
     var activation = Avm2Activation.fromDomain(context, domain);
     avm2_global_init_early_classes(activation, null);
   }
@@ -33223,223 +26851,39 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     //var [method, _globals, _domain] = script.init();
     
   }
-  var FramePhase = function(type) {
-    this.type = type;
-  }
-  FramePhase.prototype.set = function(other) {
-    this.type = other.type;
-  }
-  FramePhase.Enter = 1;
-  FramePhase.Construct = 1;
-  FramePhase.FrameScripts = 1;
-  FramePhase.Exit = 1;
-  FramePhase.Idle = 1;
-  function run_all_phases_avm2(context) {
-    if (true) return;
-    var stage = context.stage;
-    if (!stage.movie.isActionScript3()) return;
-    context.framePhase.type = FramePhase.Enter;
-    Avm2.each_orphan_obj(context, function(orphan, context) {
-      orphan.enterFrame(context);
-    });
-    stage.enterFrame(context);
-    context.framePhase.type = FramePhase.Construct;
-    Avm2.each_orphan_obj(context, function(orphan, context) {
-      orphan.constructFrame(context);
-    });
-    stage.constructFrame(context);
-    stage.frameConstructed(context);
-    context.framePhase.type = FramePhase.FrameScripts;
-    Avm2.each_orphan_obj(context, function(orphan, context) {
-      orphan.runFrameScripts(context);
-    });
-    stage.runFrameScripts(context);
-    context.framePhase.type = FramePhase.Exit;
-    stage.exitFrame(context);
-    Avm2.cleanup_dead_orphans(context);
-    context.framePhase.type = FramePhase.Idle;
-  }
-  function run_inner_goto_frame(context, removed_frame_scripts, initial_clip) {
-    if (initial_clip.swfVersion() <= 9 && initial_clip.getMovie().isActionScript3()) {
-      initial_clip.constructFrame(context);
-      initial_clip.setSkipNextEnterFrame(true);
-      return;
-    }
-    var stage = context.stage;
-    var old_phase = context.framePhase.type;
-    context.framePhase.type = FramePhase.Construct;
-    Avm2.each_orphan_obj(context, function(orphan, context) {
-      orphan.constructFrame(context);
-    });
-    stage.constructFrame(context);
-    stage.frameConstructed(context);
-    context.framePhase.type = FramePhase.FrameScripts;
-    stage.runFrameScripts(context);
-    Avm2.each_orphan_obj(context, function(orphan, context) {
-      orphan.runFrameScripts(context);
-    });
-    for (var i = 0; i < removed_frame_scripts.length; i++) {
-      var child = removed_frame_scripts[i];
-      child.runFrameScripts(context);
-    }
-    context.framePhase.type = FramePhase.Exit;
-    stage.exitFrame(context);
-    Avm2.cleanup_dead_orphans(context);
-    context.framePhase.type = old_phase;
-  }
-  function catchup_display_object_to_frame(context, dobj) {
-    if (!dobj.getMovie().isActionScript3()) {
-      return;
-    }
-    switch (context.framePhase.type) {
-      case FramePhase.Enter:
-        dobj.enterFrame(context);
-        break;
-      case FramePhase.Construct:
-        dobj.enterFrame(context);
-        dobj.constructFrame(context);
-        break;
-    }
-  }
-  function scaleMat(mat, sx, sy) {
-    mat[0] *= sx;
-    mat[1] *= sy;
-    mat[2] *= sx;
-    mat[3] *= sy;
-    mat[4] *= sx;
-    mat[5] *= sy;
-  }
-  function translateMat(mat, dx, dy) {
-    mat[4] += dx;
-    mat[5] += dy;
-  }
-  function invertMat(mat) {
-    var det = mat[0] * mat[3] - mat[2] * mat[1];
-    var tx = (mat[3] * mat[4] - mat[2] * mat[5]) / -det;
-    var ty = (mat[1] * mat[4] - mat[0] * mat[5]) / det;
-    var a = mat[3] / det;
-    var b = mat[1] / -det;
-    var c = mat[2] / -det;
-    var d = mat[0] / det;
-    mat[0] = a;
-    mat[1] = b;
-    mat[2] = c;
-    mat[3] = d;
-    mat[4] = tx;
-    mat[5] = ty;
-  }
-  var Timers = function() {
-    this.timers = [];
-    this.timer_counter = 0;
-    this.cur_time = 0;
-  }
-  Timers.prototype.update_timers = function(context, dt) {
-    var level0 = context.stage.getRootClip();
-    this.cur_time += dt;
-    for (var i = 0; i < this.timers.length; i++) {
-      var timer = this.timers[i];
-      if ((timer.tick_time - this.cur_time) < 0) {
-        timer.tick_time = this.cur_time + timer.interval;
-        var callback = timer.callback;
-        switch(callback.type) {
-          case "avm1_function":
-            var avm1_activation = Avm1Activation.fromNothing(context, Avm1ActivationIdentifier.root("[Timer Callback]"), level0);
-            callback.func.call("[Timer Callback]", avm1_activation, Avm1Value.INSTANCE.Undefined, callback.params);
-            break;
-          case "avm1_method":
-            var avm1_activation = Avm1Activation.fromNothing(context, Avm1ActivationIdentifier.root("[Timer Callback]"), level0);
-            callback.this.callMethod(callback.methodName, callback.params, avm1_activation, Avm1ExecutionReason.INSTANCE.Special);
-            break;
-        }
-        if (timer.is_timeout) {
-          timer.id = null;
-        }
-      }
-    }
-    this._timersRetain();
-  }
-  Timers.prototype._timersRetain = function() {
-    var newA = [];
-    for (var i = 0; i < this.timers.length; i++) {
-      var t = this.timers[i];
-      if (t.id != null) {
-        newA.push(t);
-      }
-    }
-    this.timers = newA;
-  }
-  Timers.prototype.remove = function(id) {
-    for (var i = 0; i < this.timers.length; i++) {
-      var t = this.timers[i];
-      if (t.id == id) {
-        t.id = null;
-        this._timersRetain();
-        return true;
-      }
-    }
-    return false;
-  }
-  Timers.prototype.addTimer = function(callback, interval, is_timeout) {
-    this.timer_counter++;
-    var id = this.timer_counter;
-    var timer = {
-      id: id,
-      callback: callback,
-      tick_time: this.cur_time + interval,
-      interval: interval,
-      is_timeout: is_timeout
-    }
-    this.timers.push(timer);
-    return id;
-  }
-  var ActionQueue = function() {
-    this.actionQueue = [[], [], []];
-  }
-  ActionQueue.priority = function(action) {
-    var type = action.type;
-    switch(type) {
-      case "initialize": return 2;
-      case "construct": return 1;
-      default: return 0;
-    }
-  }
-  ActionQueue.prototype.queueAction = function(clip, action, isUnload) {
-    var _action = {};
-    _action.clip = clip;
-    var priority = ActionQueue.priority(action);
-    _action.action = action;
-    _action.isUnload = isUnload;
-    this.actionQueue[priority].splice(0, 0, _action);
-  }
-  ActionQueue.prototype.popAction = function() {
-    for (var i = 2; i >= 0; i--) {
-      var a = this.actionQueue[i];
-      if (a.length > 0) {
-        return a.pop();
-      }
-    }
-    return null;
-  }
+
+  ///// ./src/player.js /////
   var AudioBackend = function() {
     AudioMixerBackend.call(this);
     this.audioTicks = 0;
     this.samplesTicks = 0;
+    var r = audioContext.sampleRate / 48000;
+    if (r > 6) {
+        this.s1 = 2048*8;
+    } else if (r > 3) {
+        this.s1 = 2048*4;
+    } else if (r > 1.5) {
+        this.s1 = 2048*2;
+    } else {
+        this.s1 = 2048;
+    }
+    this.pp = this.s1*2;
     this.samplesPerFrame = audioContext.sampleRate * (8 / 1000);
     this.mixer = new AudioMixer(audioContext.sampleRate);
     this.node = audioContext.createGain();
     this.node.connect(audioContext.destination);
     this.node.gain.value = 0;
-    this.inputBufferL = new Float32Array(0x2000);
-    this.inputBufferR = new Float32Array(0x2000);
-    this.source = audioContext.createScriptProcessor(2048, 2, 2);
+    this.inputBufferL = new Float32Array(0xFFFF);
+    this.inputBufferR = new Float32Array(0xFFFF);
+    this.source = audioContext.createScriptProcessor(this.s1, 2, 2);
     this.source.onaudioprocess = this.writeSampleData.bind(this)
     this.source.connect(this.node);
     this._source = null;
     this.debug_ms = 0;
     this.inputReadPos = 0;
-    this.inputBufferPos = 4096;
+    this.inputBufferPos = this.pp;
     var ibs = [];
-    for (var i = 0; i < this.samplesPerFrame; i++) {
+    for (var i = 0; i < 32; i++) {
       ibs[i] = new Float32Array([0, 0]);
     }
     this.sampleBufferLR = ibs;
@@ -33488,32 +26932,32 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this._source.start();
   }
   AudioBackend.prototype.writeSampleData = function(evt) {
-    if (this._frames == 0) {
+    if (this._frames < 3) {
       this.process(evt);
       this._frames++;
     } else {
       var output1 = evt.outputBuffer.getChannelData(0);
       var output2 = evt.outputBuffer.getChannelData(1);
-      for (var i = 0; i < 2048; i++) {
+      for (var i = 0; i < this.s1; i++) {
         output1[i] = 0;
         output2[i] = 0;
       }
-      this.inputReadPos = this.inputBufferPos - 4096;
+      this.inputReadPos = this.inputBufferPos - this.pp;
     }
   }
   AudioBackend.prototype.process = function(evt) {
     var output1 = evt.outputBuffer.getChannelData(0);
     var output2 = evt.outputBuffer.getChannelData(1);
-    if ((this.inputReadPos + 2048) > this.inputBufferPos) {
-      this.inputReadPos = this.inputBufferPos - 4096;
+    if ((this.inputReadPos + this.s1) > this.inputBufferPos) {
+      this.inputReadPos = this.inputBufferPos - this.pp;
     }
-    var jghj = (this.inputReadPos + 4096) - this.inputBufferPos;
+    var jghj = (this.inputReadPos + this.pp) - this.inputBufferPos;
     var fb = this.inputBufferPos - 1;
-    for (var i = 0; i < 2048; i++) {
+    for (var i = 0; i < this.s1; i++) {
       var af = this.inputReadPos;
       if (af > fb) af = fb;
-      output1[i] = this.inputBufferL[af & 0x1fff];
-      output2[i] = this.inputBufferR[af & 0x1fff];
+      output1[i] = this.inputBufferL[af & 0xFFFF];
+      output2[i] = this.inputBufferR[af & 0xFFFF];
       this.inputReadPos++;
     }
     if (jghj < 0) {
@@ -33521,31 +26965,29 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
   }
   AudioBackend.prototype.nextBuffer = function() {
-    var s = Date.now();
     this.mixer.mix(this.sampleBufferLR);
-    this.debug_ms = (Date.now() - s) | 0;
     for (var i = 0; i < this.sampleBufferLR.length; i++) {
-      this.inputBufferL[this.inputBufferPos & 0x1fff] = this.sampleBufferLR[i][0];
-      this.inputBufferR[this.inputBufferPos & 0x1fff] = this.sampleBufferLR[i][1];
+      this.inputBufferL[this.inputBufferPos & 0xFFFF] = this.sampleBufferLR[i][0];
+      this.inputBufferR[this.inputBufferPos & 0xFFFF] = this.sampleBufferLR[i][1];
       this.inputBufferPos++;
     }
-    this._frames = 0;
   }
   AudioBackend.prototype.toWaveform = function(output) {
     if (!this._source) {
       return;
     }
     var rg = (audioContext.sampleRate / 44100) * 1200;
-    var time = this.inputBufferPos - 2048;
+    var time = this.inputBufferPos - this.s1;
     var max4 = output.length / 2;
     for (var i = 0; i < output.length; i += 2) {
-      var _g = (((((i / 2) / max4) * rg) | 0) + time) & 0x1fff;
+      var _g = (((((i / 2) / max4) * rg) | 0) + time) & 0xFFFF;
       output[i] = this.inputBufferL[_g] || 0;
       output[i + 1] = this.inputBufferR[_g] || 0;
     }
   }
   AudioBackend.prototype.tick = function(dt) {
     this.audioTicks += dt;
+    var s = Date.now();
     while (this.audioTicks > 0) {
       this.samplesTicks += this.samplesPerFrame;
       while (this.samplesTicks > 0) {
@@ -33554,90 +26996,27 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }
       this.audioTicks -= 8;
     }
+    this.debug_ms = (Date.now() - s) | 0;
+    this._frames = 0;
   }
   var MouseCursor = function(type) {
     this.type = type;
   }
   MouseCursor.Arrow = 1;
-  MouseCursor.Hand = 1;
-  MouseCursor.IBeam = 1;
-  MouseCursor.Grab = 1;
-  var MouseData = function() {
-    this.hovered = null;
-    this.pressed = null;
-    this.right_pressed = null;
-    this.middle_pressed = null;
-  }
-  var InputEvent = function(type, data) {
-    this.type = type;
-    this.data = data;
-  }
-  InputEvent.KeyDown = 1;
-  InputEvent.KeyUp = 2;
-  InputEvent.MouseMove = 3;
-  InputEvent.MouseUp = 4;
-  InputEvent.MouseDown = 5;
-  InputEvent.MouseLeave = 6;
-  var InputManager = function() {
-    this.keysDown = [];
-    this.lastKey = 0;
-  }
-  InputManager.prototype.addKey = function(keyCode) {
-    this.lastKey = keyCode;
-    this.keysDown[keyCode] = true;
-  }
-  InputManager.prototype.removeKey = function(keyCode) {
-    this.lastKey = keyCode;
-    this.keysDown[keyCode] = false;
-  }
-  InputManager.prototype.isKeyDown = function(keyCode) {
-    return !!this.keysDown[keyCode];
-  }
-  InputManager.prototype.processEvent = function(event) {
-    var result;
-    switch(event.type) {
-      case PlayerEvent.MouseUp:
-        result = new InputEvent(InputEvent.MouseUp, event.data);
-        break;
-      case PlayerEvent.MouseMove:
-        result = new InputEvent(InputEvent.MouseMove, event.data);
-        break;
-      case PlayerEvent.MouseDown:
-        result = new InputEvent(InputEvent.MouseDown, event.data);
-        break;
-      case PlayerEvent.KeyDown:
-        result = new InputEvent(InputEvent.KeyDown, event.data);
-        break;
-      case PlayerEvent.KeyUp:
-        result = new InputEvent(InputEvent.KeyUp, event.data);
-        break;
-    }
-    if (result) {
-      this.handleEvent(result);
-      return result;
-    }
-    return null;
-  }
-  InputManager.prototype.handleEvent = function(event) {
-    switch(event.type) {
-      case InputEvent.KeyDown:
-        this.addKey(event.data);
-        break;
-      case InputEvent.KeyUp:
-        this.removeKey(event.data);
-        break;
-    }
-  }
-  InputManager.prototype.getLastKeyCode = function() {
-    return this.lastKey;
-  }
+  MouseCursor.Hand = 2;
+  MouseCursor.IBeam = 3;
+  MouseCursor.Grab = 4;
   var UiBackend = function() {
     this._mouseVisible = true;
+    this._type = true;
   }
   UiBackend.prototype.mouseVisible = function() {
     return this._mouseVisible;
   }
   UiBackend.prototype.setMouseVisible = function(b) {
+    this._mouseVisible = b;
+  }
+  UiBackend.prototype.set_mouse_cursor = function(b) {
     this._mouseVisible = b;
   }
   var LogBackend = function() {
@@ -33653,66 +27032,39 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   LogBackend.prototype.avm_warning = function(message) {
     this.avm_trace("Warning: " + message);
   }
-
-  var ContextMenuState = function() {
-    this.info = [];
-    this.callbacks = [];
-    this.object = null;
+  function scaleMat(mat, sx, sy) {
+    mat[0] *= sx;
+    mat[1] *= sy;
+    mat[2] *= sx;
+    mat[3] *= sy;
+    mat[4] *= sx;
+    mat[5] *= sy;
   }
-  ContextMenuState.prototype.push = function(item, callback) {
-    this.info.push(item);
-    this.callbacks.push(callback);
+  function translateMat(mat, dx, dy) {
+    mat[4] += dx;
+    mat[5] += dy;
   }
-  ContextMenuState.prototype.build_builtin_items = function(item_flags, context) {
-    var stage = context.stage;
-    var root_mc = stage.getRootClip();
-    if (!root_mc) return;
-    if (item_flags.play) {
-      var is_playing_root_movie = root_mc.isPlaying;
-      this.push(new ContextMenuItem(true, true, is_playing_root_movie, "Play"), { type: "play" });
-    }
-    if (item_flags.loop_) {
-      this.push(new ContextMenuItem(true, true, root_mc.isLoop, "Loop"), { type: "loop" });
-    }
-    if (item_flags.rewind) {
-      var is_first_frame = root_mc.currentFrame <= 1;
-      this.push(new ContextMenuItem(!is_first_frame, true, false, "Rewind"), { type: "rewind" });
-    }
-    if (item_flags.forward_and_back) {
-      var is_first_frame = root_mc.currentFrame <= 1;
-      this.push(new ContextMenuItem(true, true, false, "Forward"), { type: "forward" });
-      this.push(new ContextMenuItem(!is_first_frame, true, false, "Back"), { type: "back" });
-    }
+  function invertMat(mat) {
+    var det = mat[0] * mat[3] - mat[2] * mat[1];
+    var tx = (mat[3] * mat[4] - mat[2] * mat[5]) / -det;
+    var ty = (mat[1] * mat[4] - mat[0] * mat[5]) / det;
+    var a = mat[3] / det;
+    var b = mat[1] / -det;
+    var c = mat[2] / -det;
+    var d = mat[0] / det;
+    mat[0] = a;
+    mat[1] = b;
+    mat[2] = c;
+    mat[3] = d;
+    mat[4] = tx;
+    mat[5] = ty;
   }
-  ContextMenuState.prototype.build_text_items = function(text, context) {
-    
+  var MouseData = function() {
+    this.hovered = null;
+    this.pressed = null;
+    this.right_pressed = null;
+    this.middle_pressed = null;
   }
-
-  var ContextMenuItem = function(enabled, separator_before, checked, caption) {
-    this.enabled = enabled;
-    this.separator_before = separator_before;
-    this.checked = checked;
-    this.caption = caption;
-  }
-
-  var BuiltInItemFlags = function(forward_and_back, loop_, play, print, quality, rewind, save, zoom) {
-    this.forward_and_back = forward_and_back;
-    this.loop_ = loop_;
-    this.play = play;
-    this.print = print;
-    this.quality = quality;
-    this.rewind = rewind;
-    this.save = save;
-    this.zoom = zoom;
-  }
-  BuiltInItemFlags.fromStage = function(stage) {
-    var r = stage.getRootClip();
-    if (r && r.getHeaderFrames() > 1) {
-      return new BuiltInItemFlags(true, true, true, true, true, true, false, true);
-    } else {
-      return new BuiltInItemFlags(false, false, false, true, true, false, false, true);
-    }
-  } 
   function run_mouse_pick(context, require_button_mode) {
     var children = context.stage.iterRenderList();
     for (var i = children.length - 1; i >= 0; i--) {
@@ -33723,16 +27075,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     }
     return null;
   }
-  var PlayerEvent = function(type, data) {
-    this.type = type;
-    this.data = data;
-  }
-  PlayerEvent.KeyDown = 1;
-  PlayerEvent.KeyUp = 2;
-  PlayerEvent.MouseMove = 3;
-  PlayerEvent.MouseUp = 4;
-  PlayerEvent.MouseDown = 5;
-  PlayerEvent.MouseLeave = 6;
   var Player = function() {
     // GcRootData
     this.swf = SwfMovie.empty(43);
@@ -33752,6 +27094,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this._height = 0;
     this.useBitmapCache = false;
     this.mousePosition = new Point(0, 0);
+    this.mouseCursor = new MouseCursor(MouseCursor.Arrow);
     this.needsRender = false;
     this.scale = 1;
     this.playing = false;
@@ -33783,7 +27126,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.transformStack = new TransformStack();
     this.debugTransformStack = new TransformStack();
     this.instanceCounter = 0;
-    this.cursor = 0;
     this.frame_accumulator = 0;
     this.time_offset = 0;
     this.last_time = 0;
@@ -33804,8 +27146,9 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
         }
       }
     }]);
+    var pkfFont = pako.inflate(pinkfieFont);
     this.registerDeviceFont({
-      tag: new SwfInput(pinkfieFont, 32).parseDefineFont2(3, pinkfieFont.length),
+      tag: new SwfInput(pkfFont, 32).parseDefineFont2(3, pkfFont.length),
       encoding: SwfEncoding.encodingForVersion(8),
       type: "swf_tag"
     });
@@ -34097,6 +27440,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     return this.swf.isActionScript3();
   }
   Player.prototype.checkAVM2 = function() {
+    //return false;
     var clip = this.getRootClip();
     if (clip) {
       return (clip.staticData.eagerTags.length > 0) && this.isActionScript3();
@@ -34254,9 +27598,11 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     if (this.startTime == null) this.startTime = Date.now();
     this.frame_accumulator += dt;
     var frame_time = 1000 / this.frameRate;
+    var frame = 0;
     while (this.frame_accumulator >= 0) {
       this.runFrame();
       this.frame_accumulator -= frame_time;
+      frame += 1;
     }
     this.update_timers(dt);
     this.update(function() {});
@@ -34329,6 +27675,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   Player.prototype.mousePick = function(context, type) {
     var clip = this.getRootClip();
     if (clip) {
+      var new_cursor = this.mouseCursor;
       var needsRender = false;
       if ((type == "move") && !this.mouseData.pressed) {
         var button = run_mouse_pick(context, true);
@@ -34342,20 +27689,20 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
             needsRender = true;
             this.mouseData.hovered = button;
           }
-          this.openCursor();
+          new_cursor = new MouseCursor(MouseCursor.Hand);
         } else {
           if (this.mouseData.hovered) {
             this.mouseData.hovered.eventDispatch(context, new ClipEvent(ClipEvent.RollOut));
             needsRender = true;
             this.mouseData.hovered = null;
           }
-          this.closeCursor();
+          new_cursor = new MouseCursor(MouseCursor.Arrow);
         }
       } else if (type == "down") {
         if (this.mouseData.hovered) {
           if (this.mouseData.hovered.AVM1_REMOVED) {
             this.mouseData.hovered = null;
-            this.closeCursor();
+            new_cursor = new MouseCursor(MouseCursor.Arrow);
           } else {
             this.mouseData.pressed = this.mouseData.hovered;
             this.mouseData.hovered = null;
@@ -34368,7 +27715,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           if (this.mouseData.pressed.AVM1_REMOVED) {
             this.mouseData.pressed = null;
             this.mouseData.hovered = null;
-            this.closeCursor();
+            new_cursor = new MouseCursor(MouseCursor.Arrow);
           } else {
             this.mouseData.pressed.eventDispatch(context, new ClipEvent(ClipEvent.Release));
             needsRender = true;
@@ -34379,6 +27726,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }
       this.runActions(context);
       if (needsRender) this.needsRender = needsRender;
+      this.mouseCursor.type = new_cursor.type;
     }
   }
   Player.get_context_menu_display_object = function(context) {
@@ -34619,7 +27967,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
           }
           break;
         case "method":
-          this.avm1.runStacFrameForMethod(actionInfo.clip, action.object, action.name, action.args, context);
+          this.avm1.runStackFrameForMethod(actionInfo.clip, action.object, action.name, action.args, context);
           break;
         case "notify_listeners":
           Avm1.notify_system_listeners(actionInfo.clip, action.listener, action.method, action.args, context);
@@ -34697,17 +28045,10 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       }
     }
   }
-  Player.prototype.closeCursor = function() {
-    this.cursor = 0;
-  }
-  Player.prototype.openCursor = function() {
-    this.cursor = 1;
-  }
   Player.prototype.updateCursor = function() {
     if (this.playing) {
       if (this.ui.mouseVisible()) {
-        var tgs = this.cursor > 0;
-        if (tgs) {
+        if (this.mouseCursor.type == MouseCursor.Hand) {
           this.canvas.style.cursor = "pointer";
         } else {
           this.canvas.style.cursor = "auto";
@@ -34850,9 +28191,10 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.limit -= g;
     return this.limit < 0;
   }
-  var Loader = function(file) {
+  var Loader = function(file, url) {
     this.progressText = 'loading';
     this.swfFile = file;
+    this.url = url;
     this.onload = null;
     this.onerror = null;
     this.onprogress = null;
@@ -34880,9 +28222,8 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   Loader.prototype.loadSwfMovie = function(swfData, calllback) {
     var _this = this;
-    var result = SwfInput.decompressSwf(swfData);
     var player = new Player();
-    var movie = SwfMovie.from(result);
+    var movie = SwfMovie.fromData(swfData, this.url, null, null);
 
     player.mutateWithUpdateContext(function(context) {
       Avm1.load_player_globals(context);
@@ -34986,7 +28327,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.callback2 = null;
   }
   LoaderSwfUrl.prototype.fetchSwfUrl = function(url, callback, callbackProgress) {
-    var _this = this;
     var xhr = new XMLHttpRequest();
     xhr.onload = function () {
       var dat = new Uint8Array(xhr.response);
@@ -35238,6 +28578,47 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       document.appendChild(s);
     }
   }());
+  var LoadingContainer = function() {
+    var loadingContainer = document.createElement("div");
+    loadingContainer.className = "pinkfie-player-loading";
+    var a1 = document.createElement("div");
+    a1.className = 'pinkfie-player-loading-image';
+    var a2 = document.createElement("div");
+    a2.className = 'pinkfie-player-loading-anim';
+    var a3 = document.createElement("div");
+    a3.className = 'pinkfie-player-loading-progress';
+    var a4 = document.createElement("div");
+    a4.style.width = "0%";
+    a3.appendChild(a4);
+    loadingContainer.appendChild(a1);
+    loadingContainer.appendChild(a2);
+    loadingContainer.appendChild(a3);
+    var rfg = document.createElement('p');
+    rfg.textContent = "(c) 2026 EAXDMLPSXF";
+    rfg.style.color = "#000";
+    rfg.style.margin = "4px";
+    rfg.style.position = "absolute";
+    rfg.style.bottom = "0";
+    rfg.style.left = "50%";
+    rfg.style.transform = "translate(-50%,0)";
+    loadingContainer.appendChild(rfg);
+    loadingContainer.style.display = "none";
+    this.loadingContainerProgress = a4;
+    this.loadingContainerProgressText = a2;
+    this.loadingContainer = loadingContainer;
+  }
+  LoadingContainer.prototype.setProgress = function(e) {
+    this.loadingContainerProgress.style.width = e + "%";
+  }
+  LoadingContainer.prototype.setProgressText = function(e) {
+    this.loadingContainerProgressText.textContent = e;
+  }
+  LoadingContainer.prototype.setMessageText = function(e) {
+    this.loadingContainerProgressText.title = e;
+  }
+  LoadingContainer.prototype.setVisible = function(e) {
+    this.loadingContainer.style.display = e ? "" : "none";
+  }
   var PinkFiePlayer = function() {
     var _this = this;
     this.onload = new Slot();
@@ -35249,7 +28630,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.onpause = new Slot();
     this.onoptionschange = new Slot();
     this.MAGIC = {
-      LARGE_Z_INDEX: '9999999999',
+      LARGE_Z_INDEX: '9999999999'
     };
     this.scanned = new ScreenCap();
     this.stage = null;
@@ -35276,11 +28657,13 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.swfTitle = null;
     this.swfUrl = null;
     this.swfData = null;
+    this.movieUrl = null;
     this._quality = "";
     this.view_waveforn = new Waveform();
     this.addStatsControls();
     this.addNAS3();
-    this.addloadingC();
+    this.loadingContainer = new LoadingContainer();
+    this.playerContainer.appendChild(this.loadingContainer.loadingContainer);
     this.addMenuVerticals();
     this.addSettingVerticals();
     this.addControlVerticals();
@@ -35311,7 +28694,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     setInterval(this.tick.bind(this), 5);
   }
   PinkFiePlayer.version = "1.4";
-  PinkFiePlayer.built = "2026-10-26";
+  PinkFiePlayer.built = "2026-11-17";
   PinkFiePlayer.isBeta = false;
   PinkFiePlayer.prototype.addNAS3 = function() {
     this.nas3 = document.createElement('div');
@@ -35599,35 +28982,6 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.playerContainer.appendChild(this.statsE);
   }
   PinkFiePlayer.prototype.addloadingC = function() {
-    var loadingContainer = document.createElement("div");
-    loadingContainer.className = "pinkfie-player-loading";
-    loadingContainer.innerHTML = '';
-    var a1 = document.createElement("div");
-    a1.className = 'pinkfie-player-loading-image';
-    var a2 = document.createElement("div");
-    a2.className = 'pinkfie-player-loading-anim';
-    var a3 = document.createElement("div");
-    a3.className = 'pinkfie-player-loading-progress';
-    var a4 = document.createElement("div");
-    a4.style.width = "0%";
-    a3.appendChild(a4);
-    loadingContainer.appendChild(a1);
-    loadingContainer.appendChild(a2);
-    loadingContainer.appendChild(a3);
-    var rfg = document.createElement('p');
-    rfg.textContent = "(c) 2026 EAXDMLPSXF";
-    rfg.style.color = "#000";
-    rfg.style.margin = "4px";
-    rfg.style.position = "absolute";
-    rfg.style.bottom = "0";
-    rfg.style.left = "50%";
-    rfg.style.transform = "translate(-50%,0)";
-    loadingContainer.appendChild(rfg);
-    loadingContainer.style.display = "none";
-    this.loadingContainerProgress = a4;
-    this.loadingContainerProgressText = a2;
-    this.loadingContainer = loadingContainer;
-    this.playerContainer.appendChild(this.loadingContainer);
   }
   PinkFiePlayer.prototype._createE = function(name, fun, checked, enable) {
     var MVG1 = document.createElement('div');
@@ -35858,7 +29212,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   PinkFiePlayer.prototype.beginLoadingSWF = function() {
     this.cleanup();
-    this.loadingContainer.style.display = "";
+    this.loadingContainer.setVisible(true);
     this.onstartload.emit();
   }
   PinkFiePlayer.prototype.loadLoader = function(loader) {
@@ -35873,12 +29227,12 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
       if (r12 > 1) r12 = 1;
       if (r12 < 0) r12 = 0;
       _this.onprogress.emit(r12);
-      _this.loadingContainerProgressText.textContent = loader.progressText;
-      _this.loadingContainerProgress.style.width = (r * 100) + "%";
+      _this.loadingContainer.setProgressText(loader.progressText);
+      _this.loadingContainer.setProgress(r * 100);
     };
     loader.onload = function (stage) {
       _this.currentLoader = null;
-      _this.loadingContainerProgress.style.width = "0%";
+      _this.loadingContainer.setProgress(0);
       _this.setStage(stage);
     };
     loader.onerror = function (e) {
@@ -35888,32 +29242,32 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   PinkFiePlayer.prototype.loadSwfFromFile = function(file) {
     this.beginLoadingSWF();
-    this.loadingContainerProgressText.textContent = "Loading SWF Data";
+    this.loadingContainer.setProgressText("Loading SWF Data");
     this.swfData = file;
-    var loader = new Loader(file);
+    this.movieUrl = "pinkfie/movie.swf";
+    var loader = new Loader(file, this.movieUrl);
     this.loadLoader(loader);
   }
   PinkFiePlayer.prototype.loadSwfFromURL = function(url) {
     this.beginLoadingSWF();
-    this.loadingContainerProgressText.textContent = "Loading SWF URL";
+    this.loadingContainer.setProgressText("Loading SWF URL");
     var _this = this;
     var loaderC = new LoaderSwfUrl(url, function (file, status, message) {
       if (file) {
         _this.swfData = file;
-        var loader = new Loader(file);
+        var loader = new Loader(file, url);
         _this.loadLoader(loader);
-        if (!Array.isArray(url)) {
-          _this.swfUrl = url;
-          _this.swfTitle = urlToNameFile(url);
-          _this.__fdgdf.style.display = "";
-        }
+        _this.swfUrl = url;
+        _this.swfTitle = urlToNameFile(url);
+        _this.movieUrl = url;
+        _this.__fdgdf.style.display = "";
       } else {
-        _this.loadingContainerProgressText.textContent = "Failed to load SWF: " + status;
-        _this.loadingContainerProgressText.title = message || "";
+        _this.loadingContainer.setProgressText("Failed to load SWF: " + status);
+        _this.loadingContainer.setMessageText(message || "");
       }
     }, function(r, l, t) {
-      _this.loadingContainerProgressText.textContent = "Loading SWF URL " + getByteText(l) + " / " + getByteText(t);
-      _this.loadingContainerProgress.style.width = Math.round(r * 100) + "%";
+      _this.loadingContainer.setProgressText("Loading SWF URL " + getByteText(l) + " / " + getByteText(t));
+      _this.loadingContainer.setProgress(Math.round(r * 100));
     });
     this.currentLoaderSwfUrl = loaderC;
     loaderC.load();
@@ -35932,12 +29286,15 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     if (swfData) {
       var swfTitle = this.swfTitle;
       var swfUrl = this.swfUrl;
+      var movieUrl = this.movieUrl;
       var a = this.__fdgdf.style.display;
       this.beginLoadingSWF();
+      this.loadingContainer.setProgressText("Loading SWF Data");
       this.swfData = swfData;
       this.swfTitle = swfTitle;
       this.swfUrl = swfUrl;
-      var loader = new Loader(swfData);
+      this.movieUrl = movieUrl;
+      var loader = new Loader(swfData, this.movieUrl);
       this.__fdgdf.style.display = a;
       this.loadLoader(loader);  
     }
@@ -35948,7 +29305,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.applyResizeStage();
     this.statsE.style.display = "";
     this.playerContainer.insertBefore(stage.root, this.playerContainer.childNodes[0]);
-    this.loadingContainer.style.display = "none";
+    this.loadingContainer.setVisible(false);
     this.applyAutoplayPolicy(this.options.autoplayPolicy);
     this.onload.emit(stage);
   }
@@ -35968,7 +29325,7 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   PinkFiePlayer.prototype.triggerStartMovie = function() {
     this.stage.resume();
-    this.loadingContainer.style.display = "none";
+    this.loadingContainer.setVisible(false);
     if (this.clickToPlayContainer) {
       this.removeClickToPlayContainer();
     }
@@ -36198,10 +29555,10 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
     this.__fdfj.value = 1;
     this.__fdgdf.style.display = "none";
     this.nas3.style.display = 'none';
-    this.loadingContainer.style.display = "none";
-    this.loadingContainerProgressText.textContent = "";
-    this.loadingContainerProgressText.title = "";
-    this.loadingContainerProgress.style.width = "0%";
+    this.loadingContainer.setVisible(false);
+    this.loadingContainer.setProgressText("");
+    this.loadingContainer.setMessageText("");
+    this.loadingContainer.setProgress(0);
     this.statsE.style.display = "none";
     this._displayMessage[0] = 0;
     this.__agdfdf.style.display = 'none';
@@ -36241,6 +29598,5 @@ gl_FragColor = vec4(color.rgb * color.a, color.a);
   }
   PinkFiePlayer.enableFlashObject = function(){var S=null,E=[];function t(e){E.push(e);var TS=new PinkFiePlayer();TS.resize(+e.width, +e.height);TS.loadSwfFromURL(e.src);var SA=[];for(var i=0;i<e.parentNode.children.length;i++){var o=e.parentNode.children[i];SA.push(o)};e.parentNode.insertBefore(TS.root, SA[SA.indexOf(e)]);e.remove()};function d(){var J=document.querySelectorAll('embed[src$=".swf"]');for(var p=0;p<J.length;p++){var o=J[p];if(E.indexOf(o)==-1&&o.src)if(o.type=='application/x-shockwave-flash')t(o)}};S=setInterval(d,100)}
   PinkFiePlayer.config = config;
-  console.log("%c PinkFie %c v" + PinkFiePlayer.version + " %c", "color: #fff; background: #5f5f5f", "color: #fff; background: #4bc729", "");
   return PinkFiePlayer;
 }());

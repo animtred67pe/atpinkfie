@@ -136,7 +136,7 @@
             <h2 style="margin: 8px; text-align: center;">Open File or URL</h2>
             <a style="position: fixed; right: 0; top: 0; margin: 4px;" id="closeloadswf">X</a>
             <label>File or URL:</label>
-            <input type="text" style="width: 240px;" id="fileorurl" placeholder="path/to/movie.swf">
+            <input type="text" name="pinkfie_swf_url" style="width: 240px;" id="fileorurl" placeholder="path/to/movie.swf">
             <a id="swfbrowse">Browse</a>
             <br>
             <label>Enable WebGL Renderer:</label>
@@ -244,10 +244,6 @@
                             autoplayPolicy: 'never'
                         });
                     }
-                    swfFile = null;
-                    swfUrl = "";
-                    swfstart.style.display = "none";
-                    fileorurl.value = "";
 				}
 
                 function dropHandler(ev) {
