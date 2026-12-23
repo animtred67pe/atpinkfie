@@ -107,18 +107,6 @@
 					var resultswf = player.stage.swf;
 					var dfgfd = "<h3>SWF Info</h3>";
 
-					/*
-						Uncompressed Length
-						SWF Version
-						FP Version
-						ActionScript 3
-						Total Frames
-						Frame Rate
-						SWF Width
-						SWF Height
-						SWF Background Color
-					*/
-
 					dfgfd += "signature: " + resultswf.header.compression;
 					dfgfd += " version: " + swfmetadata.version;
 					dfgfd += " uncompressed length: " + swfmetadata.uncompressedLength + "<br>";
@@ -127,8 +115,6 @@
 					dfgfd += "x" + swfmetadata.height;
 					dfgfd += " frame rate: " + (Math.round(swfmetadata.frameRate * 100) / 100);
 					dfgfd += " total frames: " + swfmetadata.numFrames + "";
-
-					//dfgfd += " SWF Background Color: " + resultswf.movieInfo.numFrames + "";
 
 					pinkfiedemo_info.innerHTML = dfgfd;
 					pinkfiedemo_info.style.display = "";
